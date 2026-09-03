@@ -1,0 +1,82 @@
+﻿@{
+    ViewData["Title"] = "About";
+}
+
+<h1>About the Survey Says Team</h1>
+
+<nav aria-label="Team member profiles">
+    <ul>
+        <li><a href="#member1">Jane Doe</a></li>
+        <li><a href="#member2">John Smith</a></li>
+    </ul>
+</nav>
+
+<section aria-labelledby="team-overview-heading">
+    <h2 id="team-overview-heading">Team Overview</h2>
+    <p>
+        We are a team of students at the University of Utah building Survey Says
+        as part of our CS 3550 coursework, learning full-stack web development
+        with ASP.NET Core MVC.
+    </p>
+
+    <dl>
+        <dt>Team formed</dt>
+        <dd><time datetime="2026-08-25">August 25, 2026</time></dd>
+        <dt>Course</dt>
+        <dd>CS 3550 &ndash; <abbr title="University of Utah">U of U</abbr></dd>
+    </dl>
+</section>
+
+<section aria-labelledby="members-heading">
+    <h2 id="members-heading">Team Members</h2>
+
+    <article id="member1">
+        <h3>Jane Doe</h3>
+        <figure>
+            <img src="/images/jane.jpg" alt="Photo of Jane Doe" width="120" height="120">
+            <figcaption>Jane Doe, Backend Developer</figcaption>
+        </figure>
+        <p>Jane is a junior studying Computer Science with an interest in databases.</p>
+
+        <h4>Skills</h4>
+        <ul>
+            <li>C#</li>
+            <li>SQL</li>
+            <li>Git</li>
+        </ul>
+
+        <p>
+            GitHub: <a href="https://github.com/janedoe">github.com/janedoe</a>
+        </p>
+    </article>
+
+    <article id="member2">
+        <h3>John Smith</h3>
+        <figure>
+            <img src="/images/john.jpg" alt="Photo of John Smith" width="120" height="120">
+            <figcaption>John Smith, Frontend Developer</figcaption>
+        </figure>
+        <p>John focuses on UI design and Razor views.</p>
+
+        <h4>Skills</h4>
+        <ul>
+            <li>HTML/CSS</li>
+            <li>Razor</li>
+            <li>JavaScript</li>
+        </ul>
+
+        <p>
+            GitHub: <a href="https://github.com/johnsmith">github.com/johnsmith</a>
+        </p>
+    </article>
+</section>
+
+<section aria-labelledby="workflow-heading">
+    <h2 id="workflow-heading">Our Working Practices</h2>
+    <p>Our team follows these steps for every feature we build:</p>
+    <ol>
+        <li>Discuss the feature and assign tasks</li>
+        <li>Implement and test locally</li>
+        <li>Review each other's code before merging</li>
+    </ol>
+</section>

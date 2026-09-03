@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("SurveySays")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+c2b0900967b57be0e9bd1e361adf188e618c8952")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+fa9731e951a0119ad6d5534d6d9969e041844003")]
 [assembly: System.Reflection.AssemblyProductAttribute("SurveySays")]
 [assembly: System.Reflection.AssemblyTitleAttribute("SurveySays")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]
