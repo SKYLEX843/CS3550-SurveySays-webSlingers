@@ -13,11 +13,11 @@
   "project": {
     "version": "1.0.0",
     "restore": {
-      "projectUniqueName": "C:\\Users\\danie\\OneDrive\\Documents\\Daniel\\COLLEGE\\UofU\\2026\\Fall\\Sofware Practice 2\\Suvery Says\\SurveySays\\SurveySays.csproj",
+      "projectUniqueName": "C:\\Users\\danie\\OneDrive\\Documents\\Daniel\\COLLEGE\\UofU\\2026\\Fall\\Sofware Practice 2\\Suvery Says\\CS3550-SurveySays-webSlingers\\SurveySays\\SurveySays.csproj",
       "projectName": "SurveySays",
-      "projectPath": "C:\\Users\\danie\\OneDrive\\Documents\\Daniel\\COLLEGE\\UofU\\2026\\Fall\\Sofware Practice 2\\Suvery Says\\SurveySays\\SurveySays.csproj",
+      "projectPath": "C:\\Users\\danie\\OneDrive\\Documents\\Daniel\\COLLEGE\\UofU\\2026\\Fall\\Sofware Practice 2\\Suvery Says\\CS3550-SurveySays-webSlingers\\SurveySays\\SurveySays.csproj",
       "packagesPath": "C:\\Users\\danie\\.nuget\\packages\\",
-      "outputPath": "C:\\Users\\danie\\OneDrive\\Documents\\Daniel\\COLLEGE\\UofU\\2026\\Fall\\Sofware Practice 2\\Suvery Says\\SurveySays\\obj\\",
+      "outputPath": "C:\\Users\\danie\\OneDrive\\Documents\\Daniel\\COLLEGE\\UofU\\2026\\Fall\\Sofware Practice 2\\Suvery Says\\CS3550-SurveySays-webSlingers\\SurveySays\\obj\\",
       "projectStyle": "PackageReference",
       "configFilePaths": [
         "C:\\Users\\danie\\AppData\\Roaming\\NuGet\\NuGet.Config"
