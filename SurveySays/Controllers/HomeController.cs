@@ -29,4 +29,8 @@ public class HomeController : Controller
     {
         return View();
     }
+    public IActionResult RequestFlow()
+{
+    return View();
+}
 }

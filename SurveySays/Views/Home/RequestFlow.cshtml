@@ -1,0 +1,134 @@
+﻿@{
+    ViewData["Title"] = "Browser Request and HTML Response";
+}
+
+<h1>How ASP.NET Core MVC Handles a Page Request</h1>
+
+<p>
+    This page explains, step by step, what happens between a browser asking for a
+    page and that page appearing on screen — using this very page's own URL,
+    <code>/Home/RequestFlow</code>, as the running example.
+</p>
+
+<section aria-labelledby="diagram-heading">
+    <h2 id="diagram-heading">Request/Response Flow Diagram</h2>
+
+    <svg viewBox="0 0 900 460" width="100%" height="auto" xmlns="http://www.w3.org/2000/svg"
+         role="img" aria-labelledby="diagram-title diagram-desc">
+        <title id="diagram-title">Diagram of the ASP.NET Core MVC request and response cycle</title>
+        <desc id="diagram-desc">
+            A browser sends an HTTP request; the URL is matched to a controller endpoint;
+            the endpoint returns a view; the view produces HTML; an HTTP response carries
+            the HTML back to the browser.
+        </desc>
+
+        <!-- Browser -->
+        <rect x="20" y="40" width="160" height="70" rx="8" fill="#2563eb" />
+        <text x="100" y="80" text-anchor="middle" fill="white" font-size="16" font-weight="bold">Browser</text>
+
+        <!-- Request arrow -->
+        <line x1="180" y1="75" x2="330" y2="75" stroke="#333" stroke-width="2" marker-end="url(#arrow)" />
+        <text x="255" y="60" text-anchor="middle" font-size="13">HTTP Request</text>
+
+        <!-- Example request string -->
+        <rect x="200" y="90" width="290" height="40" rx="4" fill="#f3f4f6" stroke="#999" />
+        <text x="345" y="115" text-anchor="middle" font-size="12" font-family="monospace">GET /Home/RequestFlow HTTP/1.1</text>
+
+        <!-- Routing box -->
+        <rect x="340" y="150" width="220" height="60" rx="8" fill="#059669" />
+        <text x="450" y="175" text-anchor="middle" fill="white" font-size="13" font-weight="bold">Route Matching</text>
+        <text x="450" y="195" text-anchor="middle" fill="white" font-size="11" font-family="monospace">/Home/RequestFlow →</text>
+
+        <line x1="100" y1="110" x2="450" y2="150" stroke="#333" stroke-width="2" marker-end="url(#arrow)" />
+
+        <!-- Controller endpoint -->
+        <rect x="340" y="230" width="220" height="60" rx="8" fill="#7c3aed" />
+        <text x="450" y="255" text-anchor="middle" fill="white" font-size="13" font-weight="bold">Controller Endpoint</text>
+        <text x="450" y="275" text-anchor="middle" fill="white" font-size="11" font-family="monospace">HomeController.RequestFlow()</text>
+
+        <line x1="450" y1="210" x2="450" y2="230" stroke="#333" stroke-width="2" marker-end="url(#arrow)" />
+
+        <!-- View -->
+        <rect x="340" y="310" width="220" height="60" rx="8" fill="#d97706" />
+        <text x="450" y="335" text-anchor="middle" fill="white" font-size="13" font-weight="bold">View</text>
+        <text x="450" y="355" text-anchor="middle" fill="white" font-size="11" font-family="monospace">RequestFlow.cshtml → HTML</text>
+
+        <line x1="450" y1="290" x2="450" y2="310" stroke="#333" stroke-width="2" marker-end="url(#arrow)" />
+
+        <!-- Response arrow back to browser -->
+        <line x1="340" y1="340" x2="100" y2="150" stroke="#333" stroke-width="2" marker-end="url(#arrow)" />
+        <rect x="580" y="380" width="300" height="55" rx="4" fill="#f3f4f6" stroke="#999" />
+        <text x="730" y="400" text-anchor="middle" font-size="12" font-family="monospace">HTTP/1.1 200 OK</text>
+        <text x="730" y="418" text-anchor="middle" font-size="12" font-family="monospace">Content-Type: text/html</text>
+
+        <line x1="560" y1="340" x2="720" y2="380" stroke="#333" stroke-width="2" marker-end="url(#arrow)" />
+        <text x="720" y="370" text-anchor="middle" font-size="13">HTTP Response</text>
+
+        <defs>
+            <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
+                <path d="M0,0 L0,6 L9,3 z" fill="#333" />
+            </marker>
+        </defs>
+    </svg>
+</section>
+
+<section aria-labelledby="browser-request-heading">
+    <h2 id="browser-request-heading">The Browser Sends an HTTP Request</h2>
+    <p>
+        When you type a URL like <code>/Home/RequestFlow</code> into the address bar
+        (or click a link pointing to it), the browser builds a plain-text HTTP request
+        and sends it to the server:
+    </p>
+    <pre><code>GET /Home/RequestFlow HTTP/1.1</code></pre>
+    <p>
+        This line tells the server three things: use the <abbr title="An HTTP verb indicating the client wants to retrieve a resource">GET</abbr>
+        method, request the resource at path <code>/Home/RequestFlow</code>, and use version 1.1 of the HTTP protocol.
+    </p>
+</section>
+
+<section aria-labelledby="endpoint-heading">
+    <h2 id="endpoint-heading">ASP.NET Core Selects an Endpoint</h2>
+    <p>
+        ASP.NET Core's routing system reads the URL path and matches it against its
+        default convention: <code>{controller}/{action}</code>. For this request, that
+        maps as follows:
+    </p>
+    <dl>
+        <dt>URL path</dt>
+        <dd><code>/Home/RequestFlow</code></dd>
+        <dt>Matched endpoint</dt>
+        <dd><code>HomeController.RequestFlow()</code></dd>
+    </dl>
+    <p>
+        "Home" identifies the controller class (<code>HomeController</code>), and
+        "RequestFlow" identifies the action method to call inside it.
+    </p>
+</section>
+
+<section aria-labelledby="controller-returns-heading">
+    <h2 id="controller-returns-heading">The Controller Returns a View</h2>
+    <p>
+        Once routing selects the <code>RequestFlow()</code> method, ASP.NET Core
+        invokes it. The method runs <code>return View();</code>, which tells the
+        framework: "render the Razor view that matches this action's name." Since no
+        view name is specified explicitly, it looks for
+        <code>Views/Home/RequestFlow.cshtml</code> &mdash; the very file producing this
+        page.
+    </p>
+</section>
+
+<section aria-labelledby="server-response-heading">
+    <h2 id="server-response-heading">The Server Returns HTML</h2>
+    <p>
+        The Razor view engine executes the <code>.cshtml</code> file, combining its
+        markup with any layout and data, and produces a complete HTML document. That
+        HTML is placed in the body of an HTTP response, along with status and header
+        lines describing what was sent:
+    </p>
+    <pre><code>HTTP/1.1 200 OK
+Content-Type: text/html</code></pre>
+    <p>
+        The browser receives this response, parses the HTML, and renders the page you
+        see &mdash; completing the cycle.
+    </p>
+</section>
