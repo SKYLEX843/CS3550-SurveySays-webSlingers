@@ -56,7 +56,7 @@ Survey Says is an ASP.NET Core MVC web application that will let users create, s
 ## Features Added
 - Home page (/Home/Index) — Introduces Survey Says, its purpose, intended users, and planned capabilities.
 
-- About page (/Home/About) — Introduces the team using semantic HTML (<section>, <article>, <nav>, <figure>, description lists, etc.).
+- About page (/Home/About) — Introduces the team using semantic HTML (`<section>`, `<article>`, `<nav>`, `<figure>`, description lists, etc.).
 
 - Request Flow page (/Home/RequestFlow) — An educational "encyclopedia" page, including a diagram and written explanation, describing how ASP.NET Core
   MVC processes a browser request into an HTML response.
