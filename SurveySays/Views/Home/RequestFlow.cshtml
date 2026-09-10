@@ -1,4 +1,4 @@
-﻿<section aria-labelledby="diagram-heading">
+<section aria-labelledby="diagram-heading">
     <h2 id="diagram-heading">Request/Response Flow Diagram</h2>
 
     <svg viewBox="0 0 900 420" width="100%" height="auto" xmlns="http://www.w3.org/2000/svg" role="img"
@@ -79,3 +79,25 @@
                     HTML</text>
                 </svg>
             </section>
+
+            <h2>The Browser Sends an HTTP Request</h2>
+            <p>
+                When a user visits the Request Flow page, the browser sends an HTTP request
+                to the web server.
+            </p>
+
+            <h2>ASP.NET Core Selects an Endpoint</h2>
+            <p>
+                ASP.NET Core matches the URL /Home/RequestFlow to the RequestFlow endpoint
+                in HomeController.
+            </p>
+
+            <h2>The Controller Returns a View</h2>
+            <p>
+                The RequestFlow endpoint calls View(), which loads the RequestFlow.cshtml view.
+            </p>
+
+            <h2>The Server Returns HTML</h2>
+            <p>
+                The view produces HTML, and the server sends it back to the browser in an HTTP response.
+            </p>
