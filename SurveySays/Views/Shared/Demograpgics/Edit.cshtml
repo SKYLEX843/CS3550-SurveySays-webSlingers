@@ -1,0 +1,114 @@
+@model SurveySays.Models.Demographics
+
+@{
+    ViewData["Title"] = "Edit Demographics";
+}
+
+<h1>Edit Your Demographic Information</h1>
+
+<p>
+    Answer the questions below. Fields marked required must be filled in;
+    others may be left blank. You may decline sensitive questions using the
+    "Prefer not to answer" option where offered.
+</p>
+
+<form asp-action="Edit" method="post">
+    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+    <div class="mb-3">
+        <label asp-for="BirthYear" class="form-label"></label>
+        <input asp-for="BirthYear" class="form-control" />
+        <span asp-validation-for="BirthYear" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="Country" class="form-label"></label>
+        <input asp-for="Country" class="form-control" />
+        <span asp-validation-for="Country" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="StateOrRegion" class="form-label"></label>
+        <input asp-for="StateOrRegion" class="form-control" />
+        <span asp-validation-for="StateOrRegion" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="CountriesLivedIn" class="form-label"></label>
+        <input asp-for="CountriesLivedIn" class="form-control" />
+        <span asp-validation-for="CountriesLivedIn" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="CommunityType" class="form-label"></label>
+        <select asp-for="CommunityType" class="form-select">
+            <option value="">-- Select --</option>
+            <option value="Urban">Urban</option>
+            <option value="Suburban">Suburban</option>
+            <option value="Rural">Rural</option>
+            <option value="Prefer not to answer">Prefer not to answer</option>
+        </select>
+        <span asp-validation-for="CommunityType" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="EducationLevel" class="form-label"></label>
+        <select asp-for="EducationLevel" class="form-select">
+            <option value="">-- Select --</option>
+            <option value="High school">High school</option>
+            <option value="Some college">Some college</option>
+            <option value="Bachelor's degree">Bachelor's degree</option>
+            <option value="Graduate degree">Graduate degree</option>
+        </select>
+        <span asp-validation-for="EducationLevel" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="MorningNightPreference" class="form-label"></label>
+        <select asp-for="MorningNightPreference" class="form-select">
+            <option value="">-- Select --</option>
+            <option value="Morning person">Morning person</option>
+            <option value="Night person">Night person</option>
+            <option value="No strong preference">No strong preference</option>
+        </select>
+        <span asp-validation-for="MorningNightPreference" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="PoliticalLeaning" class="form-label"></label>
+        <select asp-for="PoliticalLeaning" class="form-select">
+            <option value="">-- Select --</option>
+            <option value="Left-leaning">Left-leaning</option>
+            <option value="Center">Center</option>
+            <option value="Right-leaning">Right-leaning</option>
+            <option value="Prefer not to answer">Prefer not to answer</option>
+        </select>
+        <span asp-validation-for="PoliticalLeaning" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="HasHadFullTimeJob" class="form-label"></label><br />
+        <div class="form-check form-check-inline">
+            <input class="form-check-input" type="radio" asp-for="HasHadFullTimeJob" value="true" id="jobYes" />
+            <label class="form-check-label" for="jobYes">Yes</label>
+        </div>
+        <div class="form-check form-check-inline">
+            <input class="form-check-input" type="radio" asp-for="HasHadFullTimeJob" value="false" id="jobNo" />
+            <label class="form-check-label" for="jobNo">No</label>
+        </div>
+        <span asp-validation-for="HasHadFullTimeJob" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="YearsWorkedFullTime" class="form-label"></label>
+        <input asp-for="YearsWorkedFullTime" class="form-control" />
+        <span asp-validation-for="YearsWorkedFullTime" class="text-danger"></span>
+    </div>
+
+    <button type="submit" class="btn btn-primary">Save</button>
+    <a asp-action="Index" class="btn btn-secondary">Cancel</a>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

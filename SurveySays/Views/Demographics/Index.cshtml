@@ -1,0 +1,68 @@
+@model SurveySays.Models.Demographics
+
+@{
+    ViewData["Title"] = "Demographics";
+}
+
+<h1>Demographic Information</h1>
+
+@if (Model is null)
+{
+    <p>No demographic information has been provided yet.</p>
+    <a asp-action="Edit" class="btn btn-primary">Add demographic information</a>
+}
+else
+{
+    <table class="table table-striped">
+        <thead>
+            <tr>
+                <th scope="col">Question</th>
+                <th scope="col">Answer</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <th scope="row">Birth year</th>
+                <td>@Model.BirthYear</td>
+            </tr>
+            <tr>
+                <th scope="row">Country</th>
+                <td>@Model.Country</td>
+            </tr>
+            <tr>
+                <th scope="row">State or region</th>
+                <td>@(string.IsNullOrWhiteSpace(Model.StateOrRegion) ? "Not provided" : Model.StateOrRegion)</td>
+            </tr>
+            <tr>
+                <th scope="row">Number of countries lived in</th>
+                <td>@Model.CountriesLivedIn</td>
+            </tr>
+            <tr>
+                <th scope="row">Community type</th>
+                <td>@(string.IsNullOrWhiteSpace(Model.CommunityType) ? "Not provided" : Model.CommunityType)</td>
+            </tr>
+            <tr>
+                <th scope="row">Education level</th>
+                <td>@Model.EducationLevel</td>
+            </tr>
+            <tr>
+                <th scope="row">Morning or night preference</th>
+                <td>@(string.IsNullOrWhiteSpace(Model.MorningNightPreference) ? "Not provided" : Model.MorningNightPreference)</td>
+            </tr>
+            <tr>
+                <th scope="row">Political leaning</th>
+                <td>@(string.IsNullOrWhiteSpace(Model.PoliticalLeaning) ? "Not provided" : Model.PoliticalLeaning)</td>
+            </tr>
+            <tr>
+                <th scope="row">Ever had a full-time job?</th>
+                <td>@(Model.HasHadFullTimeJob == true ? "Yes" : "No")</td>
+            </tr>
+            <tr>
+                <th scope="row">Years worked full-time</th>
+                <td>@Model.YearsWorkedFullTime</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <a asp-action="Edit" class="btn btn-primary">Edit</a>
+}
