@@ -1,0 +1,56 @@
+@{
+    ViewData["Title"] = "Form Processing";
+}
+
+<h1>ASP.NET Core MVC Form Processing</h1>
+
+<h2>Purpose of Web Forms</h2>
+<p>
+    Web forms let users enter information in the browser and send that information
+    to the server for processing.
+</p>
+
+<h2>GET and POST Requests</h2>
+<p>
+    A GET request is usually used to load a page or form. A POST request is used
+    when the user submits form data back to the server.
+</p>
+
+<h2>MVC Components</h2>
+<p>
+    The browser displays the form, the controller handles the request, the model
+    stores the submitted values, and the view generates the HTML shown to the user.
+</p>
+
+<h2>Model Binding and Validation</h2>
+<p>
+    When the form is submitted, ASP.NET Core model binding copies the submitted
+    values into a C# model. Validation then checks the model using data annotations
+    and any custom validation rules.
+</p>
+
+<h2>Handling Invalid Forms</h2>
+<p>
+    If ModelState.IsValid is false, the controller returns the same view with the
+    submitted model so the user keeps their entries and can see validation errors.
+</p>
+
+<h2>Handling Valid Forms</h2>
+<p>
+    If the model is valid, the application saves the data and redirects to the
+    Index page. Redirecting after a POST helps prevent duplicate form submissions
+    when the browser is refreshed.
+</p>
+
+<h2>Client-Side and Server-Side Validation</h2>
+<p>
+    Client-side validation gives quick feedback in the browser, but server-side
+    validation is still required because browser validation can be disabled or bypassed.
+</p>
+
+<h2>Accessibility and Privacy</h2>
+<p>
+    Forms should use clear labels, helpful validation messages, logical headings,
+    and accessible controls. Sensitive demographic information should also be handled
+    responsibly and only collected for a clear purpose.
+</p>

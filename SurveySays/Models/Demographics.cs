@@ -18,10 +18,12 @@ namespace SurveySays.Models
 
         /// <summary>The country the respondent currently resides in.</summary>
         [Required(ErrorMessage = "Please enter your country.")]
+        [RegularExpression(@"^[A-Za-z ]+$", ErrorMessage = "Country must contain letters only.")]
         [Display(Name = "Country")]
         public string? Country { get; set; }
 
         /// <summary>State, province, or region within the respondent's country. Optional.</summary>
+        [RegularExpression(@"^[A-Za-z ]+$", ErrorMessage = "State or region must contain letters only.")]
         [Display(Name = "State or region")]
         public string? StateOrRegion { get; set; }
 
