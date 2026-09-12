@@ -1,68 +1,128 @@
-@model SurveySays.Models.Demographics
+@model SurveySays.Models.ViewModels.DemographicViewModel
 
 @{
     ViewData["Title"] = "Demographics";
+
+    // Helper: format a nullable bool as Yes / No / Not provided.
+    string YesNo(bool? value) => value switch
+    {
+        true => "Yes",
+        false => "No",
+        null => "Not provided"
+    };
+
+    // Helper: format any nullable value, falling back to "Not provided".
+    string OrNotProvided(object? value) =>
+        value is null || string.IsNullOrWhiteSpace(value.ToString())
+            ? "Not provided"
+            : value.ToString()!;
 }
 
-<h1>Demographic Information</h1>
+<h1>Demographics</h1>
 
 @if (Model is null)
 {
     <p>No demographic information has been provided yet.</p>
-    <a asp-action="Edit" class="btn btn-primary">Add demographic information</a>
+    <a asp-action="Edit" class="btn btn-primary">Add your demographic information</a>
 }
 else
 {
+    <p>This page shows the demographic information currently saved by the application.</p>
+    <a asp-action="Edit" class="btn btn-primary mb-3">Edit demographic information</a>
+
     <table class="table table-striped">
+        <caption>Core Information</caption>
         <thead>
             <tr>
                 <th scope="col">Question</th>
-                <th scope="col">Answer</th>
+                <th scope="col">Your Answer</th>
             </tr>
         </thead>
         <tbody>
             <tr>
                 <th scope="row">Birth year</th>
-                <td>@Model.BirthYear</td>
+                <td>@OrNotProvided(Model.BirthYear)</td>
             </tr>
             <tr>
                 <th scope="row">Country</th>
                 <td>@Model.Country</td>
             </tr>
             <tr>
-                <th scope="row">State or region</th>
-                <td>@(string.IsNullOrWhiteSpace(Model.StateOrRegion) ? "Not provided" : Model.StateOrRegion)</td>
-            </tr>
-            <tr>
-                <th scope="row">Number of countries lived in</th>
-                <td>@Model.CountriesLivedIn</td>
-            </tr>
-            <tr>
-                <th scope="row">Community type</th>
-                <td>@(string.IsNullOrWhiteSpace(Model.CommunityType) ? "Not provided" : Model.CommunityType)</td>
-            </tr>
-            <tr>
-                <th scope="row">Education level</th>
-                <td>@Model.EducationLevel</td>
-            </tr>
-            <tr>
-                <th scope="row">Morning or night preference</th>
-                <td>@(string.IsNullOrWhiteSpace(Model.MorningNightPreference) ? "Not provided" : Model.MorningNightPreference)</td>
-            </tr>
-            <tr>
-                <th scope="row">Political leaning</th>
-                <td>@(string.IsNullOrWhiteSpace(Model.PoliticalLeaning) ? "Not provided" : Model.PoliticalLeaning)</td>
-            </tr>
-            <tr>
-                <th scope="row">Ever had a full-time job?</th>
-                <td>@(Model.HasHadFullTimeJob == true ? "Yes" : "No")</td>
-            </tr>
-            <tr>
-                <th scope="row">Years worked full-time</th>
-                <td>@Model.YearsWorkedFullTime</td>
+                <th scope="row">Highest level of education completed</th>
+                <td>@OrNotProvided(Model.EducationLevel)</td>
             </tr>
         </tbody>
     </table>
 
-    <a asp-action="Edit" class="btn btn-primary">Edit</a>
+    <table class="table table-striped">
+        <caption>Current Location and Living</caption>
+        <thead>
+            <tr>
+                <th scope="col">Question</th>
+                <th scope="col">Your Answer</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr><th scope="row">State, province, or region</th><td>@OrNotProvided(Model.Region)</td></tr>
+            <tr><th scope="row">Community type</th><td>@OrNotProvided(Model.CommunityType)</td></tr>
+            <tr><th scope="row">Number of countries lived in</th><td>@OrNotProvided(Model.CountriesLivedIn)</td></tr>
+            <tr><th scope="row">Considers themselves a pet person</th><td>@YesNo(Model.IsPetPerson)</td></tr>
+            <tr><th scope="row">Number of siblings</th><td>@OrNotProvided(Model.NumberOfSiblings)</td></tr>
+            <tr><th scope="row">Birth order</th><td>@OrNotProvided(Model.BirthOrder)</td></tr>
+            <tr><th scope="row">Primary method of transportation</th><td>@OrNotProvided(Model.PrimaryTransportation)</td></tr>
+        </tbody>
+    </table>
+
+    <table class="table table-striped">
+        <caption>Education and Work Experience</caption>
+        <thead>
+            <tr>
+                <th scope="col">Question</th>
+                <th scope="col">Your Answer</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr><th scope="row">Currently a student</th><td>@YesNo(Model.IsCurrentlyStudent)</td></tr>
+            <tr><th scope="row">Field of study</th><td>@OrNotProvided(Model.FieldOfStudy)</td></tr>
+            <tr><th scope="row">Has ever had a part-time job</th><td>@YesNo(Model.HasHadPartTimeJob)</td></tr>
+            <tr><th scope="row">Has ever had a full-time job</th><td>@YesNo(Model.HasHadFullTimeJob)</td></tr>
+            <tr><th scope="row">Years worked full-time</th><td>@OrNotProvided(Model.YearsWorkedFullTime)</td></tr>
+            <tr><th scope="row">Retired</th><td>@YesNo(Model.IsRetired)</td></tr>
+        </tbody>
+    </table>
+
+    <table class="table table-striped">
+        <caption>Technology and Personal Characteristics</caption>
+        <thead>
+            <tr>
+                <th scope="col">Question</th>
+                <th scope="col">Your Answer</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr><th scope="row">Primary computer operating system</th><td>@OrNotProvided(Model.PrimaryOperatingSystem)</td></tr>
+            <tr><th scope="row">Primary phone type</th><td>@OrNotProvided(Model.PrimaryPhoneType)</td></tr>
+            <tr><th scope="row">Gamer</th><td>@YesNo(Model.IsGamer)</td></tr>
+            <tr><th scope="row">Handedness</th><td>@OrNotProvided(Model.Handedness)</td></tr>
+        </tbody>
+    </table>
+
+    <table class="table table-striped">
+        <caption>Personality and Optional Information</caption>
+        <thead>
+            <tr>
+                <th scope="col">Question</th>
+                <th scope="col">Your Answer</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr><th scope="row">Morning or night person</th><td>@OrNotProvided(Model.MorningOrNight)</td></tr>
+            <tr><th scope="row">Risk tolerance</th><td>@OrNotProvided(Model.RiskTolerance)</td></tr>
+            <tr><th scope="row">Planning style</th><td>@OrNotProvided(Model.PlanningStyle)</td></tr>
+            <tr><th scope="row">Family financial situation while growing up</th><td>@OrNotProvided(Model.FamilyFinancialSituation)</td></tr>
+            <tr><th scope="row">Relationship or marital status</th><td>@OrNotProvided(Model.RelationshipStatus)</td></tr>
+            <tr><th scope="row">Gender</th><td>@OrNotProvided(Model.Gender)</td></tr>
+            <tr><th scope="row">Political leaning</th><td>@OrNotProvided(Model.PoliticalLeaning)</td></tr>
+        </tbody>
+    </table>
 }

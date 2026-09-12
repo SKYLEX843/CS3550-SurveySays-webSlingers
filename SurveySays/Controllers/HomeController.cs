@@ -52,8 +52,4 @@ public class HomeController : Controller
     /// handles form requests, model binding, validation, and form submission.
     /// </summary>
     /// <returns>The Form Processing view.</returns>
-    public IActionResult FormProcessing()
-    {
-        return View();
-    }
 }
