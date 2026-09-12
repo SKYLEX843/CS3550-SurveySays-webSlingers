@@ -1,0 +1,196 @@
+@* Daniel Endara Guarderas
+   Prameswara Wardhana *@
+
+@{
+    ViewData["Title"] = "How Form Data Moves Through ASP.NET Core MVC";
+}
+
+<article>
+    <header>
+        <h1>How Form Data Moves Through ASP.NET Core MVC</h1>
+
+        <p>
+            ASP.NET Core MVC forms move information from the browser to a controller,
+            into a ViewModel, through validation, and then back to a view.
+        </p>
+    </header>
+
+    <figure>
+        <img src="~/images/form-processing.png"
+             alt="Diagram showing the GET form request, browser validation, POST submission, model binding, server validation, saving valid data, and returning invalid forms with errors."
+             class="img-fluid" />
+
+        <figcaption>
+            Data and control flow for form submission, model binding, validation, and redisplay.
+        </figcaption>
+    </figure>
+
+    <section>
+        <h2>GET and POST Requests</h2>
+
+        <p>
+            A GET request is normally used to retrieve and display a page.
+            For example, opening the demographics form sends a GET request to
+            <code>/Demographics/Edit</code>.
+        </p>
+
+        <p>
+            A POST request is normally used when the user submits information.
+            When the demographics form is submitted, the browser sends the form
+            data to the POST version of the Edit action.
+        </p>
+    </section>
+
+    <section>
+        <h2>How Form Data Is Sent</h2>
+
+        <p>
+            Form controls send information as name and value pairs.
+            The control's <code>name</code> attribute identifies which value is
+            being submitted.
+        </p>
+
+        <p>
+            For example:
+        </p>
+
+        <pre><code>&lt;input id="Country"
+       name="Country"
+       value="United States"&gt;</code></pre>
+
+        <p>
+            When this form is submitted, the browser sends a value named
+            <code>Country</code>. ASP.NET Core uses that name to connect the
+            submitted value to the <code>Country</code> property in the
+            <code>DemographicViewModel</code>.
+        </p>
+    </section>
+
+    <section>
+        <h2>Model Binding</h2>
+
+        <p>
+            Model binding is the process ASP.NET Core uses to create and populate
+            a C# object from submitted form values.
+        </p>
+
+        <p>
+            The POST Edit action receives a
+            <code>DemographicViewModel</code>. ASP.NET Core compares the submitted
+            form-control names with the ViewModel property names and places the
+            submitted values into the matching properties.
+        </p>
+    </section>
+
+    <section>
+        <h2>Attribute-Based and Manual Validation</h2>
+
+        <p>
+            Attribute-based validation uses Data Annotation attributes such as
+            <code>[Required]</code>, <code>[StringLength]</code>,
+            <code>[Range]</code>, and <code>[EnumDataType]</code>.
+        </p>
+
+        <p>
+            Some rules are validated manually in the controller. In this application,
+            the birth year is checked manually to make sure it was provided and is
+            between 1900 and the current year.
+        </p>
+
+        <p>
+            The relationship between whether a user has had a full-time job and the
+            number of years worked full-time is also checked manually because the
+            validation depends on more than one property.
+        </p>
+    </section>
+
+    <section>
+        <h2>ModelState</h2>
+
+        <p>
+            <code>ModelState</code> contains information about model binding and
+            validation. <code>ModelState.IsValid</code> tells the controller whether
+            the submitted data passed all current validation rules.
+        </p>
+
+        <p>
+            Manual validation errors can also be added to ModelState with
+            <code>ModelState.AddModelError</code>.
+        </p>
+    </section>
+
+    <section>
+        <h2>Invalid Form Submission</h2>
+
+        <p>
+            If the submitted information is invalid, the POST action returns the
+            Edit view with the submitted ViewModel.
+        </p>
+
+        <pre><code>if (!ModelState.IsValid)
+{
+    return View(model);
+}</code></pre>
+
+        <p>
+            Returning the same model keeps the values the user entered and allows
+            validation messages to appear next to the fields that need correction.
+        </p>
+    </section>
+
+    <section>
+        <h2>Valid Form Submission</h2>
+
+        <p>
+            If the information is valid, the application temporarily saves the
+            ViewModel and redirects to the Index action.
+        </p>
+
+        <pre><code>currentDemographic = model;
+return RedirectToAction(nameof(Index));</code></pre>
+
+        <p>
+            Redirecting after a successful POST follows the Post-Redirect-Get
+            pattern and prevents the browser from accidentally submitting the same
+            form again when the page is refreshed.
+        </p>
+    </section>
+
+    <section>
+        <h2>Form Processing Example</h2>
+
+        <pre><code>GET  /Demographics/Edit
+POST /Demographics/Edit
+GET  /Demographics</code></pre>
+
+        <p>
+            The first request displays the form. The POST request submits the data.
+            If the submission is valid, the browser is redirected to the Index page,
+            where the saved information is displayed.
+        </p>
+    </section>
+
+    <section>
+        <h2>Temporary Storage</h2>
+
+        <p>
+            This assignment stores the most recently saved demographic information
+            in a static field inside the controller.
+        </p>
+
+        <p>
+            The data only exists while the application is running. It disappears
+            when the application restarts and is not stored in a database.
+        </p>
+    </section>
+
+    <section>
+        <h2>Accessibility</h2>
+
+        <p>
+            Forms should use clear visible labels, useful validation messages,
+            logical headings, and controls that match the information being entered.
+            Validation should not rely only on color.
+        </p>
+    </section>
+</article>

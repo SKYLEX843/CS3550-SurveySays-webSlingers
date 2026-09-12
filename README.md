@@ -4,7 +4,7 @@
 
 Survey Says is an ASP.NET Core MVC web application created for CS 3550 Web Software Development I at the University of Utah.
 
-The project currently demonstrates the structure of an MVC application, HTTP request/response flow, form processing, validation, accessibility, navigation, and temporary demographic-data storage.
+The current version demonstrates MVC structure, HTTP request and response flow, form processing, model binding, ViewModels, client-side and server-side validation, accessibility, and temporary in-memory storage.
 
 ## Team
 
@@ -16,18 +16,20 @@ The project currently demonstrates the structure of an MVC application, HTTP req
 
 ## Description
 
-Survey Says is an ASP.NET Core MVC application that will eventually allow users to create, share, and respond to surveys.
+Survey Says is an ASP.NET Core MVC application that will eventually allow users to provide demographic information, answer survey questions, compare responses among groups, and play games based on predicting survey responses.
 
-The current version includes informational pages from the walking-skeleton milestone as well as a demographics form-processing feature. Users can enter demographic information, receive validation feedback, save valid responses temporarily, review saved information, and edit previously submitted answers.
+Assignment 2 adds an interactive demographics feature. Users can enter demographic information, receive validation feedback, save valid information temporarily, review saved information, and return to edit their responses.
 
 ## Current Pages
 
 - Home
 - About
-- Request Flow
-- Form Processing
-- Demographics
 - Privacy
+- Demographics
+- Demographics Edit
+- Web Encyclopedia
+- HTTP Cycle
+- Form Processing
 
 ## Technologies
 
@@ -35,8 +37,9 @@ The current version includes informational pages from the walking-skeleton miles
 - C#
 - Razor / CSHTML
 - HTML
-- CSS
 - Bootstrap
+- CSS
+- JavaScript validation
 - Git and GitHub
 
 ## Building and Running the Application
@@ -53,7 +56,7 @@ The current version includes informational pages from the walking-skeleton miles
 
    `cd SurveySays`
 
-4. Restore dependencies and build:
+4. Build the application:
 
    `dotnet build`
 
@@ -61,157 +64,328 @@ The current version includes informational pages from the walking-skeleton miles
 
    `dotnet run`
 
-   Or run with automatic reload:
-
-   `dotnet watch`
-
 6. Open the URL shown in the terminal.
 
-## Features Added
+## Assignment 2 Features
 
-- **Home page (`/Home/Index`)**  
-  Introduces Survey Says, its purpose, intended users, and planned capabilities.
+### Demographic ViewModel
 
-- **About page (`/Home/About`)**  
-  Introduces the development team using semantic HTML such as `<section>`, `<article>`, `<nav>`, `<figure>`, lists, and accessible links.
+The demographics form uses `DemographicViewModel` to represent the information displayed by the form and received by the controller.
 
-- **Request Flow page (`/Home/RequestFlow`)**  
-  Explains how an HTTP request moves from the browser through ASP.NET Core routing, a controller action, a Razor view, and back to the browser as HTML.
+The ViewModel contains:
 
-- **Form Processing page (`/Home/FormProcessing`)**  
-  Explains the ASP.NET Core MVC form cycle, including GET and POST requests, model binding, validation, `ModelState`, valid and invalid submissions, redirect-after-POST, client-side validation, server-side validation, accessibility, and privacy.
+- required demographic information
+- encouraged optional information
+- very optional personal information
+- nullable properties for unanswered optional questions
+- enums for fixed-choice questions
+- Data Annotation validation attributes where appropriate
 
-- **Demographics page (`/Demographics/Index`)**  
-  Displays saved demographic information in a two-column table or shows a helpful message when no information has been entered.
+The required core information is:
 
-- **Demographics Edit page (`/Demographics/Edit`)**  
-  Provides a form for entering and editing demographic information using ASP.NET Core tag helpers and validation.
+- Birth year
+- Country
+- Highest level of education completed
 
-- **Privacy page (`/Home/Privacy`)**  
-  Explains what demographic information is collected, why it is collected, which information is optional, how sensitive information is handled, how the current prototype stores information, and how a production application should improve privacy and security.
+## Demographics Form
 
-- **Shared navigation (`Views/Shared/_Layout.cshtml`)**  
-  Provides links to Home, Demographics, About, Request Flow, Form Processing, and Privacy.
+The Demographics Edit page allows users to enter or modify demographic information.
 
-## Demographics Form Processing
+The form uses:
 
-The demographics feature uses the standard ASP.NET Core MVC form-processing cycle.
+- `<fieldset>` and `<legend>` to group related questions
+- visible labels for every form control
+- a validation summary with `role="alert"`
+- field-level validation messages
+- appropriate number, text, Boolean, and select controls
+- a link to the Privacy page
+- the ASP.NET Core Form Tag Helper
+- the validation scripts partial for browser-side validation
 
-1. The browser sends a GET request for `/Demographics/Edit`.
-2. `DemographicsController.Edit()` returns the Edit view with either previously saved data or a new `Demographics` object.
-3. The Razor view generates the HTML form.
-4. The user submits the form using POST.
-5. ASP.NET Core model binding copies the submitted values into a `Demographics` model.
-6. Data annotations validate individual properties.
-7. The controller performs cross-field validation where multiple answers depend on each other.
-8. If `ModelState.IsValid` is false, the Edit view is returned with the submitted model so the user keeps their entries and sees validation messages.
-9. If the model is valid, it is saved in temporary static storage and the controller redirects to the Index page.
+### Raw HTML and Tag Helpers
 
-Redirecting after a successful POST helps prevent accidental duplicate form submissions when the page is refreshed. :contentReference[oaicite:0]{index=0}
+The first two controls are intentionally written with ordinary HTML:
+
+- Birth year
+- Country
+
+Their `name` attributes exactly match the corresponding ViewModel property names so ASP.NET Core model binding can connect the submitted values to the ViewModel.
+
+The remaining controls use ASP.NET Core Tag Helpers such as:
+
+- `asp-for`
+- `asp-items`
+- `asp-validation-for`
+
+This demonstrates both the HTML required by the browser and the HTML that ASP.NET Core can generate from Razor Tag Helpers.
+
+## Model Binding
+
+When the demographics form is submitted, the browser sends form-control name/value pairs to the server.
+
+ASP.NET Core model binding creates a `DemographicViewModel` and matches submitted control names with ViewModel property names.
+
+For example:
+
+`name="Country"`
+
+is matched to:
+
+`model.Country`
 
 ## Validation
 
-Validation is performed at multiple levels:
+Validation is performed both through Data Annotation attributes and manually in the controller.
 
-- `[Required]` checks required fields.
-- `[Range]` checks numeric limits.
-- `[RegularExpression]` restricts fields such as country and state/region to valid text input.
-- `asp-validation-for` displays property-specific validation messages.
-- `asp-validation-summary` displays general or model-level errors.
-- Controller validation checks relationships between multiple fields.
+Attribute-based validation includes rules such as:
 
-For example, if a user says they have never had a full-time job but enters a positive number of years worked full-time, the controller adds a validation error and redisplays the form. :contentReference[oaicite:1]{index=1}
+- Country is required.
+- Country must contain between 2 and 100 characters.
+- Country and region accept valid text input.
+- Education level is required.
+- Region cannot exceed 100 characters.
+- Countries lived in must be between 1 and 250 when supplied.
+- Number of siblings must be a valid non-negative value when supplied.
+- Enum properties use `EnumDataType`.
 
-Client-side validation provides quick feedback, but server-side validation is still required because browser validation can be bypassed. :contentReference[oaicite:2]{index=2}
+### Manual Birth Year Validation
 
-## Temporary Data Storage
+Birth year is intentionally validated manually in `DemographicsController`.
 
-The demographics feature currently stores one `Demographics` object in a static variable inside `DemographicsController`.
+The controller verifies that:
 
-This is only a temporary stand-in for a database:
+- a birth year was supplied
+- the year is at least 1900
+- the year is not later than the current year
 
-- the data is shared by users of the running application
-- the data may be lost when the application restarts
-- it is not secure or permanent storage
+This is performed before checking `ModelState.IsValid`.
 
-A production version should use a secure database and associate information with authenticated users. :contentReference[oaicite:3]{index=3}
+### Manual Full-Time Employment Validation
 
-## Browser Request and HTTP Investigation
+The relationship between full-time-job history and years worked is also validated manually.
 
-The Request Flow page documents the MVC request/response cycle using the site's own routing.
+- If the user has had a full-time job, years worked must be supplied and must be between 0 and 80.
+- If the user has not had a full-time job, years worked must be blank.
+- If full-time-job history is unanswered, years worked must also be blank.
 
-Example:
+Validation errors are added to `ModelState` and displayed next to the appropriate form control.
 
-`GET /Home/RequestFlow HTTP/1.1`
+## Valid and Invalid Submissions
 
-ASP.NET Core routing maps the request to:
+If validation fails, the POST action returns the Edit view with the submitted ViewModel:
 
-`HomeController.RequestFlow()`
+`return View(model);`
 
-The controller returns the corresponding Razor view, ASP.NET Core generates HTML, and the server returns an HTTP response such as:
+This preserves the user's submitted values and displays validation errors.
 
-`HTTP/1.1 200 OK`
+If validation succeeds, the information is saved and the browser is redirected to the Demographics Index page:
 
-`Content-Type: text/html`
+`return RedirectToAction(nameof(Index));`
 
-The browser receives the HTML, builds the DOM, and displays the page.
+This follows the Post-Redirect-Get pattern and prevents accidental duplicate form submission when the browser is refreshed.
 
-## Privacy and Responsible Data Use
+## Temporary Storage
 
-Demographic information can help evaluate whether a service reaches different communities, but it should not be used to discriminate against users, profile individuals without consent, or expose sensitive information.
+For this assignment, the most recently saved demographic information is stored in a static `DemographicViewModel` field inside `DemographicsController`.
 
-The prototype clearly explains that its static storage is not secure or permanent. Optional and sensitive questions should allow users to decline where appropriate, and users can review or edit their saved information. :contentReference[oaicite:4]{index=4}
+This storage is temporary:
+
+- only one demographic record is stored
+- newer saved information replaces the previous record
+- the information is shared by the running application
+- the information disappears when the application restarts
+- the information is not stored in a database
+
+Database storage and user-specific accounts are outside the scope of this assignment.
+
+## Demographics Index Page
+
+The Demographics Index page displays the currently saved information.
+
+If no demographic information has been saved, the page displays a message and provides a link to add information.
+
+If information has been saved, it is displayed in categorized tables:
+
+- Core Information
+- Current Location and Living
+- Education and Work Experience
+- Technology and Personal Characteristics
+- Personality and Optional Information
+
+Each table uses:
+
+- `<caption>`
+- `<th scope="col">`
+- `<th scope="row">`
+- Bootstrap `table`
+- Bootstrap `table-striped`
+
+Missing optional information is displayed as:
+
+`Not provided`
+
+Nullable Boolean values are displayed as:
+
+- `Yes`
+- `No`
+- `Not provided`
+
+The Index page only displays saved information and does not use form controls.
+
+## Web Encyclopedia
+
+The encyclopedia pages are handled by `EncyclopediaController`.
+
+### HTTP Cycle
+
+`/Encyclopedia/HttpCycle`
+
+Explains the ASP.NET Core MVC HTTP request and response cycle:
+
+1. The browser sends a request.
+2. ASP.NET Core routing selects a controller and action.
+3. The controller handles the request.
+4. The controller returns a Razor view.
+5. Razor generates HTML using the view and shared layout.
+6. The server sends an HTTP response.
+7. The browser renders the returned HTML.
+
+### Form Processing
+
+`/Encyclopedia/FormProcessing`
+
+The article **How Form Data Moves Through ASP.NET Core MVC** explains:
+
+- GET and POST requests
+- form-control name/value pairs
+- the HTML `name` attribute
+- model binding
+- `DemographicViewModel`
+- Data Annotation validation
+- manual controller validation
+- `ModelState`
+- invalid POST behavior
+- valid POST redirects
+- Post-Redirect-Get
+- temporary static storage
+
+## Navigation
+
+The shared navigation contains:
+
+- Home
+- Demographics
+- About
+- Web Encyclopedia
+- HTTP Cycle
+- Form Processing
+- Privacy
+
+The Web Encyclopedia uses a Bootstrap dropdown menu.
+
+## Privacy
+
+The Privacy page explains:
+
+- what demographic information is collected
+- why demographic information is useful
+- which information may be skipped
+- handling of personal and sensitive information
+- temporary static storage
+- limitations of the current prototype
+- future improvements needed for production storage and security
+
+## Accessibility
+
+The application uses semantic and accessible HTML throughout the project.
+
+Accessibility features include:
+
+- one informative `<h1>` per page
+- logical heading order
+- `<article>`, `<header>`, and `<section>` on encyclopedia pages
+- `<fieldset>` and `<legend>` for related form questions
+- visible form labels
+- connected `for` and `id` attributes on ordinary HTML inputs
+- accessible validation messages
+- `role="alert"` on the validation summary
+- accessible table captions and headers
+- meaningful link text
+- `Not provided` instead of blank cells for unanswered optional values
+
+## Project Structure
+
+- **Program.cs**  
+  Configures and starts the ASP.NET Core application.
+
+- **Controllers/HomeController.cs**  
+  Handles the Home, About, and Privacy pages.
+
+- **Controllers/DemographicsController.cs**  
+  Handles displaying, editing, validating, saving, and redisplaying demographic information.
+
+- **Controllers/EncyclopediaController.cs**  
+  Handles the HTTP Cycle and Form Processing encyclopedia pages.
+
+- **Models/ViewModels/DemographicViewModel.cs**  
+  Defines the demographic form data and its validation metadata.
+
+- **Models/ViewModels/DemographicEnums.cs**  
+  Defines fixed-choice demographic values used by select controls.
+
+- **Views/Demographics/Edit.cshtml**  
+  Contains the demographics form.
+
+- **Views/Demographics/Index.cshtml**  
+  Displays saved demographic information using accessible tables.
+
+- **Views/Encyclopedia/HttpCycle.cshtml**  
+  Explains the HTTP request and response cycle.
+
+- **Views/Encyclopedia/FormProcessing.cshtml**  
+  Explains ASP.NET Core MVC form processing and model binding.
+
+- **Views/Home/**  
+  Contains Home, About, and Privacy views.
+
+- **Views/Shared/_Layout.cshtml**  
+  Defines the shared navigation, page structure, footer, styles, and scripts.
+
+- **wwwroot/**  
+  Contains static assets such as CSS, JavaScript, images, Bootstrap, and supporting libraries.
 
 ## Division of Work
 
-The assignments were completed through pair programming. Both team members worked together on page structure, controller actions, form processing, validation, accessibility, privacy review, testing, and code review rather than dividing the project into isolated sections.
+The assignment was completed through pair programming.
 
-Both team members are responsible for understanding all submitted code.
+Both team members worked on the project structure, controllers, ViewModel, views, form processing, validation, accessibility, testing, documentation, and code review.
+
+Both team members are responsible for understanding and explaining the complete submission.
 
 ## AI Usage
 
 Claude and ChatGPT were used as development and learning aids.
 
 AI assistance was used for:
-- reviewing MVC structure
-- explaining form processing and validation
-- checking accessibility decisions
-- reviewing documentation
-- helping identify errors during testing
 
-All AI-suggested code and text was reviewed, tested, and adjusted by the team before being committed.
+- explaining ASP.NET Core MVC concepts
+- reviewing form processing
+- debugging routing and validation issues
+- reviewing accessibility
+- checking project structure
+- helping revise documentation
 
-## Known Problems / Incomplete Requirements
+All AI-generated suggestions were reviewed, tested, and modified by the team before inclusion in the project.
 
-No known problems with the implemented walking-skeleton and demographics form-processing features.
+## Known Limitations
 
-Survey creation, survey response storage, authentication, and permanent database storage are planned future features and are outside the current assignment scope.
+The demographics feature intentionally uses temporary static storage rather than a database.
 
-## Project Structure
+The saved information:
 
-- **Program.cs**  
-  The application entry point. It registers services such as MVC, configures the HTTP request pipeline and routing, builds the application, and starts the server.
+- is not permanent
+- disappears when the application restarts
+- stores only the most recently saved demographic record
+- is not associated with individual authenticated users
 
-- **Controllers/**  
-  Contains controller classes that receive routed requests and return views or other results. `HomeController` handles informational pages, while `DemographicsController` handles the demographics display and form-processing actions.
-
-- **Models/**  
-  Contains C# classes representing application data. `Demographics.cs` defines the demographic fields and their data-annotation validation rules.
-
-- **Views/**  
-  Contains Razor `.cshtml` files that generate the HTML returned to the browser.
-
-- **Views/Home/**  
-  Contains the Home, About, Privacy, Request Flow, and Form Processing views.
-
-- **Views/Demographics/**  
-  Contains the Demographics Index and Edit views.
-
-- **Views/Shared/**  
-  Contains shared view content, especially `_Layout.cshtml`, which provides the site header, navigation, `<main>` region, footer, styles, and scripts used by the other views.
-
-- **wwwroot/**  
-  Contains static browser resources such as CSS, JavaScript, images, and supporting libraries.
-
-- **.gitignore**  
-  Prevents generated files and local build output such as `bin/` and `obj/` from being committed to the repository.
+These limitations are expected for the current assignment and will be addressed in future versions of the application.

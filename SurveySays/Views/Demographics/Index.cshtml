@@ -1,34 +1,31 @@
+@* Daniel Endara Guarderas
+   Prameswara Wardhana *@
+
 @model SurveySays.Models.ViewModels.DemographicViewModel
 
 @{
     ViewData["Title"] = "Demographics";
-
-    // Helper: format a nullable bool as Yes / No / Not provided.
-    string YesNo(bool? value) => value switch
-    {
-        true => "Yes",
-        false => "No",
-        null => "Not provided"
-    };
-
-    // Helper: format any nullable value, falling back to "Not provided".
-    string OrNotProvided(object? value) =>
-        value is null || string.IsNullOrWhiteSpace(value.ToString())
-            ? "Not provided"
-            : value.ToString()!;
 }
 
 <h1>Demographics</h1>
 
-@if (Model is null)
+@if (Model == null)
 {
-    <p>No demographic information has been provided yet.</p>
-    <a asp-action="Edit" class="btn btn-primary">Add your demographic information</a>
+    <p>No demographic information has been saved yet.</p>
+
+    <a asp-action="Edit" class="btn btn-primary">
+        Add your demographic information
+    </a>
 }
 else
 {
-    <p>This page shows the demographic information currently saved by the application.</p>
-    <a asp-action="Edit" class="btn btn-primary mb-3">Edit demographic information</a>
+    <p>
+        This page shows the demographic information currently saved by Survey Says.
+    </p>
+
+    <a asp-action="Edit" class="btn btn-primary mb-3">
+        Edit demographic information
+    </a>
 
     <table class="table table-striped">
         <caption>Core Information</caption>
@@ -41,7 +38,7 @@ else
         <tbody>
             <tr>
                 <th scope="row">Birth year</th>
-                <td>@OrNotProvided(Model.BirthYear)</td>
+                <td>@Model.BirthYear</td>
             </tr>
             <tr>
                 <th scope="row">Country</th>
@@ -49,7 +46,7 @@ else
             </tr>
             <tr>
                 <th scope="row">Highest level of education completed</th>
-                <td>@OrNotProvided(Model.EducationLevel)</td>
+                <td>@Model.EducationLevel</td>
             </tr>
         </tbody>
     </table>
@@ -63,13 +60,34 @@ else
             </tr>
         </thead>
         <tbody>
-            <tr><th scope="row">State, province, or region</th><td>@OrNotProvided(Model.Region)</td></tr>
-            <tr><th scope="row">Community type</th><td>@OrNotProvided(Model.CommunityType)</td></tr>
-            <tr><th scope="row">Number of countries lived in</th><td>@OrNotProvided(Model.CountriesLivedIn)</td></tr>
-            <tr><th scope="row">Considers themselves a pet person</th><td>@YesNo(Model.IsPetPerson)</td></tr>
-            <tr><th scope="row">Number of siblings</th><td>@OrNotProvided(Model.NumberOfSiblings)</td></tr>
-            <tr><th scope="row">Birth order</th><td>@OrNotProvided(Model.BirthOrder)</td></tr>
-            <tr><th scope="row">Primary method of transportation</th><td>@OrNotProvided(Model.PrimaryTransportation)</td></tr>
+            <tr>
+                <th scope="row">State, province, or region</th>
+                <td>@(string.IsNullOrWhiteSpace(Model.Region) ? "Not provided" : Model.Region)</td>
+            </tr>
+            <tr>
+                <th scope="row">Current community type</th>
+                <td>@(Model.CommunityType?.ToString() ?? "Not provided")</td>
+            </tr>
+            <tr>
+                <th scope="row">Number of countries lived in</th>
+                <td>@(Model.CountriesLivedIn?.ToString() ?? "Not provided")</td>
+            </tr>
+            <tr>
+                <th scope="row">Pet person</th>
+                <td>@(Model.IsPetPerson == true ? "Yes" : Model.IsPetPerson == false ? "No" : "Not provided")</td>
+            </tr>
+            <tr>
+                <th scope="row">Number of siblings</th>
+                <td>@(Model.NumberOfSiblings?.ToString() ?? "Not provided")</td>
+            </tr>
+            <tr>
+                <th scope="row">Birth order</th>
+                <td>@(Model.BirthOrder?.ToString() ?? "Not provided")</td>
+            </tr>
+            <tr>
+                <th scope="row">Primary method of transportation</th>
+                <td>@(Model.PrimaryTransportation?.ToString() ?? "Not provided")</td>
+            </tr>
         </tbody>
     </table>
 
@@ -82,12 +100,30 @@ else
             </tr>
         </thead>
         <tbody>
-            <tr><th scope="row">Currently a student</th><td>@YesNo(Model.IsCurrentlyStudent)</td></tr>
-            <tr><th scope="row">Field of study</th><td>@OrNotProvided(Model.FieldOfStudy)</td></tr>
-            <tr><th scope="row">Has ever had a part-time job</th><td>@YesNo(Model.HasHadPartTimeJob)</td></tr>
-            <tr><th scope="row">Has ever had a full-time job</th><td>@YesNo(Model.HasHadFullTimeJob)</td></tr>
-            <tr><th scope="row">Years worked full-time</th><td>@OrNotProvided(Model.YearsWorkedFullTime)</td></tr>
-            <tr><th scope="row">Retired</th><td>@YesNo(Model.IsRetired)</td></tr>
+            <tr>
+                <th scope="row">Currently a student</th>
+                <td>@(Model.IsCurrentlyStudent == true ? "Yes" : Model.IsCurrentlyStudent == false ? "No" : "Not provided")</td>
+            </tr>
+            <tr>
+                <th scope="row">Field of study or primary educational area</th>
+                <td>@(string.IsNullOrWhiteSpace(Model.FieldOfStudy) ? "Not provided" : Model.FieldOfStudy)</td>
+            </tr>
+            <tr>
+                <th scope="row">Has ever had a part-time job</th>
+                <td>@(Model.HasHadPartTimeJob == true ? "Yes" : Model.HasHadPartTimeJob == false ? "No" : "Not provided")</td>
+            </tr>
+            <tr>
+                <th scope="row">Has ever had a full-time job</th>
+                <td>@(Model.HasHadFullTimeJob == true ? "Yes" : Model.HasHadFullTimeJob == false ? "No" : "Not provided")</td>
+            </tr>
+            <tr>
+                <th scope="row">Number of years worked full-time</th>
+                <td>@(Model.YearsWorkedFullTime?.ToString() ?? "Not provided")</td>
+            </tr>
+            <tr>
+                <th scope="row">Retired</th>
+                <td>@(Model.Retired == true ? "Yes" : Model.Retired == false ? "No" : "Not provided")</td>
+            </tr>
         </tbody>
     </table>
 
@@ -100,10 +136,22 @@ else
             </tr>
         </thead>
         <tbody>
-            <tr><th scope="row">Primary computer operating system</th><td>@OrNotProvided(Model.PrimaryOperatingSystem)</td></tr>
-            <tr><th scope="row">Primary phone type</th><td>@OrNotProvided(Model.PrimaryPhoneType)</td></tr>
-            <tr><th scope="row">Gamer</th><td>@YesNo(Model.IsGamer)</td></tr>
-            <tr><th scope="row">Handedness</th><td>@OrNotProvided(Model.Handedness)</td></tr>
+            <tr>
+                <th scope="row">Primary computer operating system</th>
+                <td>@(Model.ComputerOperatingSystem?.ToString() ?? "Not provided")</td>
+            </tr>
+            <tr>
+                <th scope="row">Primary phone type</th>
+                <td>@(Model.PhoneType?.ToString() ?? "Not provided")</td>
+            </tr>
+            <tr>
+                <th scope="row">Gamer</th>
+                <td>@(Model.Gamer == true ? "Yes" : Model.Gamer == false ? "No" : "Not provided")</td>
+            </tr>
+            <tr>
+                <th scope="row">Handedness</th>
+                <td>@(Model.Handedness?.ToString() ?? "Not provided")</td>
+            </tr>
         </tbody>
     </table>
 
@@ -116,13 +164,34 @@ else
             </tr>
         </thead>
         <tbody>
-            <tr><th scope="row">Morning or night person</th><td>@OrNotProvided(Model.MorningOrNight)</td></tr>
-            <tr><th scope="row">Risk tolerance</th><td>@OrNotProvided(Model.RiskTolerance)</td></tr>
-            <tr><th scope="row">Planning style</th><td>@OrNotProvided(Model.PlanningStyle)</td></tr>
-            <tr><th scope="row">Family financial situation while growing up</th><td>@OrNotProvided(Model.FamilyFinancialSituation)</td></tr>
-            <tr><th scope="row">Relationship or marital status</th><td>@OrNotProvided(Model.RelationshipStatus)</td></tr>
-            <tr><th scope="row">Gender</th><td>@OrNotProvided(Model.Gender)</td></tr>
-            <tr><th scope="row">Political leaning</th><td>@OrNotProvided(Model.PoliticalLeaning)</td></tr>
+            <tr>
+                <th scope="row">Morning person or night person</th>
+                <td>@(Model.MorningNightPreference?.ToString() ?? "Not provided")</td>
+            </tr>
+            <tr>
+                <th scope="row">Risk tolerance</th>
+                <td>@(Model.RiskTolerance?.ToString() ?? "Not provided")</td>
+            </tr>
+            <tr>
+                <th scope="row">Planning style</th>
+                <td>@(Model.PlanningStyle?.ToString() ?? "Not provided")</td>
+            </tr>
+            <tr>
+                <th scope="row">Family financial situation while growing up</th>
+                <td>@(Model.FamilyFinancialSituation?.ToString() ?? "Not provided")</td>
+            </tr>
+            <tr>
+                <th scope="row">Relationship or marital status</th>
+                <td>@(Model.RelationshipStatus?.ToString() ?? "Not provided")</td>
+            </tr>
+            <tr>
+                <th scope="row">Gender</th>
+                <td>@(Model.Gender?.ToString() ?? "Not provided")</td>
+            </tr>
+            <tr>
+                <th scope="row">General political leaning</th>
+                <td>@(Model.PoliticalLeaning?.ToString() ?? "Not provided")</td>
+            </tr>
         </tbody>
     </table>
 }

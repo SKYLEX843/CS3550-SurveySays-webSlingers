@@ -1,103 +1,113 @@
-<section aria-labelledby="diagram-heading">
-    <h2 id="diagram-heading">Request/Response Flow Diagram</h2>
+@* Daniel Endara Guarderas
+   Prameswara Wardhana *@
 
-    <svg viewBox="0 0 900 420" width="100%" height="auto" xmlns="http://www.w3.org/2000/svg" role="img"
-         aria-labelledby="diagram-title diagram-desc">
-        <title id="diagram-title">Diagram of the ASP.NET Core MVC request and response cycle</title>
-        <desc id="diagram-desc">
-            The browser sends an HTTP request; routing matches the URL to a controller
-            endpoint; the endpoint invokes an action that returns a Razor view; the view
-            produces HTML; an HTTP response carries that HTML back to the browser, which
-            displays it.
-        </desc>
+@{
+    ViewData["Title"] = "HTTP Request and Response Cycle";
+}
 
-        <defs>
-            <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"
-                    markerUnits="strokeWidth">
-                <path d="M0,0 L0,6 L9,3 z" fill="#333" />
-            </marker>
-        </defs>
+<article>
+    <header>
+        <h1>HTTP Request and Response Cycle</h1>
 
-        <!-- Row 1: four boxes -->
-        <!-- Web Browser -->
-        <rect x="20" y="40" width="180" height="90" rx="8" fill="#2563eb" />
-        <text x="110" y="75" text-anchor="middle" fill="white" font-size="15" font-weight="bold">Web Browser</text>
-        <text x="110" y="95" text-anchor="middle" fill="white" font-size="11">Sends request,</text>
-        <text x="110" y="110" text-anchor="middle" fill="white" font-size="11">displays HTML</text>
+        <p>
+            ASP.NET Core MVC processes a browser request through routing,
+            a controller action, a Razor view, and an HTTP response.
+        </p>
+    </header>
 
-        <!-- Endpoint Routing -->
-        <rect x="245" y="40" width="180" height="90" rx="8" fill="#059669" />
-        <text x="335" y="70" text-anchor="middle" fill="white" font-size="15" font-weight="bold">Endpoint Routing</text>
-        <text x="335" y="92" text-anchor="middle" fill="white" font-size="11"
-              font-family="monospace">/Home/RequestFlow</text>
-        <text x="335" y="108" text-anchor="middle" fill="white" font-size="11">→ HomeController</text>
+    <section>
+        <h2>Browser Request</h2>
 
-        <!-- Controller Endpoint -->
-        <rect x="470" y="40" width="180" height="90" rx="8" fill="#7c3aed" />
-        <text x="560" y="70" text-anchor="middle" fill="white" font-size="15" font-weight="bold">Controller
-            Endpoint</text>
-            <text x="560" y="92" text-anchor="middle" fill="white" font-size="11"
-                  font-family="monospace">.RequestFlow()</text>
-            <text x="560" y="108" text-anchor="middle" fill="white" font-size="11">runs, calls View()</text>
+        <p>
+            The process begins when the browser sends an HTTP request to the server.
+            For example:
+        </p>
 
-            <!-- Razor View -->
-            <rect x="695" y="40" width="180" height="90" rx="8" fill="#d97706" />
-            <text x="785" y="70" text-anchor="middle" fill="white" font-size="15" font-weight="bold">Razor View</text>
-            <text x="785" y="92" text-anchor="middle" fill="white" font-size="11"
-                  font-family="monospace">RequestFlow.cshtml</text>
-            <text x="785" y="108" text-anchor="middle" fill="white" font-size="11">renders to HTML</text>
+        <pre><code>GET /Encyclopedia/HttpCycle HTTP/1.1</code></pre>
+    </section>
 
-            <!-- Arrows between boxes, top row -->
-            <line x1="200" y1="85" x2="245" y2="85" stroke="#333" stroke-width="2" marker-end="url(#arrow)" />
-            <text x="222" y="70" text-anchor="middle" font-size="11">HTTP Request</text>
+    <section>
+        <h2>Routing</h2>
 
-            <line x1="425" y1="85" x2="470" y2="85" stroke="#333" stroke-width="2" marker-end="url(#arrow)" />
-            <text x="447" y="70" text-anchor="middle" font-size="11">route matched</text>
+        <p>
+            ASP.NET Core routing examines the requested URL and determines which
+            controller and action method should handle the request.
+        </p>
 
-            <line x1="650" y1="85" x2="695" y2="85" stroke="#333" stroke-width="2" marker-end="url(#arrow)" />
-            <text x="672" y="70" text-anchor="middle" font-size="11">returns view</text>
+        <p>
+            In this example, the request is routed to:
+        </p>
 
-            <!-- Example request string, under the arrow -->
-            <rect x="200" y="150" width="280" height="34" rx="4" fill="#f3f4f6" stroke="#999" />
-            <text x="340" y="172" text-anchor="middle" font-size="12" font-family="monospace">GET /Home/RequestFlow
-                HTTP/1.1</text>
-                <line x1="200" y1="130" x2="230" y2="150" stroke="#999" stroke-width="1.5" />
+        <pre><code>EncyclopediaController.HttpCycle()</code></pre>
+    </section>
 
-                <!-- Response arrow, looping back along the bottom -->
-                <line x1="785" y1="130" x2="785" y2="330" stroke="#0f766e" stroke-width="2" />
-                <line x1="785" y1="330" x2="110" y2="330" stroke="#0f766e" stroke-width="2" />
-                <line x1="110" y1="330" x2="110" y2="130" stroke="#0f766e" stroke-width="2" marker-end="url(#arrow)" />
+    <section>
+        <h2>Controller</h2>
 
-                <rect x="330" y="300" width="220" height="34" rx="4" fill="#0f766e" />
-                <text x="440" y="322" text-anchor="middle" fill="white" font-size="12" font-weight="bold">HTTP Response</text>
+        <p>
+            The controller action handles the request and decides what result
+            should be returned.
+        </p>
 
-                <rect x="330" y="345" width="220" height="50" rx="4" fill="#f3f4f6" stroke="#999" />
-                <text x="440" y="364" text-anchor="middle" font-size="11" font-family="monospace">HTTP/1.1 200 OK</text>
-                <text x="440" y="380" text-anchor="middle" font-size="11" font-family="monospace">Content-Type: text/html</text>
+        <pre><code>public IActionResult HttpCycle()
+{
+    return View();
+}</code></pre>
 
-                <text x="110" y="350" text-anchor="middle" font-size="12" fill="#0f766e" font-weight="bold">Browser displays the
-                    HTML</text>
-                </svg>
-            </section>
+        <p>
+            Calling <code>View()</code> tells ASP.NET Core MVC to locate the
+            Razor view associated with the action.
+        </p>
+    </section>
 
-            <h2>The Browser Sends an HTTP Request</h2>
-            <p>
-                When a user visits the Request Flow page, the browser sends an HTTP request
-                to the web server.
-            </p>
+    <section>
+        <h2>Razor View</h2>
 
-            <h2>ASP.NET Core Selects an Endpoint</h2>
-            <p>
-                ASP.NET Core matches the URL /Home/RequestFlow to the RequestFlow endpoint
-                in HomeController.
-            </p>
+        <p>
+            ASP.NET Core finds:
+        </p>
 
-            <h2>The Controller Returns a View</h2>
-            <p>
-                The RequestFlow endpoint calls View(), which loads the RequestFlow.cshtml view.
-            </p>
+        <pre><code>Views/Encyclopedia/HttpCycle.cshtml</code></pre>
 
-            <h2>The Server Returns HTML</h2>
-            <p>
-                The view produces HTML, and the server sends it back to the browser in an HTTP response.
-            </p>
+        <p>
+            The Razor view is processed on the server and combined with the
+            shared layout to produce ordinary HTML.
+        </p>
+    </section>
+
+    <section>
+        <h2>HTTP Response</h2>
+
+        <p>
+            The server returns the generated HTML to the browser in an HTTP response.
+            A successful response may begin with:
+        </p>
+
+        <pre><code>HTTP/1.1 200 OK
+Content-Type: text/html</code></pre>
+    </section>
+
+    <section>
+        <h2>Browser Rendering</h2>
+
+        <p>
+            The browser receives the HTML, builds the document structure,
+            loads supporting resources such as CSS and JavaScript, and displays
+            the finished page to the user.
+        </p>
+    </section>
+
+    <section>
+        <h2>Complete Cycle</h2>
+
+        <ol>
+            <li>The browser sends an HTTP request.</li>
+            <li>ASP.NET Core routing selects a controller and action.</li>
+            <li>The controller action handles the request.</li>
+            <li>The controller returns a Razor view.</li>
+            <li>The Razor view and shared layout generate HTML.</li>
+            <li>The server sends an HTTP response containing the HTML.</li>
+            <li>The browser receives and renders the response.</li>
+        </ol>
+    </section>
+</article>
