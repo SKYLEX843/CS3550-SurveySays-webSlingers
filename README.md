@@ -1,24 +1,29 @@
 # CS3550-SurveySays-webSlingers
 
+**Live domain:** https://surveysayshub.com (Daniel Endara Guarderas)
+**Partner domain:** https://[PARTNER-DOMAIN-HERE] (Prameswara Wardhana)
+
 ## Survey Says
 
 Survey Says is an ASP.NET Core MVC web application created for CS 3550 Web Software Development I at the University of Utah.
 
-The current version demonstrates MVC structure, HTTP request and response flow, form processing, model binding, ViewModels, client-side and server-side validation, accessibility, and temporary in-memory storage.
+The current version demonstrates MVC structure, HTTP request and response flow, form processing, model binding, ViewModels, client-side and server-side validation, accessibility, and temporary in-memory storage, and production deployment to a Linux server on AWS EC2.
 
 ## Team
 
 **Team Name:** Web Slingers
 
 **Team Members:**
-- Daniel Endara Guarderas: https://github.com/SKYLEX843
-- Prameswara Wardhana: https://github.com/thebambeh
+- Daniel Endara Guarderas: https://github.com/SKYLEX843 — domain: surveysayshub.com
+- Prameswara Wardhana: https://github.com/thebambeh — domain: [PARTNER-DOMAIN-HERE]
 
 ## Description
 
 Survey Says is an ASP.NET Core MVC application that will eventually allow users to provide demographic information, answer survey questions, compare responses among groups, and play games based on predicting survey responses.
 
 Assignment 2 adds an interactive demographics feature. Users can enter demographic information, receive validation feedback, save valid information temporarily, review saved information, and return to edit their responses.
+
+Assignment 3 deploys the application to a production Linux server on AWS EC2, configures Nginx as a reverse proxy, enables HTTPS with a trusted certificate, runs the application as a persistent systemd service, and adds two additional encyclopedia articles covering deployment concepts.
 
 ## Current Pages
 
@@ -30,6 +35,8 @@ Assignment 2 adds an interactive demographics feature. Users can enter demograph
 - Web Encyclopedia
 - HTTP Cycle
 - Form Processing
+- How a Web Request Reaches an ASP.NET Core Application
+- Overview of Publishing Steps
 
 ## Technologies
 
@@ -41,6 +48,11 @@ Assignment 2 adds an interactive demographics feature. Users can enter demograph
 - CSS
 - JavaScript validation
 - Git and GitHub
+- AWS EC2 (Ubuntu Linux)
+- Nginx (reverse proxy)
+- Let's Encrypt / Certbot (HTTPS)
+- systemd (process management)
+- rsync / SSH (deployment)
 
 ## Building and Running the Application
 
@@ -269,6 +281,35 @@ The article **How Form Data Moves Through ASP.NET Core MVC** explains:
 - Post-Redirect-Get
 - temporary static storage
 
+### How a Web Request Reaches an ASP.NET Core Application
+
+`/Encyclopedia/RequestLifecycle`
+
+Explains the production request path, building on the HTTP Cycle article:
+
+- DNS resolution of the domain name
+- the AWS Elastic IP and why it stays stable across server restarts
+- the HTTPS/TLS handshake
+- Nginx acting as a reverse proxy
+- Kestrel receiving the forwarded request
+- ASP.NET Core routing to a Controller and View
+- the response returning back through the same layers
+
+### Overview of Publishing Steps (From Dev to Deployed)
+
+`/Encyclopedia/PublishingOverview`
+
+Summarizes the steps used to deploy this application to production, with a high-level overview, a condensed walkthrough, and detailed appendices linked by in-page anchors:
+
+- purchasing a domain name
+- creating and configuring an EC2 instance
+- installing the .NET runtime
+- allocating an Elastic IP and configuring DNS
+- publishing the app and transferring it with `rsync`
+- running the app as a systemd service
+- configuring Nginx as a reverse proxy
+- enabling HTTPS with Let's Encrypt
+
 ## Navigation
 
 The shared navigation contains:
@@ -277,11 +318,13 @@ The shared navigation contains:
 - Demographics
 - About
 - Web Encyclopedia
-- HTTP Cycle
-- Form Processing
+  - Form Processing
+  - How a Web Request Reaches an ASP.NET Core Application
+  - HTTP Cycle
+  - Overview of Publishing Steps
 - Privacy
 
-The Web Encyclopedia uses a Bootstrap dropdown menu.
+The Web Encyclopedia uses a Bootstrap dropdown menu with articles listed alphabetically.
 
 ## Privacy
 
@@ -312,6 +355,19 @@ Accessibility features include:
 - accessible table captions and headers
 - meaningful link text
 - `Not provided` instead of blank cells for unanswered optional values
+- descriptive `alt` text on all encyclopedia diagram images
+
+## Deployment
+
+The application is deployed to a production environment as follows:
+
+- **Server:** AWS EC2 instance running Ubuntu Linux
+- **Runtime:** ASP.NET Core runtime installed directly on the server
+- **Process management:** the application runs as a systemd service (`surveysays.service`), which starts automatically on boot and restarts automatically if it crashes
+- **Reverse proxy:** Nginx listens on ports 80/443 and forwards requests to the application running on `localhost:5000`
+- **HTTPS:** enabled via Let's Encrypt/Certbot, with automatic certificate renewal
+- **DNS:** an Elastic IP is assigned to the EC2 instance so the public IP address remains stable, and the domain's DNS A record points to that Elastic IP
+- **Deployment process:** the application is built locally with `dotnet publish`, then transferred to the server with `rsync` over SSH; the systemd service is restarted to pick up new files
 
 ## Project Structure
 
@@ -325,7 +381,7 @@ Accessibility features include:
   Handles displaying, editing, validating, saving, and redisplaying demographic information.
 
 - **Controllers/EncyclopediaController.cs**  
-  Handles the HTTP Cycle and Form Processing encyclopedia pages.
+  Handles the HTTP Cycle, Form Processing, Request Lifecycle, and Publishing Overview encyclopedia pages.
 
 - **Models/ViewModels/DemographicViewModel.cs**  
   Defines the demographic form data and its validation metadata.
@@ -345,6 +401,12 @@ Accessibility features include:
 - **Views/Encyclopedia/FormProcessing.cshtml**  
   Explains ASP.NET Core MVC form processing and model binding.
 
+- **Views/Encyclopedia/RequestLifecycle.cshtml**  
+  Explains how a web request reaches the deployed application in production, including DNS, Elastic IP, HTTPS, Nginx, and Kestrel.
+
+- **Views/Encyclopedia/PublishingOverview.cshtml**  
+  Summarizes the deployment process from development to production, with detailed appendices.
+
 - **Views/Home/**  
   Contains Home, About, and Privacy views.
 
@@ -354,11 +416,14 @@ Accessibility features include:
 - **wwwroot/**  
   Contains static assets such as CSS, JavaScript, images, Bootstrap, and supporting libraries.
 
+- **wwwroot/images/Encyclopedia/**  
+  Contains diagram images used by the deployment-related encyclopedia articles.
+
 ## Division of Work
 
 The assignment was completed through pair programming.
 
-Both team members worked on the project structure, controllers, ViewModel, views, form processing, validation, accessibility, testing, documentation, and code review.
+Both team members worked on the project structure, controllers, ViewModel, views, form processing, validation, accessibility, deployment, testing, documentation, and code review.
 
 Both team members are responsible for understanding and explaining the complete submission.
 
@@ -374,6 +439,8 @@ AI assistance was used for:
 - reviewing accessibility
 - checking project structure
 - helping revise documentation
+- walking through AWS EC2 deployment steps, systemd configuration, Nginx setup, and Let's Encrypt/Certbot usage
+- generating diagram images for the deployment-related encyclopedia articles
 
 All AI-generated suggestions were reviewed, tested, and modified by the team before inclusion in the project.
 
