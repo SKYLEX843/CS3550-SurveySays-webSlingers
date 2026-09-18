@@ -29,5 +29,26 @@ namespace SurveySays.Controllers
         {
             return View();
         }
+
+        /// <summary>
+        /// Displays the encyclopedia article explaining how a web request
+        /// travels from the browser to the deployed ASP.NET Core application
+        /// and back.
+        /// </summary>
+        /// <returns>The Request Lifecycle view.</returns>
+        public IActionResult RequestLifecycle()
+        {
+            return View();
+        }
+
+        /// <summary>
+        /// Displays the encyclopedia article overviewing the steps to
+        /// publish and deploy the application to a production server.
+        /// </summary>
+        /// <returns>The Publishing Overview view.</returns>
+        public IActionResult PublishingOverview()
+        {
+            return View();
+        }
     }
 }

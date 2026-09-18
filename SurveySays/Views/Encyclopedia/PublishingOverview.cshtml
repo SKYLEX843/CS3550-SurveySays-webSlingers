@@ -1,0 +1,106 @@
+@* Daniel Endara Guarderas
+   Prameswara Wardhana *@
+
+@{
+    ViewData["Title"] = "Overview of Publishing Steps (From Dev to Deployed)";
+}
+
+<article aria-labelledby="publishing-overview-heading">
+    <h1 id="publishing-overview-heading">Overview of Publishing Steps (From Dev &rarr; Deployed)</h1>
+
+    <h2>High-Level Overview</h2>
+    <p>
+        Deploying an ASP.NET Core application means moving it from a
+        development machine, where it only runs locally, onto a Linux
+        server with a stable public address, a real domain name, and
+        HTTPS encryption &mdash; turning it into an actual internet
+        service. This article summarizes that process and links to
+        detailed instructions for each step.
+    </p>
+
+    <h2>Condensed Walkthrough</h2>
+    <ol>
+        <li><a href="#appendix-domain">Purchase a domain name</a></li>
+        <li><a href="#appendix-ec2">Create and configure an EC2 instance</a></li>
+        <li><a href="#appendix-dotnet">Install the .NET runtime on the server</a></li>
+        <li><a href="#appendix-elastic-ip">Allocate an Elastic IP and point DNS at it</a></li>
+        <li><a href="#appendix-publish">Publish the app and transfer it with rsync</a></li>
+        <li><a href="#appendix-systemd">Run the app as a systemd service</a></li>
+        <li><a href="#appendix-nginx">Configure Nginx as a reverse proxy</a></li>
+        <li><a href="#appendix-https">Enable HTTPS with Let's Encrypt</a></li>
+    </ol>
+
+    <img src="~/images/Encyclopedia/deployment-pipeline.png"
+         alt="Diagram showing the deployment pipeline from local development machine through publish, rsync, systemd, Nginx, and HTTPS to a live public domain"
+         class="img-fluid my-3" />
+
+    <hr />
+
+    <h2>Appendices</h2>
+
+    <h3 id="appendix-domain">Appendix A: Purchase a Domain Name</h3>
+    <p>
+        Register a domain through a registrar (we used SquareSpace). Do
+        this early, since DNS changes can take time to take effect.
+    </p>
+
+    <h3 id="appendix-ec2">Appendix B: Create and Configure an EC2 Instance</h3>
+    <p>
+        Launch a Linux server on AWS EC2 and open the network ports it
+        will need: SSH (22), HTTP (80), and HTTPS (443).
+    </p>
+
+    <h3 id="appendix-dotnet">Appendix C: Install the .NET Runtime</h3>
+    <p>SSH into the server and install the ASP.NET Core runtime:</p>
+    <pre><code>wget https://dot.net/v1/dotnet-install.sh -O dotnet-install.sh
+chmod +x dotnet-install.sh
+./dotnet-install.sh --channel 8.0 --runtime aspnetcore</code></pre>
+    <p>Verify the install:</p>
+    <pre><code>dotnet --list-runtimes</code></pre>
+
+    <h3 id="appendix-elastic-ip">Appendix D: Elastic IP and DNS</h3>
+    <p>
+        Allocate an Elastic IP in the AWS console and associate it with
+        the instance. Then add an <code>A</code> record in your domain's
+        DNS settings pointing the root domain (and optionally
+        <code>www</code>) at that IP.
+    </p>
+
+    <h3 id="appendix-publish">Appendix E: Publish and Transfer the App</h3>
+    <p>On the development machine:</p>
+    <pre><code>dotnet publish -c Release -o ./publish</code></pre>
+    <p>Then copy the published files to the server:</p>
+    <pre><code>rsync -avz -e "ssh -i your-key.pem" ./publish/ ubuntu@your-server-ip:/home/ubuntu/surveysays/</code></pre>
+
+    <h3 id="appendix-systemd">Appendix F: Run as a systemd Service</h3>
+    <p>
+        Create a unit file at <code>/etc/systemd/system/surveysays.service</code>
+        describing how to start the app, then enable and start it:
+    </p>
+    <pre><code>sudo systemctl daemon-reload
+sudo systemctl enable surveysays
+sudo systemctl start surveysays</code></pre>
+    <p>
+        This keeps the application running in the background and restarts
+        it automatically if it ever crashes.
+    </p>
+
+    <h3 id="appendix-nginx">Appendix G: Configure Nginx</h3>
+    <p>
+        Install Nginx and create a site configuration that proxies
+        requests on port 80 to the app running on
+        <code>localhost:5000</code>. Enable the site and reload Nginx:
+    </p>
+    <pre><code>sudo nginx -t
+sudo systemctl reload nginx</code></pre>
+
+    <h3 id="appendix-https">Appendix H: Enable HTTPS with Let's Encrypt</h3>
+    <p>Once DNS has propagated, install Certbot and request a certificate:</p>
+    <pre><code>sudo apt install -y certbot python3-certbot-nginx
+sudo certbot --nginx -d yourdomain.com -d www.yourdomain.com</code></pre>
+    <p>
+        Certbot automatically updates the Nginx configuration and sets up
+        renewal, so the certificate stays valid without manual
+        intervention.
+    </p>
+</article>

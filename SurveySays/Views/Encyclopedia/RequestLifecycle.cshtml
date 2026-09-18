@@ -1,0 +1,99 @@
+@* Daniel Endara Guarderas
+   Prameswara Wardhana *@
+
+@{
+    ViewData["Title"] = "How a Web Request Reaches an ASP.NET Core Application";
+}
+
+<article aria-labelledby="request-lifecycle-heading">
+    <h1 id="request-lifecycle-heading">How a Web Request Reaches an ASP.NET Core Application</h1>
+
+    <p>
+        When a user types a URL like
+        <code>https://surveysayshub.com/Demographics/Create</code>
+        into their browser, that single request passes through several
+        distinct layers before SurveySays ever sees it &mdash; and the
+        response travels back through the same layers in reverse. This
+        article walks through each step. For the general mechanics of the
+        HTTP request/response cycle itself, see the
+        <a asp-controller="Encyclopedia" asp-action="HttpCycle">HTTP Cycle</a>
+        article; here we focus on the production-specific pieces: DNS,
+        Elastic IPs, HTTPS, Nginx, and Kestrel.
+    </p>
+
+    <h2>1. DNS Resolution</h2>
+    <p>
+        The browser first needs to translate the human-readable domain
+        name, <code>surveysayshub.com</code>, into a numeric IP address.
+        It asks a DNS server, which looks up the domain's <strong>A
+        record</strong> &mdash; a mapping we configured when we pointed our
+        domain at our server's address.
+    </p>
+
+    <h2>2. The Elastic IP</h2>
+    <p>
+        The IP address returned by DNS is an AWS <strong>Elastic
+        IP</strong>: a static public IP address we allocated and
+        associated with our EC2 instance. Without it, our server's public
+        IP could change every time the instance restarts, breaking our DNS
+        records. The Elastic IP gives us a stable address to point our
+        domain at permanently.
+    </p>
+
+    <img src="~/images/Encyclopedia/dns-to-elastic-ip.png"
+         alt="Diagram showing a browser querying DNS, which returns an Elastic IP address associated with an EC2 instance"
+         class="img-fluid my-3" />
+
+    <h2>3. HTTPS and the TLS Handshake</h2>
+    <p>
+        Once the browser has the server's IP address, it opens a secure
+        connection on port 443. Our server presents a certificate issued
+        by Let's Encrypt, proving its identity and allowing the browser
+        and server to encrypt all further communication. Without this
+        certificate, browsers would flag the site as insecure.
+    </p>
+
+    <h2>4. Nginx as a Reverse Proxy</h2>
+    <p>
+        The encrypted request arrives at <strong>Nginx</strong>, which is
+        the only piece of software listening directly on ports 80 and 443.
+        Nginx decrypts the HTTPS traffic and forwards ("proxies") the
+        request internally to <code>localhost:5000</code>, where our
+        ASP.NET Core application is actually running. Keeping the
+        application off the public internet directly, and only reachable
+        through Nginx, is a standard production security practice.
+    </p>
+
+    <h2>5. Kestrel and ASP.NET Core Routing</h2>
+    <p>
+        <strong>Kestrel</strong>, the lightweight web server built into
+        ASP.NET Core, receives the forwarded request on port 5000. ASP.NET
+        Core's routing middleware examines the URL path,
+        <code>/Demographics/Create</code>, and matches it to the
+        <code>Create</code> action on <code>DemographicsController</code>.
+    </p>
+
+    <h2>6. Controller to View</h2>
+    <p>
+        The controller action runs, potentially reading from or writing
+        to our data model, and returns a <strong>View</strong>. The Razor
+        view engine renders that view into an HTML page.
+    </p>
+
+    <img src="~/images/Encyclopedia/request-lifecycle-diagram.png"
+         alt="Flowchart showing the full request path: browser to DNS to Elastic IP to HTTPS and Nginx to Kestrel to Controller to View and back to the browser"
+         class="img-fluid my-3" />
+
+    <h2>7. The Response Returns</h2>
+    <p>
+        The rendered HTML flows back through Kestrel, back through Nginx
+        (which re-encrypts it as part of the HTTPS connection), and
+        finally back across the internet to the user's browser, which
+        renders the page.
+    </p>
+
+    <p>
+        Every request to SurveySays, whether loading the homepage or
+        submitting a survey response, follows this same path.
+    </p>
+</article>

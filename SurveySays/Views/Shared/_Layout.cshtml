@@ -3,6 +3,7 @@
 
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -20,20 +21,12 @@
         <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-light bg-white border-bottom box-shadow mb-3">
             <div class="container-fluid">
 
-                <a class="navbar-brand"
-                   asp-area=""
-                   asp-controller="Home"
-                   asp-action="Index">
+                <a class="navbar-brand" asp-area="" asp-controller="Home" asp-action="Index">
                     SurveySays
                 </a>
 
-                <button class="navbar-toggler"
-                        type="button"
-                        data-bs-toggle="collapse"
-                        data-bs-target=".navbar-collapse"
-                        aria-controls="navbarSupportedContent"
-                        aria-expanded="false"
-                        aria-label="Toggle navigation">
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse"
+                        aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
                     <span class="navbar-toggler-icon"></span>
                 </button>
 
@@ -41,66 +34,62 @@
                     <ul class="navbar-nav flex-grow-1">
 
                         <li class="nav-item">
-                            <a class="nav-link text-dark"
-                               asp-area=""
-                               asp-controller="Home"
-                               asp-action="Index">
+                            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Index">
                                 Home
                             </a>
                         </li>
 
                         <li class="nav-item">
-                            <a class="nav-link text-dark"
-                               asp-area=""
-                               asp-controller="Demographics"
-                               asp-action="Index">
+                            <a class="nav-link text-dark" asp-area="" asp-controller="Demographics" asp-action="Index">
                                 Demographics
                             </a>
                         </li>
 
                         <li class="nav-item">
-                            <a class="nav-link text-dark"
-                               asp-area=""
-                               asp-controller="Home"
-                               asp-action="About">
+                            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="About">
                                 About
                             </a>
                         </li>
 
                         <li class="nav-item dropdown">
-                            <button class="nav-link dropdown-toggle text-dark"
-                                    type="button"
-                                    data-bs-toggle="dropdown"
+                            <button class="nav-link dropdown-toggle text-dark" type="button" data-bs-toggle="dropdown"
                                     aria-expanded="false">
                                 Web Encyclopedia
                             </button>
 
                             <ul class="dropdown-menu">
                                 <li>
-                                    <a class="dropdown-item"
-                                       asp-area=""
-                                       asp-controller="Encyclopedia"
+                                    <a class="dropdown-item" asp-area="" asp-controller="Encyclopedia"
+                                       asp-action="FormProcessing">
+                                        Form Processing
+                                    </a>
+                                </li>
+
+                                <li>
+                                    <a class="dropdown-item" asp-area="" asp-controller="Encyclopedia"
+                                       asp-action="RequestLifecycle">
+                                        How a Web Request Reaches an ASP.NET Core Application
+                                    </a>
+                                </li>
+
+                                <li>
+                                    <a class="dropdown-item" asp-area="" asp-controller="Encyclopedia"
                                        asp-action="HttpCycle">
                                         HTTP Cycle
                                     </a>
                                 </li>
 
                                 <li>
-                                    <a class="dropdown-item"
-                                       asp-area=""
-                                       asp-controller="Encyclopedia"
-                                       asp-action="FormProcessing">
-                                        Form Processing
+                                    <a class="dropdown-item" asp-area="" asp-controller="Encyclopedia"
+                                       asp-action="PublishingOverview">
+                                        Overview of Publishing Steps
                                     </a>
                                 </li>
                             </ul>
                         </li>
 
                         <li class="nav-item">
-                            <a class="nav-link text-dark"
-                               asp-area=""
-                               asp-controller="Home"
-                               asp-action="Privacy">
+                            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Privacy">
                                 Privacy
                             </a>
                         </li>
@@ -120,9 +109,7 @@
     <footer class="border-top footer text-muted">
         <div class="container">
             &copy; 2026 - SurveySays -
-            <a asp-area=""
-               asp-controller="Home"
-               asp-action="Privacy">
+            <a asp-area="" asp-controller="Home" asp-action="Privacy">
                 Privacy
             </a>
         </div>
@@ -134,4 +121,5 @@
 
     @await RenderSectionAsync("Scripts", required: false)
 </body>
+
 </html>
