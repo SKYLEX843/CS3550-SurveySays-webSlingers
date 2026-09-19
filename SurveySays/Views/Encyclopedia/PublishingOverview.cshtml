@@ -6,101 +6,250 @@
 }
 
 <article aria-labelledby="publishing-overview-heading">
-    <h1 id="publishing-overview-heading">Overview of Publishing Steps (From Dev &rarr; Deployed)</h1>
+    <h1 id="publishing-overview-heading">
+        Overview of Publishing Steps (From Dev &rarr; Deployed)
+    </h1>
 
     <h2>High-Level Overview</h2>
+
     <p>
         Deploying an ASP.NET Core application means moving it from a
         development machine, where it only runs locally, onto a Linux
         server with a stable public address, a real domain name, and
-        HTTPS encryption &mdash; turning it into an actual internet
-        service. This article summarizes that process and links to
-        detailed instructions for each step.
+        HTTPS encryption. This turns the project into an actual internet
+        service. Each student follows the same deployment process using
+        their own domain, Elastic IP, and EC2 instance.
     </p>
 
     <h2>Condensed Walkthrough</h2>
+
     <ol>
-        <li><a href="#appendix-domain">Purchase a domain name</a></li>
-        <li><a href="#appendix-ec2">Create and configure an EC2 instance</a></li>
-        <li><a href="#appendix-dotnet">Install the .NET runtime on the server</a></li>
-        <li><a href="#appendix-elastic-ip">Allocate an Elastic IP and point DNS at it</a></li>
-        <li><a href="#appendix-publish">Publish the app and transfer it with rsync</a></li>
-        <li><a href="#appendix-systemd">Run the app as a systemd service</a></li>
-        <li><a href="#appendix-nginx">Configure Nginx as a reverse proxy</a></li>
-        <li><a href="#appendix-https">Enable HTTPS with Let's Encrypt</a></li>
+        <li>
+            <a href="#appendix-domain">Purchase a domain name</a>
+        </li>
+        <li>
+            <a href="#appendix-ec2">Create and configure an EC2 instance</a>
+        </li>
+        <li>
+            <a href="#appendix-dotnet">Install the ASP.NET Core runtime</a>
+        </li>
+        <li>
+            <a href="#appendix-elastic-ip">Allocate an Elastic IP and configure DNS</a>
+        </li>
+        <li>
+            <a href="#appendix-publish">Publish and transfer the application</a>
+        </li>
+        <li>
+            <a href="#appendix-systemd">Run the application as a systemd service</a>
+        </li>
+        <li>
+            <a href="#appendix-nginx">Configure Nginx as a reverse proxy</a>
+        </li>
+        <li>
+            <a href="#appendix-https">Enable HTTPS with Let's Encrypt</a>
+        </li>
     </ol>
 
     <img src="~/images/Encyclopedia/deployment-pipeline.png"
-         alt="Diagram showing the deployment pipeline from local development machine through publish, rsync, systemd, Nginx, and HTTPS to a live public domain"
+         alt="Diagram showing the deployment pipeline from a development machine through publishing, file transfer, systemd, Nginx, HTTPS, and a public domain"
          class="img-fluid my-3" />
 
     <hr />
 
     <h2>Appendices</h2>
 
-    <h3 id="appendix-domain">Appendix A: Purchase a Domain Name</h3>
+    <h3 id="appendix-domain">
+        Appendix A: Purchase a Domain Name
+    </h3>
+
     <p>
-        Register a domain through a registrar (we used SquareSpace). Do
-        this early, since DNS changes can take time to take effect.
+        Register a domain through a domain registrar. Our team uses
+        <code>surveysayshub.com</code> and
+        <code>surveysayspram.com</code>. Each student uses their own
+        domain for their individual deployment.
     </p>
 
-    <h3 id="appendix-ec2">Appendix B: Create and Configure an EC2 Instance</h3>
+    <h3 id="appendix-ec2">
+        Appendix B: Create and Configure an EC2 Instance
+    </h3>
+
     <p>
-        Launch a Linux server on AWS EC2 and open the network ports it
-        will need: SSH (22), HTTP (80), and HTTPS (443).
+        Create a Linux server using AWS EC2. Configure the security group
+        so the server allows the public network traffic required by the
+        application.
     </p>
 
-    <h3 id="appendix-dotnet">Appendix C: Install the .NET Runtime</h3>
-    <p>SSH into the server and install the ASP.NET Core runtime:</p>
-    <pre><code>wget https://dot.net/v1/dotnet-install.sh -O dotnet-install.sh
-chmod +x dotnet-install.sh
-./dotnet-install.sh --channel 8.0 --runtime aspnetcore</code></pre>
-    <p>Verify the install:</p>
-    <pre><code>dotnet --list-runtimes</code></pre>
-
-    <h3 id="appendix-elastic-ip">Appendix D: Elastic IP and DNS</h3>
     <p>
-        Allocate an Elastic IP in the AWS console and associate it with
-        the instance. Then add an <code>A</code> record in your domain's
-        DNS settings pointing the root domain (and optionally
-        <code>www</code>) at that IP.
+        The main ports used in this deployment are:
     </p>
 
-    <h3 id="appendix-publish">Appendix E: Publish and Transfer the App</h3>
-    <p>On the development machine:</p>
-    <pre><code>dotnet publish -c Release -o ./publish</code></pre>
-    <p>Then copy the published files to the server:</p>
-    <pre><code>rsync -avz -e "ssh -i your-key.pem" ./publish/ ubuntu@your-server-ip:/home/ubuntu/surveysays/</code></pre>
+    <ul>
+        <li>Port 22 for SSH</li>
+        <li>Port 80 for HTTP</li>
+        <li>Port 443 for HTTPS</li>
+    </ul>
 
-    <h3 id="appendix-systemd">Appendix F: Run as a systemd Service</h3>
+    <h3 id="appendix-dotnet">
+        Appendix C: Install the ASP.NET Core Runtime
+    </h3>
+
     <p>
-        Create a unit file at <code>/etc/systemd/system/surveysays.service</code>
-        describing how to start the app, then enable and start it:
+        Connect to the EC2 Linux server using SSH and install the
+        ASP.NET Core 10 runtime:
     </p>
+
+    <pre><code>sudo apt install aspnetcore-runtime-10.0</code></pre>
+
+    <p>
+        Verify that .NET is installed:
+    </p>
+
+    <pre><code>dotnet --info</code></pre>
+
+    <h3 id="appendix-elastic-ip">
+        Appendix D: Elastic IP and DNS
+    </h3>
+
+    <p>
+        Allocate an AWS Elastic IP and associate it with the EC2 instance.
+        An Elastic IP gives the server a stable public address so the DNS
+        record does not need to change when the instance is stopped and
+        started.
+    </p>
+
+    <p>
+        In the domain's DNS settings, create an
+        <code>A</code> record that points the root domain to the student's
+        Elastic IP. A <code>CNAME</code> record can also be used so the
+        <code>www</code> version of the domain points to the same site.
+    </p>
+
+    <img src="~/images/Encyclopedia/dns-to-elastic-ip.png"
+         alt="Diagram showing a domain using DNS to resolve to an Elastic IP associated with an EC2 instance"
+         class="img-fluid my-3" />
+
+    <h3 id="appendix-publish">
+        Appendix E: Publish and Transfer the Application
+    </h3>
+
+    <p>
+        Publish the ASP.NET Core application on the development machine:
+    </p>
+
+    <pre><code>dotnet publish SurveySays/SurveySays.csproj -c Release</code></pre>
+
+    <p>
+        The published files are created in the project's
+        <code>bin/Release/net10.0/publish</code> directory.
+    </p>
+
+    <p>
+        Transfer the published files to the EC2 server. The assignment
+        uses <code>rsync</code> for this step:
+    </p>
+
+    <pre><code>rsync -avz -e "ssh -i your-key.pem" SurveySays/bin/Release/net10.0/publish/ ubuntu@your-server-ip:/home/ubuntu/SurveySays/</code></pre>
+
+    <h3 id="appendix-systemd">
+        Appendix F: Run the Application as a systemd Service
+    </h3>
+
+    <p>
+        Create a systemd service file at
+        <code>/etc/systemd/system/surveysays.service</code>.
+        The service tells Linux how to run the ASP.NET Core application
+        in the background.
+    </p>
+
+    <pre><code>[Unit]
+Description=Survey Says ASP.NET Core App
+After=network.target
+
+[Service]
+WorkingDirectory=/home/ubuntu/SurveySays
+ExecStart=/usr/bin/dotnet /home/ubuntu/SurveySays/SurveySays.dll
+Restart=always
+RestartSec=10
+KillSignal=SIGINT
+SyslogIdentifier=surveysays
+User=ubuntu
+Environment=ASPNETCORE_ENVIRONMENT=Production
+Environment=ASPNETCORE_URLS=http://localhost:5000
+
+[Install]
+WantedBy=multi-user.target</code></pre>
+
+    <p>
+        Reload systemd, enable the service, and start it:
+    </p>
+
     <pre><code>sudo systemctl daemon-reload
 sudo systemctl enable surveysays
-sudo systemctl start surveysays</code></pre>
+sudo systemctl start surveysays
+sudo systemctl status surveysays</code></pre>
+
     <p>
-        This keeps the application running in the background and restarts
-        it automatically if it ever crashes.
+        Running the application as a service allows it to run in the
+        background and start again when the EC2 instance is started.
     </p>
 
-    <h3 id="appendix-nginx">Appendix G: Configure Nginx</h3>
-    <p>
-        Install Nginx and create a site configuration that proxies
-        requests on port 80 to the app running on
-        <code>localhost:5000</code>. Enable the site and reload Nginx:
-    </p>
-    <pre><code>sudo nginx -t
-sudo systemctl reload nginx</code></pre>
+    <h3 id="appendix-nginx">
+        Appendix G: Configure Nginx
+    </h3>
 
-    <h3 id="appendix-https">Appendix H: Enable HTTPS with Let's Encrypt</h3>
-    <p>Once DNS has propagated, install Certbot and request a certificate:</p>
-    <pre><code>sudo apt install -y certbot python3-certbot-nginx
+    <p>
+        Install Nginx on the EC2 server:
+    </p>
+
+    <pre><code>sudo apt install nginx</code></pre>
+
+    <p>
+        Create a site configuration at
+        <code>/etc/nginx/sites-available/surveysays</code>.
+        Nginx acts as a reverse proxy, accepting public requests and
+        forwarding them internally to the ASP.NET Core application running
+        on <code>localhost:5000</code>.
+    </p>
+
+    <pre><code>server {
+        listen 80;
+        server_name yourdomain.com www.yourdomain.com;
+
+        location / {
+            proxy_pass http://localhost:5000;
+            proxy_http_version 1.1;
+            proxy_set_header Host $host;
+            proxy_set_header X-Real-IP $remote_addr;
+            proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+            proxy_set_header X-Forwarded-Proto $scheme;
+        }
+    }</code></pre>
+
+    <p>
+        Enable the site, remove the default Nginx site, test the
+        configuration, and reload Nginx:
+    </p>
+
+    <pre><code>sudo ln -s /etc/nginx/sites-available/surveysays /etc/nginx/sites-enabled/surveysays
+    sudo rm /etc/nginx/sites-enabled/default
+    sudo nginx -t
+    sudo systemctl reload nginx</code></pre>
+
+    <h3 id="appendix-https">
+        Appendix H: Enable HTTPS with Let's Encrypt
+    </h3>
+
+    <p>
+        After the domain resolves to the EC2 server, install Certbot and
+        request a trusted TLS certificate from Let's Encrypt:
+    </p>
+
+    <pre><code>sudo apt install certbot python3-certbot-nginx
 sudo certbot --nginx -d yourdomain.com -d www.yourdomain.com</code></pre>
+
     <p>
-        Certbot automatically updates the Nginx configuration and sets up
-        renewal, so the certificate stays valid without manual
-        intervention.
+        Certbot updates the Nginx configuration to use HTTPS and creates
+        a scheduled renewal process so the certificate can be renewed
+        automatically.
     </p>
 </article>

@@ -1,29 +1,36 @@
 # CS3550-SurveySays-webSlingers
 
-**Live domain:** https://surveysayshub.com (Daniel Endara Guarderas)
-**Partner domain:** https://[PARTNER-DOMAIN-HERE] (Prameswara Wardhana)
-
 ## Survey Says
 
 Survey Says is an ASP.NET Core MVC web application created for CS 3550 Web Software Development I at the University of Utah.
 
-The current version demonstrates MVC structure, HTTP request and response flow, form processing, model binding, ViewModels, client-side and server-side validation, accessibility, and temporary in-memory storage, and production deployment to a Linux server on AWS EC2.
+The current version demonstrates MVC structure, HTTP request and response flow, form processing, model binding, ViewModels, client-side and server-side validation, accessibility, temporary in-memory storage, and production deployment to Linux servers running on AWS EC2.
 
 ## Team
 
-**Team Name:** Web Slingers
+Team Name: Web Slingers
 
-**Team Members:**
-- Daniel Endara Guarderas: https://github.com/SKYLEX843 — domain: surveysayshub.com
-- Prameswara Wardhana: https://github.com/thebambeh — domain: [PARTNER-DOMAIN-HERE]
+Team Members:
+
+- Daniel Endara Guarderas
+  UID: [u1616359]    
+  GitHub: https://github.com/SKYLEX843  
+  Domain: https://surveysayshub.com
+
+- Prameswara Wardhana
+  UID: [u1558647]    
+  GitHub: https://github.com/thebambeh  
+  Domain: https://surveysayspram.com
+
+Each student deployed Survey Says individually using their own AWS EC2 instance, Elastic IP, and domain. The team collaborated on the shared application and encyclopedia articles.
 
 ## Description
 
 Survey Says is an ASP.NET Core MVC application that will eventually allow users to provide demographic information, answer survey questions, compare responses among groups, and play games based on predicting survey responses.
 
-Assignment 2 adds an interactive demographics feature. Users can enter demographic information, receive validation feedback, save valid information temporarily, review saved information, and return to edit their responses.
+Assignment 2 added an interactive demographics feature. Users can enter demographic information, receive validation feedback, save valid information temporarily, review saved information, and return to edit their responses.
 
-Assignment 3 deploys the application to a production Linux server on AWS EC2, configures Nginx as a reverse proxy, enables HTTPS with a trusted certificate, runs the application as a persistent systemd service, and adds two additional encyclopedia articles covering deployment concepts.
+Assignment 3 deploys the application to production Linux servers on AWS EC2, configures Nginx as a reverse proxy, enables HTTPS with trusted certificates, runs the application as a systemd service, and adds two additional encyclopedia articles covering deployment concepts.
 
 ## Current Pages
 
@@ -33,14 +40,15 @@ Assignment 3 deploys the application to a production Linux server on AWS EC2, co
 - Demographics
 - Demographics Edit
 - Web Encyclopedia
-- HTTP Cycle
 - Form Processing
+- HTTP Cycle
 - How a Web Request Reaches an ASP.NET Core Application
 - Overview of Publishing Steps
 
 ## Technologies
 
 - ASP.NET Core MVC
+- .NET 10
 - C#
 - Razor / CSHTML
 - HTML
@@ -48,33 +56,50 @@ Assignment 3 deploys the application to a production Linux server on AWS EC2, co
 - CSS
 - JavaScript validation
 - Git and GitHub
-- AWS EC2 (Ubuntu Linux)
-- Nginx (reverse proxy)
-- Let's Encrypt / Certbot (HTTPS)
-- systemd (process management)
-- rsync / SSH (deployment)
+- AWS EC2
+- Ubuntu Linux
+- Nginx
+- Kestrel
+- systemd
+- DNS
+- AWS Elastic IP
+- HTTPS / TLS
+- Let's Encrypt
+- Certbot
+- SSH
+- rsync
 
 ## Building and Running the Application
 
 1. Clone the repository:
 
-   `git clone https://github.com/SKYLEX843/CS3550-SurveySays-webSlingers.git`
+   ```bash
+   git clone https://github.com/SKYLEX843/CS3550-SurveySays-webSlingers.git
+   ```
 
 2. Enter the repository directory:
 
-   `cd CS3550-SurveySays-webSlingers`
+   ```bash
+   cd CS3550-SurveySays-webSlingers
+   ```
 
 3. Enter the application directory:
 
-   `cd SurveySays`
+   ```bash
+   cd SurveySays
+   ```
 
 4. Build the application:
 
-   `dotnet build`
+   ```bash
+   dotnet build
+   ```
 
 5. Run the application:
 
-   `dotnet run`
+   ```bash
+   dotnet run
+   ```
 
 6. Open the URL shown in the terminal.
 
@@ -139,11 +164,15 @@ ASP.NET Core model binding creates a `DemographicViewModel` and matches submitte
 
 For example:
 
-`name="Country"`
+```html
+name="Country"
+```
 
 is matched to:
 
-`model.Country`
+```csharp
+model.Country
+```
 
 ## Validation
 
@@ -186,13 +215,17 @@ Validation errors are added to `ModelState` and displayed next to the appropriat
 
 If validation fails, the POST action returns the Edit view with the submitted ViewModel:
 
-`return View(model);`
+```csharp
+return View(model);
+```
 
 This preserves the user's submitted values and displays validation errors.
 
 If validation succeeds, the information is saved and the browser is redirected to the Demographics Index page:
 
-`return RedirectToAction(nameof(Index));`
+```csharp
+return RedirectToAction(nameof(Index));
+```
 
 This follows the Post-Redirect-Get pattern and prevents accidental duplicate form submission when the browser is refreshed.
 
@@ -248,20 +281,6 @@ The Index page only displays saved information and does not use form controls.
 
 The encyclopedia pages are handled by `EncyclopediaController`.
 
-### HTTP Cycle
-
-`/Encyclopedia/HttpCycle`
-
-Explains the ASP.NET Core MVC HTTP request and response cycle:
-
-1. The browser sends a request.
-2. ASP.NET Core routing selects a controller and action.
-3. The controller handles the request.
-4. The controller returns a Razor view.
-5. Razor generates HTML using the view and shared layout.
-6. The server sends an HTTP response.
-7. The browser renders the returned HTML.
-
 ### Form Processing
 
 `/Encyclopedia/FormProcessing`
@@ -285,30 +304,68 @@ The article **How Form Data Moves Through ASP.NET Core MVC** explains:
 
 `/Encyclopedia/RequestLifecycle`
 
-Explains the production request path, building on the HTTP Cycle article:
+This article explains the production request path and builds on the existing HTTP Cycle article.
 
-- DNS resolution of the domain name
-- the AWS Elastic IP and why it stays stable across server restarts
-- the HTTPS/TLS handshake
-- Nginx acting as a reverse proxy
-- Kestrel receiving the forwarded request
-- ASP.NET Core routing to a Controller and View
-- the response returning back through the same layers
+It covers:
+
+- domain names
+- DNS resolution
+- AWS Elastic IPs
+- HTTPS and TLS
+- Nginx as a reverse proxy
+- `localhost:5000`
+- Kestrel
+- ASP.NET Core routing
+- Controllers and Views
+- the response returning to the browser
+
+The team uses two separate production deployments:
+
+- `surveysayshub.com` points to Daniel's deployment.
+- `surveysayspram.com` points to Prameswara's deployment.
+
+Each domain uses its own DNS configuration, Elastic IP, and EC2 instance.
+
+### HTTP Cycle
+
+`/Encyclopedia/HttpCycle`
+
+Explains the ASP.NET Core MVC HTTP request and response cycle:
+
+1. The browser sends a request.
+2. ASP.NET Core routing selects a controller and action.
+3. The controller handles the request.
+4. The controller returns a Razor View.
+5. Razor generates HTML using the View and shared layout.
+6. The server sends an HTTP response.
+7. The browser renders the returned HTML.
 
 ### Overview of Publishing Steps (From Dev to Deployed)
 
 `/Encyclopedia/PublishingOverview`
 
-Summarizes the steps used to deploy this application to production, with a high-level overview, a condensed walkthrough, and detailed appendices linked by in-page anchors:
+This article summarizes the steps necessary to deploy the application to a production Linux server.
+
+It contains:
+
+- a high-level overview
+- a condensed walkthrough
+- detailed appendices linked with in-page anchors
+- supporting deployment diagrams
+
+The article covers:
 
 - purchasing a domain name
 - creating and configuring an EC2 instance
-- installing the .NET runtime
-- allocating an Elastic IP and configuring DNS
-- publishing the app and transferring it with `rsync`
-- running the app as a systemd service
-- configuring Nginx as a reverse proxy
-- enabling HTTPS with Let's Encrypt
+- configuring ports 22, 80, and 443
+- installing the ASP.NET Core 10 runtime
+- allocating an Elastic IP
+- configuring DNS
+- publishing the application
+- transferring published files to the Linux server
+- configuring a systemd service
+- configuring Nginx
+- enabling HTTPS with Let's Encrypt and Certbot
 
 ## Navigation
 
@@ -346,7 +403,7 @@ Accessibility features include:
 
 - one informative `<h1>` per page
 - logical heading order
-- `<article>`, `<header>`, and `<section>` on encyclopedia pages
+- semantic `<article>`, `<header>`, and `<section>` elements where appropriate
 - `<fieldset>` and `<legend>` for related form questions
 - visible form labels
 - connected `for` and `id` attributes on ordinary HTML inputs
@@ -355,19 +412,173 @@ Accessibility features include:
 - accessible table captions and headers
 - meaningful link text
 - `Not provided` instead of blank cells for unanswered optional values
-- descriptive `alt` text on all encyclopedia diagram images
+- descriptive `alt` text on encyclopedia diagrams
+- native semantic controls where appropriate
 
-## Deployment
+## Assignment 3 Deployment
 
-The application is deployed to a production environment as follows:
+Each student individually deploys Survey Says using their own AWS EC2 instance.
 
-- **Server:** AWS EC2 instance running Ubuntu Linux
-- **Runtime:** ASP.NET Core runtime installed directly on the server
-- **Process management:** the application runs as a systemd service (`surveysays.service`), which starts automatically on boot and restarts automatically if it crashes
-- **Reverse proxy:** Nginx listens on ports 80/443 and forwards requests to the application running on `localhost:5000`
-- **HTTPS:** enabled via Let's Encrypt/Certbot, with automatic certificate renewal
-- **DNS:** an Elastic IP is assigned to the EC2 instance so the public IP address remains stable, and the domain's DNS A record points to that Elastic IP
-- **Deployment process:** the application is built locally with `dotnet publish`, then transferred to the server with `rsync` over SSH; the systemd service is restarted to pick up new files
+### Production Domains
+
+**Daniel Endara Guarderas**
+
+https://surveysayshub.com
+
+**Prameswara Wardhana**
+
+https://surveysayspram.com
+
+### Production Request Path
+
+The production request path is:
+
+```text
+Browser
+→ Domain / DNS
+→ Elastic IP
+→ AWS EC2
+→ HTTPS / Nginx
+→ localhost:5000
+→ Kestrel / ASP.NET Core
+→ MVC Controller
+→ Razor View
+→ HTTP response
+→ Browser
+```
+
+### AWS EC2
+
+Each deployment runs on an AWS EC2 Ubuntu Linux instance.
+
+The AWS security group allows the network ports required by the assignment:
+
+- 22 for SSH
+- 80 for HTTP
+- 443 for HTTPS
+
+The ASP.NET Core application's private port is not exposed directly to the public internet.
+
+### Elastic IP and DNS
+
+Each EC2 instance has its own AWS Elastic IP.
+
+The Elastic IP provides a stable public address so the domain's DNS record does not need to change whenever the EC2 instance is stopped and started.
+
+Each domain has an `A` record pointing to that student's Elastic IP.
+
+The `www` version of the domain is also configured to reach the same deployment.
+
+### ASP.NET Core Runtime
+
+The production server uses the ASP.NET Core 10 runtime.
+
+The runtime can be verified using:
+
+```bash
+dotnet --info
+```
+
+### Publishing
+
+The application is published from the development environment using:
+
+```bash
+dotnet publish SurveySays/SurveySays.csproj -c Release
+```
+
+The production output is created under:
+
+```text
+SurveySays/bin/Release/net10.0/publish
+```
+
+The published files are then transferred to the production server over SSH.
+
+The course deployment workflow uses `rsync` to efficiently synchronize published files with the EC2 server.
+
+### systemd
+
+The application runs as a Linux `systemd` service named:
+
+```text
+surveysays.service
+```
+
+The service uses:
+
+```text
+/home/ubuntu/SurveySays
+```
+
+as its working directory and runs:
+
+```text
+SurveySays.dll
+```
+
+using the installed .NET runtime.
+
+Useful service commands include:
+
+```bash
+sudo systemctl start surveysays
+sudo systemctl stop surveysays
+sudo systemctl restart surveysays
+sudo systemctl status surveysays
+```
+
+The service is enabled so it can start automatically when the EC2 instance starts.
+
+### Nginx
+
+Nginx acts as the public-facing reverse proxy.
+
+It listens for HTTP and HTTPS traffic and forwards requests internally to:
+
+```text
+http://localhost:5000
+```
+
+where Kestrel and the ASP.NET Core application are running.
+
+This allows the ASP.NET Core application to remain behind Nginx instead of exposing its application port directly to the public internet.
+
+### HTTPS
+
+HTTPS is enabled using:
+
+- TLS
+- Let's Encrypt
+- Certbot
+
+Certbot obtains a trusted certificate for the domain and updates the Nginx configuration to support HTTPS.
+
+HTTPS encrypts communication between the browser and server and allows the browser to verify the identity represented by the certificate.
+
+## Updating the Production Application
+
+After making changes to Survey Says:
+
+1. Update the development copy of the project.
+2. Publish the application again.
+3. Transfer the updated published files to EC2.
+4. Restart the Survey Says service.
+
+For example:
+
+```bash
+dotnet publish SurveySays/SurveySays.csproj -c Release
+```
+
+After the new files are transferred:
+
+```bash
+sudo systemctl restart surveysays
+sudo systemctl status surveysays
+```
+
+There is no need to recreate the EC2 instance, domain, Elastic IP, DNS records, Nginx configuration, systemd service, or HTTPS certificate for every application update.
 
 ## Project Structure
 
@@ -402,13 +613,13 @@ The application is deployed to a production environment as follows:
   Explains ASP.NET Core MVC form processing and model binding.
 
 - **Views/Encyclopedia/RequestLifecycle.cshtml**  
-  Explains how a web request reaches the deployed application in production, including DNS, Elastic IP, HTTPS, Nginx, and Kestrel.
+  Explains how a production web request reaches the ASP.NET Core application through DNS, Elastic IP, HTTPS, Nginx, and Kestrel.
 
 - **Views/Encyclopedia/PublishingOverview.cshtml**  
-  Summarizes the deployment process from development to production, with detailed appendices.
+  Summarizes the deployment process from development to production and contains linked deployment appendices.
 
 - **Views/Home/**  
-  Contains Home, About, and Privacy views.
+  Contains Home, About, and Privacy Views.
 
 - **Views/Shared/_Layout.cshtml**  
   Defines the shared navigation, page structure, footer, styles, and scripts.
@@ -417,15 +628,37 @@ The application is deployed to a production environment as follows:
   Contains static assets such as CSS, JavaScript, images, Bootstrap, and supporting libraries.
 
 - **wwwroot/images/Encyclopedia/**  
-  Contains diagram images used by the deployment-related encyclopedia articles.
+  Contains diagrams used by the encyclopedia articles.
 
 ## Division of Work
 
-The assignment was completed through pair programming.
+Survey Says was developed collaboratively by Daniel Endara Guarderas and Prameswara Wardhana.
 
-Both team members worked on the project structure, controllers, ViewModel, views, form processing, validation, accessibility, deployment, testing, documentation, and code review.
+The team collaborated on:
 
-Both team members are responsible for understanding and explaining the complete submission.
+- application structure
+- Controllers
+- ViewModels
+- Views
+- demographics functionality
+- form processing
+- validation
+- accessibility
+- encyclopedia articles
+- testing
+- documentation
+
+For Assignment 3, each student individually configured and deployed their own production environment using their own:
+
+- EC2 instance
+- Elastic IP
+- domain name
+- DNS configuration
+- systemd service
+- Nginx configuration
+- HTTPS certificate
+
+Both students are responsible for understanding and explaining the complete submission.
 
 ## AI Usage
 
@@ -438,9 +671,14 @@ AI assistance was used for:
 - debugging routing and validation issues
 - reviewing accessibility
 - checking project structure
-- helping revise documentation
-- walking through AWS EC2 deployment steps, systemd configuration, Nginx setup, and Let's Encrypt/Certbot usage
-- generating diagram images for the deployment-related encyclopedia articles
+- revising documentation
+- understanding AWS EC2 deployment
+- configuring systemd
+- configuring Nginx
+- understanding DNS and Elastic IPs
+- configuring Let's Encrypt and Certbot
+- reviewing deployment troubleshooting
+- generating and reviewing encyclopedia diagrams
 
 All AI-generated suggestions were reviewed, tested, and modified by the team before inclusion in the project.
 
