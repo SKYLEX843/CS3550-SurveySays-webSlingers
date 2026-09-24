@@ -1,7 +1,35 @@
+using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
+using SurveySays.Data;
+
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
 builder.Services.AddControllersWithViews();
+
+// NEW: Razor Pages — required because the scaffolded Identity UI (Login,
+// Register, etc.) is built with Razor Pages, even though the rest of this
+// app is MVC.
+builder.Services.AddRazorPages();
+
+// NEW: EF Core + PostgreSQL, reading the connection string from User Secrets
+// (dev) or appsettings.Production.json (prod) — both already configured.
+builder.Services.AddDbContext<ApplicationDbContext>(options =>
+    options.UseNpgsql(
+        builder.Configuration.GetConnectionString("DefaultConnection")));
+
+// NEW: Identity itself, with the simplified classroom password policy.
+builder.Services.AddDefaultIdentity<ApplicationUser>(options =>
+{
+    options.Password.RequiredLength = 8;
+    options.Password.RequiredUniqueChars = 1;
+    options.Password.RequireDigit = true;
+    options.Password.RequireLowercase = false;
+    options.Password.RequireUppercase = false;
+    options.Password.RequireNonAlphanumeric = false;
+})
+    .AddRoles<IdentityRole>()
+    .AddEntityFrameworkStores<ApplicationDbContext>();
 
 var app = builder.Build();
 
@@ -16,6 +44,9 @@ if (!app.Environment.IsDevelopment())
 app.UseHttpsRedirection();
 app.UseRouting();
 
+// NEW: Authentication must run BEFORE Authorization — authentication figures
+// out WHO the user is; authorization then checks WHAT that user can do.
+app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapStaticAssets();
@@ -25,5 +56,15 @@ app.MapControllerRoute(
     pattern: "{controller=Home}/{action=Index}/{id?}")
     .WithStaticAssets();
 
+// NEW: required so the scaffolded Identity Razor Pages (under Areas/Identity)
+// are actually reachable.
+app.MapRazorPages();
+
+// NEW: seed roles and users before the app starts serving requests. Safe to
+// run on every startup — it only fills in what's missing.
+using (var scope = app.Services.CreateScope())
+{
+    await DbInitializerAndSeeder.SeedAsync(scope.ServiceProvider);
+}
 
 app.Run();
