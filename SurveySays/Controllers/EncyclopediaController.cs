@@ -1,13 +1,16 @@
 // Daniel Endara Guarderas
 // Prameswara Wardhana
 
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace SurveySays.Controllers
 {
     /// <summary>
-    /// Handles the Survey Says encyclopedia pages.
+    /// Handles the Survey Says encyclopedia pages. Accessible to students and
+    /// admins only.
     /// </summary>
+    [Authorize(Roles = "admin,student")]
     public class EncyclopediaController : Controller
     {
         /// <summary>

@@ -1,6 +1,7 @@
 // Daniel Endara Guarderas
 // Prameswara Wardhana
 
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using SurveySays.Models.ViewModels;
 
@@ -8,7 +9,7 @@ namespace SurveySays.Controllers
 {
     /// <summary>
     /// Handles displaying, editing, validating, and temporarily storing
-    /// demographic information.
+    /// demographic information. Admins can view and edit; students can only view.
     /// </summary>
     public class DemographicsController : Controller
     {
@@ -22,6 +23,7 @@ namespace SurveySays.Controllers
         /// Displays the currently saved demographic information.
         /// </summary>
         /// <returns>The demographics Index view.</returns>
+        [Authorize(Roles = "admin,student")]
         [HttpGet]
         public IActionResult Index()
         {
@@ -30,9 +32,10 @@ namespace SurveySays.Controllers
 
         /// <summary>
         /// Displays the demographics Edit form using saved information when
-        /// available, or a new empty ViewModel otherwise.
+        /// available, or a new empty ViewModel otherwise. Admins only.
         /// </summary>
         /// <returns>The demographics Edit view.</returns>
+        [Authorize(Roles = "admin")]
         [HttpGet]
         public IActionResult Edit()
         {
@@ -42,11 +45,13 @@ namespace SurveySays.Controllers
         /// <summary>
         /// Processes submitted demographic information, performs the required
         /// manual validation, saves valid information, and redirects to Index.
+        /// Admins only.
         /// </summary>
         /// <param name="model">The demographic information submitted by the user.</param>
         /// <returns>
         /// The Edit view when validation fails; otherwise, a redirect to Index.
         /// </returns>
+        [Authorize(Roles = "admin")]
         [HttpPost]
         [ValidateAntiForgeryToken]
         public IActionResult Edit(DemographicViewModel model)
