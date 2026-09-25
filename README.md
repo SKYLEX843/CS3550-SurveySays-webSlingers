@@ -4,7 +4,7 @@
 
 Survey Says is an ASP.NET Core MVC web application created for CS 3550 Web Software Development I at the University of Utah.
 
-The current version demonstrates MVC structure, HTTP request and response flow, form processing, model binding, ViewModels, client-side and server-side validation, accessibility, temporary in-memory storage, and production deployment to Linux servers running on AWS EC2.
+The current version demonstrates MVC structure, HTTP request and response flow, form processing, model binding, ViewModels, client-side and server-side validation, accessibility, user authentication and role-based authorization with ASP.NET Core Identity, PostgreSQL-backed persistence, Google sign-in, and production deployment to Linux servers running on AWS EC2.
 
 ## Team
 
@@ -22,7 +22,7 @@ Team Members:
   GitHub: https://github.com/thebambeh  
   Domain: https://surveysayspram.com
 
-Each student deployed Survey Says individually using their own AWS EC2 instance, Elastic IP, and domain. The team collaborated on the shared application and encyclopedia articles.
+Each student deployed Survey Says individually using their own AWS EC2 instance, Elastic IP, domain, and PostgreSQL database. The team collaborated on the shared application and encyclopedia articles.
 
 ## Description
 
@@ -32,18 +32,22 @@ Assignment 2 added an interactive demographics feature. Users can enter demograp
 
 Assignment 3 deploys the application to production Linux servers on AWS EC2, configures Nginx as a reverse proxy, enables HTTPS with trusted certificates, runs the application as a systemd service, and adds two additional encyclopedia articles covering deployment concepts.
 
+Assignment 4 adds identity to the application. Survey Says now understands who its users are, persists users and roles in a PostgreSQL database using ASP.NET Core Identity, restricts pages and actions based on role, allows users to log in with a Google account, and adds an encyclopedia article explaining authentication, authorization, and how ASP.NET Core Identity implements both.
+
 ## Current Pages
 
-- Home
-- About
-- Privacy
-- Demographics
-- Demographics Edit
-- Web Encyclopedia
-- Form Processing
-- HTTP Cycle
-- How a Web Request Reaches an ASP.NET Core Application
-- Overview of Publishing Steps
+- Home (public)
+- About (requires login)
+- Privacy (public)
+- Demographics — view (admin, student)
+- Demographics Edit (admin only)
+- Web Encyclopedia (admin, student)
+  - Form Processing
+  - HTTP Cycle
+  - How a Web Request Reaches an ASP.NET Core Application
+  - Overview of Publishing Steps
+  - Authentication, Authorization, and ASP.NET Core Identity
+- Register / Login / Logout / Manage Account (ASP.NET Core Identity, scaffolded)
 
 ## Technologies
 
@@ -56,6 +60,11 @@ Assignment 3 deploys the application to production Linux servers on AWS EC2, con
 - CSS
 - JavaScript validation
 - Git and GitHub
+- ASP.NET Core Identity
+- PostgreSQL
+- Npgsql Entity Framework Core provider
+- Entity Framework Core
+- Google OAuth 2.0 (Google Sign-In)
 - AWS EC2
 - Ubuntu Linux
 - Nginx
@@ -89,19 +98,75 @@ Assignment 3 deploys the application to production Linux servers on AWS EC2, con
    cd SurveySays
    ```
 
-4. Build the application:
+4. Install PostgreSQL locally and set the `postgres` user's password to match the connection string below (see the Identity and Database section).
+
+5. Configure the local database connection string and, if testing Google login, Google OAuth credentials in User Secrets:
+
+   ```bash
+   dotnet user-secrets set "ConnectionStrings:DefaultConnection" "Host=localhost;Port=5432;Database=SurveySays;Username=postgres;Password=randomtext"
+   dotnet user-secrets set "Authentication:Google:ClientId" "YOUR_CLIENT_ID"
+   dotnet user-secrets set "Authentication:Google:ClientSecret" "YOUR_CLIENT_SECRET"
+   ```
+
+6. Build the application:
 
    ```bash
    dotnet build
    ```
 
-5. Run the application:
+7. Run the application:
 
    ```bash
    dotnet run
    ```
 
-6. Open the URL shown in the terminal.
+   On first run, the application creates the PostgreSQL database (if it does not already exist) and seeds the roles and accounts described below.
+
+8. Open the URL shown in the terminal.
+
+## Assignment 4 Features: Identity, Roles, and Authorization
+
+### ASP.NET Core Identity
+
+Survey Says uses ASP.NET Core Identity, backed by PostgreSQL through Entity Framework Core, to manage user accounts, passwords, roles, and authenticated sessions. Identity's scaffolded Razor Pages (under `Areas/Identity`) provide Register, Login, Logout, and account management, and are linked from the shared navigation through the `_LoginPartial` partial.
+
+The classroom password policy is simplified in `Program.cs` to require only a minimum length of eight characters and at least one digit, rather than ASP.NET Core's stricter default.
+
+### Seeded Roles and Accounts
+
+On startup, `Data/DbInitializerAndSeeder.cs` ensures the database exists and contains two roles and three accounts, without duplicating them on subsequent runs:
+
+| Role     | Account                    | Password    |
+|----------|-----------------------------|-------------|
+| admin    | admin@surveysays.org         | xyzzy123    |
+| student  | student@surveysays.org       | xyzzy123    |
+| (none)   | rando@rando.com               | xyzzy123    |
+
+`rando@rando.com` can authenticate but has no role, demonstrating that authentication (confirming identity) and authorization (deciding permissions) are separate concerns.
+
+### Authorization Rules
+
+| Page                       | Anonymous | Rando (no role) | Student | Admin |
+|-----------------------------|:---------:|:----------------:|:-------:|:-----:|
+| Home / Privacy              | ✅        | ✅               | ✅      | ✅    |
+| About                       | ❌        | ✅               | ✅      | ✅    |
+| Web Encyclopedia            | ❌        | ❌               | ✅      | ✅    |
+| Demographics (view)         | ❌        | ❌               | ✅      | ✅    |
+| Demographics (edit)         | ❌        | ❌               | ❌      | ✅    |
+
+These rules are enforced with `[Authorize]` and `[Authorize(Roles = "...")]` attributes on the relevant controller actions in `HomeController`, `EncyclopediaController`, and `DemographicsController`. The shared navigation additionally hides links to pages a signed-in user's role cannot access, and the Demographics Index view hides the Edit button from non-admin users. The attributes on the controller actions are the actual security boundary; the hidden navigation links and button are a usability improvement layered on top; requesting a restricted action's URL directly, without the required role, is rejected by the framework regardless of what the navigation shows.
+
+### Google Login
+
+Users may also sign in with a Google account. `Program.cs` registers Google authentication using a Client ID and Client Secret read from configuration — User Secrets in development, `appsettings.Production.json` in production — never committed to source control. A user who signs in with Google for the first time is created automatically as an `ApplicationUser`, but is not automatically assigned a role, the same as `rando@rando.com`.
+
+Each production deployment (each student's own EC2 and domain) registers its own Authorized JavaScript origin and redirect URI in the Google Cloud Console, matching that student's own domain.
+
+### Authentication and Authorization Encyclopedia Article
+
+`/Encyclopedia/AuthenticationAuthorization`
+
+This article explains the difference between authentication and authorization, why authentication middleware must run before authorization middleware, and how ASP.NET Core Identity implements both — including which parts of Identity are handled automatically ("magic," such as scaffolded login pages and password hashing) and which parts still require application-specific code ("manual," such as seeding roles and hiding role-specific UI). It includes original diagrams illustrating the authentication/authorization flow, Identity's internal components, and role-based access across the application's pages.
 
 ## Assignment 2 Features
 
@@ -126,7 +191,7 @@ The required core information is:
 
 ## Demographics Form
 
-The Demographics Edit page allows users to enter or modify demographic information.
+The Demographics Edit page allows users to enter or modify demographic information. Access to this page is restricted to the admin role; students may view saved demographic information but cannot edit it.
 
 The form uses:
 
@@ -231,9 +296,9 @@ This follows the Post-Redirect-Get pattern and prevents accidental duplicate for
 
 ## Temporary Storage
 
-For this assignment, the most recently saved demographic information is stored in a static `DemographicViewModel` field inside `DemographicsController`.
+The most recently saved demographic information is still stored in a static `DemographicViewModel` field inside `DemographicsController`, separate from the PostgreSQL database that now stores Identity's users and roles.
 
-This storage is temporary:
+This demographic storage is temporary:
 
 - only one demographic record is stored
 - newer saved information replaces the previous record
@@ -241,13 +306,13 @@ This storage is temporary:
 - the information disappears when the application restarts
 - the information is not stored in a database
 
-Database storage and user-specific accounts are outside the scope of this assignment.
+By contrast, user accounts and roles (added in Assignment 4) are persisted in PostgreSQL and survive an application restart. Associating a saved demographic record with a specific authenticated user, rather than one shared record for the whole application, remains outside the scope of the current assignment.
 
 ## Demographics Index Page
 
-The Demographics Index page displays the currently saved information.
+The Demographics Index page displays the currently saved information. Both the admin and student roles can view this page; only admins see the link to the Edit page.
 
-If no demographic information has been saved, the page displays a message and provides a link to add information.
+If no demographic information has been saved, the page displays a message and, for admins, a link to add information.
 
 If information has been saved, it is displayed in categorized tables:
 
@@ -279,7 +344,7 @@ The Index page only displays saved information and does not use form controls.
 
 ## Web Encyclopedia
 
-The encyclopedia pages are handled by `EncyclopediaController`.
+The encyclopedia pages are handled by `EncyclopediaController` and are restricted to the admin and student roles.
 
 ### Form Processing
 
@@ -324,7 +389,7 @@ The team uses two separate production deployments:
 - `surveysayshub.com` points to Daniel's deployment.
 - `surveysayspram.com` points to Prameswara's deployment.
 
-Each domain uses its own DNS configuration, Elastic IP, and EC2 instance.
+Each domain uses its own DNS configuration, Elastic IP, EC2 instance, and PostgreSQL database.
 
 ### HTTP Cycle
 
@@ -367,21 +432,29 @@ The article covers:
 - configuring Nginx
 - enabling HTTPS with Let's Encrypt and Certbot
 
+### Authentication, Authorization, and ASP.NET Core Identity
+
+`/Encyclopedia/AuthenticationAuthorization`
+
+See "Assignment 4 Features" above for a summary of this article's content.
+
 ## Navigation
 
 The shared navigation contains:
 
-- Home
-- Demographics
-- About
-- Web Encyclopedia
+- Home (always visible)
+- Demographics (visible to admin and student)
+- About (always visible; requires login to open)
+- Web Encyclopedia (visible to admin and student)
   - Form Processing
   - How a Web Request Reaches an ASP.NET Core Application
   - HTTP Cycle
   - Overview of Publishing Steps
-- Privacy
+  - Authentication, Authorization, and ASP.NET Core Identity
+- Privacy (always visible)
+- Login / Register / Logout (via `_LoginPartial`)
 
-The Web Encyclopedia uses a Bootstrap dropdown menu with articles listed alphabetically.
+Navigation items that lead to role-restricted pages are hidden from users who lack the required role, in addition to the underlying controller actions being protected directly.
 
 ## Privacy
 
@@ -441,7 +514,9 @@ Browser
 → HTTPS / Nginx
 → localhost:5000
 → Kestrel / ASP.NET Core
+→ Authentication / Authorization middleware
 → MVC Controller
+→ PostgreSQL (Identity and, in the future, application data)
 → Razor View
 → HTTP response
 → Browser
@@ -479,6 +554,16 @@ The runtime can be verified using:
 dotnet --info
 ```
 
+### Identity and Database (Assignment 4)
+
+Each student installs PostgreSQL on both their development machine and their EC2 instance, and sets the `postgres` role's password identically on both (for classroom purposes only; this is not a production-appropriate practice).
+
+The development connection string is stored in User Secrets and is never committed to source control. The production connection string is stored in `appsettings.Production.json` on the EC2 instance itself, which is also excluded from source control.
+
+Google OAuth credentials (Client ID and Client Secret) follow the same pattern: User Secrets in development, `appsettings.Production.json` in production. Each student registers their own Google OAuth client, with Authorized JavaScript origins and redirect URIs matching both their local development URL and their own production domain.
+
+On startup, `Data/DbInitializerAndSeeder.cs` creates the database if it does not already exist (`EnsureCreatedAsync`) and seeds the `admin` and `student` roles and the three seed accounts described above, without duplicating them on subsequent restarts.
+
 ### Publishing
 
 The application is published from the development environment using:
@@ -493,7 +578,7 @@ The production output is created under:
 SurveySays/bin/Release/net10.0/publish
 ```
 
-The published files are then transferred to the production server over SSH.
+The published files are then transferred to the production server over SSH. Files that exist only on the production server — `appsettings.Production.json` in particular — are not part of the published output and are left untouched by a normal deployment copy.
 
 The course deployment workflow uses `rsync` to efficiently synchronize published files with the EC2 server.
 
@@ -508,7 +593,7 @@ surveysays.service
 The service uses:
 
 ```text
-/home/ubuntu/SurveySays
+/home/ubuntu/surveysays
 ```
 
 as its working directory and runs:
@@ -528,7 +613,11 @@ sudo systemctl restart surveysays
 sudo systemctl status surveysays
 ```
 
-The service is enabled so it can start automatically when the EC2 instance starts.
+The service is enabled so it can start automatically when the EC2 instance starts. Service logs, including unhandled startup exceptions, can be viewed with:
+
+```bash
+sudo journalctl -u surveysays -n 50 --no-pager
+```
 
 ### Nginx
 
@@ -578,21 +667,30 @@ sudo systemctl restart surveysays
 sudo systemctl status surveysays
 ```
 
-There is no need to recreate the EC2 instance, domain, Elastic IP, DNS records, Nginx configuration, systemd service, or HTTPS certificate for every application update.
+There is no need to recreate the EC2 instance, domain, Elastic IP, DNS records, Nginx configuration, systemd service, PostgreSQL installation, or HTTPS certificate for every application update. `appsettings.Production.json` and the PostgreSQL database itself are not overwritten by a normal publish/transfer, since they are not part of the published build output.
 
 ## Project Structure
 
 - **Program.cs**  
-  Configures and starts the ASP.NET Core application.
+  Configures and starts the ASP.NET Core application, including MVC, Razor Pages, Entity Framework Core with PostgreSQL, ASP.NET Core Identity, Google authentication, the authentication/authorization middleware pipeline, and database seeding on startup.
+
+- **Data/ApplicationUser.cs**  
+  The application's Identity user class, extending `IdentityUser`.
+
+- **Data/ApplicationDbContext.cs**  
+  The Entity Framework Core database context for Identity, extending `IdentityDbContext<ApplicationUser>`.
+
+- **Data/DbInitializerAndSeeder.cs**  
+  Ensures the database exists and seeds the `admin` and `student` roles and the three seed accounts on startup, without duplicating them on subsequent runs.
 
 - **Controllers/HomeController.cs**  
-  Handles the Home, About, and Privacy pages.
+  Handles the Home, About, and Privacy pages. About requires the user to be logged in.
 
 - **Controllers/DemographicsController.cs**  
-  Handles displaying, editing, validating, saving, and redisplaying demographic information.
+  Handles displaying, editing, validating, saving, and redisplaying demographic information. Viewing is restricted to the admin and student roles; editing is restricted to the admin role.
 
 - **Controllers/EncyclopediaController.cs**  
-  Handles the HTTP Cycle, Form Processing, Request Lifecycle, and Publishing Overview encyclopedia pages.
+  Handles the HTTP Cycle, Form Processing, Request Lifecycle, Publishing Overview, and Authentication/Authorization encyclopedia pages. Restricted to the admin and student roles.
 
 - **Models/ViewModels/DemographicViewModel.cs**  
   Defines the demographic form data and its validation metadata.
@@ -600,11 +698,14 @@ There is no need to recreate the EC2 instance, domain, Elastic IP, DNS records, 
 - **Models/ViewModels/DemographicEnums.cs**  
   Defines fixed-choice demographic values used by select controls.
 
+- **Areas/Identity/**  
+  Scaffolded ASP.NET Core Identity Razor Pages: Register, Login, Logout, and account management.
+
 - **Views/Demographics/Edit.cshtml**  
   Contains the demographics form.
 
 - **Views/Demographics/Index.cshtml**  
-  Displays saved demographic information using accessible tables.
+  Displays saved demographic information using accessible tables; hides the Edit link from non-admin users.
 
 - **Views/Encyclopedia/HttpCycle.cshtml**  
   Explains the HTTP request and response cycle.
@@ -618,11 +719,17 @@ There is no need to recreate the EC2 instance, domain, Elastic IP, DNS records, 
 - **Views/Encyclopedia/PublishingOverview.cshtml**  
   Summarizes the deployment process from development to production and contains linked deployment appendices.
 
+- **Views/Encyclopedia/AuthenticationAuthorization.cshtml**  
+  Explains authentication, authorization, and how ASP.NET Core Identity implements both.
+
 - **Views/Home/**  
   Contains Home, About, and Privacy Views.
 
 - **Views/Shared/_Layout.cshtml**  
-  Defines the shared navigation, page structure, footer, styles, and scripts.
+  Defines the shared navigation, page structure, footer, styles, and scripts, including role-conditional navigation links and the `_LoginPartial`.
+
+- **Views/Shared/_LoginPartial.cshtml**  
+  Scaffolded Identity partial providing Login, Register, and Logout links and the current user's display name.
 
 - **wwwroot/**  
   Contains static assets such as CSS, JavaScript, images, Bootstrap, and supporting libraries.
@@ -644,6 +751,8 @@ The team collaborated on:
 - form processing
 - validation
 - accessibility
+- Identity, roles, and authorization rules
+- Google login integration
 - encyclopedia articles
 - testing
 - documentation
@@ -657,6 +766,11 @@ For Assignment 3, each student individually configured and deployed their own pr
 - systemd service
 - Nginx configuration
 - HTTPS certificate
+
+For Assignment 4, each student additionally configured, on their own machine and EC2 instance:
+
+- a PostgreSQL installation and database
+- their own Google OAuth client and credentials
 
 Both students are responsible for understanding and explaining the complete submission.
 
@@ -679,6 +793,11 @@ AI assistance was used for:
 - configuring Let's Encrypt and Certbot
 - reviewing deployment troubleshooting
 - generating and reviewing encyclopedia diagrams
+- explaining authentication versus authorization
+- configuring ASP.NET Core Identity, PostgreSQL, and Entity Framework Core
+- debugging PostgreSQL installation and password configuration
+- debugging a malformed `appsettings.Production.json` that prevented the production service from starting
+- configuring Google OAuth and diagnosing a `redirect_uri_mismatch` error caused by an incorrect development port
 
 All AI-generated suggestions were reviewed, tested, and modified by the team before inclusion in the project.
 
@@ -691,6 +810,10 @@ The saved information:
 - is not permanent
 - disappears when the application restarts
 - stores only the most recently saved demographic record
-- is not associated with individual authenticated users
+- is not associated with individual authenticated users, even though the application now has authenticated users and roles
+
+User accounts and roles, added in Assignment 4, are persisted in PostgreSQL and do survive an application restart; only the demographic data itself remains temporary and shared.
+
+Google-authenticated users are not automatically assigned a role and must be granted one manually (in the database) to access role-restricted pages, matching the assignment's described behavior.
 
 These limitations are expected for the current assignment and will be addressed in future versions of the application.
