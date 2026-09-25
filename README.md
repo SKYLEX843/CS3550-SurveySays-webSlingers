@@ -593,7 +593,11 @@ surveysays.service
 The service uses:
 
 ```text
+<<<<<<< HEAD
 /home/ubuntu/surveysays
+=======
+/var/www/SurveySays
+>>>>>>> f481e69 (Update README for Assignment 4 deployment and production setup)
 ```
 
 as its working directory and runs:
@@ -657,7 +661,7 @@ After making changes to Survey Says:
 For example:
 
 ```bash
-dotnet publish SurveySays/SurveySays.csproj -c Release
+dotnet publish SurveySays/SurveySays.csproj -c Release -r linux-x64 --self-contained false -o ./publish
 ```
 
 After the new files are transferred:
