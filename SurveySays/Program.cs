@@ -1,6 +1,10 @@
+// Daniel Endara Guarderas
+// Prameswara Wardhana
+
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using SurveySays.Data;
+using Microsoft.AspNetCore.HttpOverrides;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -31,13 +35,52 @@ builder.Services.AddDefaultIdentity<ApplicationUser>(options =>
     .AddRoles<IdentityRole>()
     .AddEntityFrameworkStores<ApplicationDbContext>();
 
+// NEW: Google authentication. The Client ID and Client Secret are read
+// from configuration instead of being written directly into the code.
+// In development, these values will come from User Secrets.
+builder.Services.AddAuthentication()
+    .AddGoogle(options =>
+    {
+        options.ClientId =
+            builder.Configuration["Authentication:Google:ClientId"]
+            ?? throw new InvalidOperationException(
+                "The Google client ID is not configured.");
+
+        options.ClientSecret =
+            builder.Configuration["Authentication:Google:ClientSecret"]
+            ?? throw new InvalidOperationException(
+                "The Google client secret is not configured.");
+    });
+
+// NEW: trust the forwarded request information sent by the Codespaces
+// proxy and by Nginx in production. This allows ASP.NET Core to use the
+// original host and scheme instead of generating redirects to localhost.
+builder.Services.Configure<ForwardedHeadersOptions>(options =>
+{
+    options.ForwardedHeaders =
+        ForwardedHeaders.XForwardedFor |
+        ForwardedHeaders.XForwardedProto |
+        ForwardedHeaders.XForwardedHost;
+
+    // NEW: Codespaces and our production reverse proxy are outside the
+    // default trusted proxy list, so allow forwarded headers from them.
+    options.KnownIPNetworks.Clear();
+    options.KnownProxies.Clear();
+});
+
 var app = builder.Build();
+
+// NEW: apply the forwarded host, protocol, and client information before
+// redirects or authorization middleware use the request information.
+app.UseForwardedHeaders();
 
 // Configure the HTTP request pipeline.
 if (!app.Environment.IsDevelopment())
 {
     app.UseExceptionHandler("/Home/Error");
-    // The default HSTS value is 30 days. You may want to change this for production scenarios, see https://aka.ms/aspnetcore-hsts.
+
+    // The default HSTS value is 30 days. You may want to change this for
+    // production scenarios, see https://aka.ms/aspnetcore-hsts.
     app.UseHsts();
 }
 

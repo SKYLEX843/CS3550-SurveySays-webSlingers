@@ -53,5 +53,15 @@ namespace SurveySays.Controllers
         {
             return View();
         }
+        
+        /// <summary>
+        /// Displays the encyclopedia article explaining authentication,
+        /// authorization, and ASP.NET Core Identity.
+        /// </summary>
+        /// <returns>The Authentication and Authorization view.</returns>
+        public IActionResult AuthenticationAuthorization()
+        {
+            return View();
+        }
     }
 }

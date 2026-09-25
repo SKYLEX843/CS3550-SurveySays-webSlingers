@@ -1,0 +1,420 @@
+@* Daniel Endara Guarderas
+   Prameswara Wardhana *@
+
+@{
+    ViewData["Title"] = "Authentication, Authorization, and ASP.NET Core Identity";
+}
+
+<article aria-labelledby="authentication-authorization-heading">
+    <h1 id="authentication-authorization-heading">
+        Authentication, Authorization, and ASP.NET Core Identity
+    </h1>
+
+    <p>
+        Web applications often need to know who is using the system and
+        what that person is allowed to do. Authentication and authorization
+        solve these two related problems. ASP.NET Core Identity provides
+        much of the framework support needed to manage users, passwords,
+        roles, login state, and protected pages.
+    </p>
+
+    <figure class="my-4">
+        <img src="~/images/Encyclopedia/authentication-authorization-flow.png"
+             alt="Diagram showing authentication determining who a user is, followed by authorization determining what that user is allowed to access"
+             class="img-fluid" />
+        <figcaption>
+            Authentication happens before authorization because the
+            application must know who the user is before deciding what
+            that user is allowed to access.
+        </figcaption>
+    </figure>
+
+    <section aria-labelledby="authentication-heading">
+        <h2 id="authentication-heading">
+            Authentication
+        </h2>
+
+        <p>
+            <strong>Authentication</strong> answers the question,
+            <em>Who are you?</em> A user provides information that allows
+            the application to establish their identity. In our Survey Says
+            application, a user can log in with an email address and
+            password.
+        </p>
+
+        <p>
+            When the login succeeds, ASP.NET Core Identity remembers the
+            authenticated user between requests. The application can then
+            access information about the currently logged-in user through
+            the request's <code>User</code> property.
+        </p>
+
+        <p>
+            Authentication does not automatically mean that a user can
+            access every part of the application. It only establishes the
+            user's identity.
+        </p>
+    </section>
+
+    <section aria-labelledby="authorization-heading">
+        <h2 id="authorization-heading">
+            Authorization
+        </h2>
+
+        <p>
+            <strong>Authorization</strong> answers the question,
+            <em>What are you allowed to do?</em> After authentication
+            establishes who the user is, authorization checks whether that
+            user is allowed to access a page or perform an action.
+        </p>
+
+        <p>
+            Survey Says uses roles to make authorization decisions. The
+            application has two roles:
+            <code>admin</code> and <code>student</code>.
+            A third seeded account, <code>rando@rando.com</code>, can log
+            in but does not belong to either role.
+        </p>
+
+        <figure class="my-4">
+            <img src="~/images/Encyclopedia/role-access-diagram.png"
+                 alt="Diagram comparing access for admin, student, and rando users in Survey Says"
+                 class="img-fluid" />
+            <figcaption>
+                Survey Says gives different permissions to administrators,
+                students, and users who do not have a role.
+            </figcaption>
+        </figure>
+
+        <h3>Role-Based Access in Survey Says</h3>
+
+        <table class="table table-striped">
+            <caption>
+                Access permissions for the three types of users in Survey Says
+            </caption>
+            <thead>
+                <tr>
+                    <th scope="col">Feature</th>
+                    <th scope="col">Admin</th>
+                    <th scope="col">Student</th>
+                    <th scope="col">Rando</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <th scope="row">Home</th>
+                    <td>Allowed</td>
+                    <td>Allowed</td>
+                    <td>Allowed</td>
+                </tr>
+                <tr>
+                    <th scope="row">Privacy</th>
+                    <td>Allowed</td>
+                    <td>Allowed</td>
+                    <td>Allowed</td>
+                </tr>
+                <tr>
+                    <th scope="row">About</th>
+                    <td>Allowed</td>
+                    <td>Allowed</td>
+                    <td>Allowed</td>
+                </tr>
+                <tr>
+                    <th scope="row">Web Encyclopedia</th>
+                    <td>Allowed</td>
+                    <td>Allowed</td>
+                    <td>Denied</td>
+                </tr>
+                <tr>
+                    <th scope="row">View Demographics</th>
+                    <td>Allowed</td>
+                    <td>Allowed</td>
+                    <td>Denied</td>
+                </tr>
+                <tr>
+                    <th scope="row">Edit Demographics</th>
+                    <td>Allowed</td>
+                    <td>Denied</td>
+                    <td>Denied</td>
+                </tr>
+            </tbody>
+        </table>
+    </section>
+
+    <section aria-labelledby="identity-heading">
+        <h2 id="identity-heading">
+            ASP.NET Core Identity
+        </h2>
+
+        <p>
+            ASP.NET Core Identity is the framework used by Survey Says to
+            manage users, passwords, roles, authentication, and login state.
+            Identity stores this information in PostgreSQL through Entity
+            Framework Core.
+        </p>
+
+        <p>
+            Our application uses an <code>ApplicationUser</code> class that
+            inherits from <code>IdentityUser</code>. The
+            <code>ApplicationDbContext</code> inherits from
+            <code>IdentityDbContext&lt;ApplicationUser&gt;</code>, which
+            allows Identity information to be stored in the database.
+        </p>
+
+        <figure class="my-4">
+            <img src="~/images/Encyclopedia/identity-components.png"
+                 alt="Diagram showing ApplicationUser, ApplicationDbContext, PostgreSQL, Identity, roles, and authorization working together"
+                 class="img-fluid" />
+            <figcaption>
+                ASP.NET Core Identity connects application users and roles to
+                persistent database storage.
+            </figcaption>
+        </figure>
+
+        <h3>Identity Configuration</h3>
+
+        <p>
+            Identity is registered in <code>Program.cs</code>. Survey Says
+            uses <code>AddDefaultIdentity</code> to register the Identity
+            services, <code>AddRoles</code> to enable role support, and
+            <code>AddEntityFrameworkStores</code> to connect Identity to
+            the application's database context.
+        </p>
+
+        <pre><code>builder.Services.AddDefaultIdentity&lt;ApplicationUser&gt;(options =&gt;
+{
+    options.Password.RequiredLength = 8;
+    options.Password.RequiredUniqueChars = 1;
+    options.Password.RequireDigit = true;
+    options.Password.RequireLowercase = false;
+    options.Password.RequireUppercase = false;
+    options.Password.RequireNonAlphanumeric = false;
+})
+    .AddRoles&lt;IdentityRole&gt;()
+    .AddEntityFrameworkStores&lt;ApplicationDbContext&gt;();</code></pre>
+
+        <p>
+            The password policy above is simplified for the classroom
+            application. It allows the seeded password
+            <code>xyzzy123</code> while still requiring at least eight
+            characters and a digit.
+        </p>
+
+        <h3>Authentication and Authorization Middleware</h3>
+
+        <p>
+            The request pipeline also includes authentication and
+            authorization middleware:
+        </p>
+
+        <pre><code>app.UseAuthentication();
+app.UseAuthorization();</code></pre>
+
+        <p>
+            Authentication must run first because the application must
+            determine who the user is before authorization can decide
+            whether that user has permission to continue.
+        </p>
+    </section>
+
+    <section aria-labelledby="authorize-attribute-heading">
+        <h2 id="authorize-attribute-heading">
+            Protecting Controllers and Actions
+        </h2>
+
+        <p>
+            ASP.NET Core provides the <code>[Authorize]</code> attribute
+            for protecting controllers and actions. Adding
+            <code>[Authorize]</code> requires the user to be logged in.
+        </p>
+
+        <pre><code>[Authorize]
+public IActionResult About()
+{
+    return View();
+}</code></pre>
+
+        <p>
+            Roles can also be included in the attribute. For example,
+            Survey Says allows administrators and students to view
+            demographics:
+        </p>
+
+        <pre><code>[Authorize(Roles = "admin,student")]
+public IActionResult Index()
+{
+    return View(currentDemographic);
+}</code></pre>
+
+        <p>
+            Editing demographics is restricted to administrators:
+        </p>
+
+        <pre><code>[Authorize(Roles = "admin")]
+public IActionResult Edit()
+{
+    return View(currentDemographic ?? new DemographicViewModel());
+}</code></pre>
+
+        <p>
+            Protecting the controller action is important even if a link or
+            button is hidden. A user could manually type an endpoint into
+            the browser. The authorization attribute still prevents an
+            unauthorized request from reaching the protected action.
+        </p>
+    </section>
+
+    <section aria-labelledby="manual-checks-heading">
+        <h2 id="manual-checks-heading">
+            Manual Role Checks
+        </h2>
+
+        <p>
+            Some authorization behavior is handled manually in Razor views.
+            Survey Says uses <code>User.IsInRole</code> to decide whether
+            certain navigation links or buttons should be displayed.
+        </p>
+
+        <pre><code>@@if (User.IsInRole("admin"))
+{
+    &lt;a asp-action="Edit" class="btn btn-primary"&gt;
+        Edit demographic information
+    &lt;/a&gt;
+}</code></pre>
+
+        <p>
+            This check improves the user interface because students do not
+            see an Edit button they cannot use. However, hiding the button
+            is not enough to secure the endpoint. The
+            <code>[Authorize(Roles = "admin")]</code> attribute on the
+            controller action provides the actual access restriction.
+        </p>
+    </section>
+
+    <section aria-labelledby="seeding-heading">
+        <h2 id="seeding-heading">
+            Seeding Users and Roles
+        </h2>
+
+        <p>
+            Survey Says initializes the database with three test users and
+            two roles. The seed code runs when the application starts and
+            fills in anything that is missing.
+        </p>
+
+        <ul>
+            <li>
+                <code>admin@surveysays.org</code> is assigned the
+                <code>admin</code> role.
+            </li>
+            <li>
+                <code>student@surveysays.org</code> is assigned the
+                <code>student</code> role.
+            </li>
+            <li>
+                <code>rando@rando.com</code> has no role.
+            </li>
+        </ul>
+
+        <p>
+            Identity's <code>UserManager</code> creates users and manages
+            their roles. <code>RoleManager</code> creates and checks roles.
+            Before adding anything, the seed code checks whether the user
+            or role already exists. This makes the initialization safe to
+            run every time the application starts.
+        </p>
+
+        <pre><code>var userResult = await userManager.CreateAsync(
+    user,
+    seedUser.Password);</code></pre>
+
+        <p>
+            <code>CreateAsync</code> checks the password policy, securely
+            hashes the password, stores the user and password hash, and
+            returns an <code>IdentityResult</code> describing whether the
+            operation succeeded.
+        </p>
+    </section>
+
+    <section aria-labelledby="magic-manual-heading">
+        <h2 id="magic-manual-heading">
+            What Is "Magic" and What Is Manual?
+        </h2>
+
+        <p>
+            Some parts of ASP.NET Core Identity can feel like
+            <strong>"magic"</strong> because the framework performs a large
+            amount of work after only a small amount of configuration.
+        </p>
+
+        <h3>Framework "Magic"</h3>
+
+        <ul>
+            <li>
+                Identity hashes passwords instead of storing plain-text
+                passwords.
+            </li>
+            <li>
+                Identity creates and reads authentication information for
+                logged-in users.
+            </li>
+            <li>
+                The <code>[Authorize]</code> attribute automatically checks
+                authentication and roles before a protected action runs.
+            </li>
+            <li>
+                Identity provides the Login, Register, Logout, Access
+                Denied, and account-management Razor Pages.
+            </li>
+            <li>
+                <code>UserManager</code> and <code>RoleManager</code>
+                provide operations for managing users and roles.
+            </li>
+        </ul>
+
+        <h3>Manual Application Code</h3>
+
+        <ul>
+            <li>
+                We decide which roles exist in Survey Says.
+            </li>
+            <li>
+                We decide which seeded users belong to each role.
+            </li>
+            <li>
+                We choose which controller actions receive
+                <code>[Authorize]</code> attributes.
+            </li>
+            <li>
+                We choose which roles are allowed by each protected action.
+            </li>
+            <li>
+                We use <code>User.IsInRole</code> in Razor to decide which
+                navigation links and buttons should be displayed.
+            </li>
+        </ul>
+
+        <p>
+            Identity provides the mechanisms, but the application still
+            needs to define its own authorization rules. Survey Says decides
+            what administrators, students, and users without a role are
+            allowed to do.
+        </p>
+    </section>
+
+    <section aria-labelledby="summary-heading">
+        <h2 id="summary-heading">
+            Summary
+        </h2>
+
+        <p>
+            Authentication establishes who the user is. Authorization
+            determines what that authenticated user is allowed to do.
+            ASP.NET Core Identity provides user accounts, password handling,
+            login state, roles, and framework authorization tools. Survey
+            Says combines those framework features with manual role checks
+            and application-specific rules to control access to different
+            parts of the site.
+        </p>
+    </section>
+</article>
