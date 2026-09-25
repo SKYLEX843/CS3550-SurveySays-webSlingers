@@ -593,11 +593,7 @@ surveysays.service
 The service uses:
 
 ```text
-<<<<<<< HEAD
-/home/ubuntu/surveysays
-=======
 /var/www/SurveySays
->>>>>>> f481e69 (Update README for Assignment 4 deployment and production setup)
 ```
 
 as its working directory and runs:
