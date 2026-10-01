@@ -9,13 +9,9 @@ namespace SurveySays.Models.DbModels
     {
         public int Id { get; set; }
 
-        // Foreign key to the owning user. Required — every demographic
-        // record belongs to exactly one user.
         [Required]
         public string UserId { get; set; } = string.Empty;
 
-        // Navigation property — lets EF Core (and your code) go from a
-        // Demographic back to its owning ApplicationUser.
         [ForeignKey(nameof(UserId))]
         public ApplicationUser? User { get; set; }
 
@@ -27,14 +23,55 @@ namespace SurveySays.Models.DbModels
 
         public EducationLevel EducationLevel { get; set; }
 
-        public bool? HasHadFullTimeJob { get; set; }
-        public int? YearsWorkedFullTime { get; set; }
-
         public HairColor? HairColor { get; set; }
 
-        // ... copy over the rest of your existing optional/encouraged
-        // fields from DemographicViewModel the same way: same property
-        // name and type, just without the [Display]/validation attributes
-        // (those stay on the ViewModel, not here).
+        [StringLength(100)]
+        public string? Region { get; set; }
+
+        public CommunityType? CommunityType { get; set; }
+
+        public int? CountriesLivedIn { get; set; }
+
+        public bool? IsPetPerson { get; set; }
+
+        public int? NumberOfSiblings { get; set; }
+
+        public BirthOrder? BirthOrder { get; set; }
+
+        public TransportationMethod? PrimaryTransportation { get; set; }
+
+        public bool? IsCurrentlyStudent { get; set; }
+
+        public string? FieldOfStudy { get; set; }
+
+        public bool? HasHadPartTimeJob { get; set; }
+
+        public bool? HasHadFullTimeJob { get; set; }
+
+        public int? YearsWorkedFullTime { get; set; }
+
+        public bool? Retired { get; set; }
+
+        public OperatingSystemType? ComputerOperatingSystem { get; set; }
+
+        public PhoneType? PhoneType { get; set; }
+
+        public bool? Gamer { get; set; }
+
+        public Handedness? Handedness { get; set; }
+
+        public MorningNightPreference? MorningNightPreference { get; set; }
+
+        public RiskTolerance? RiskTolerance { get; set; }
+
+        public PlanningStyle? PlanningStyle { get; set; }
+
+        public FinancialSituation? FamilyFinancialSituation { get; set; }
+
+        public RelationshipStatus? RelationshipStatus { get; set; }
+
+        public Gender? Gender { get; set; }
+
+        public PoliticalLeaning? PoliticalLeaning { get; set; }
     }
 }

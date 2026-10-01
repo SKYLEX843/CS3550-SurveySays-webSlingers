@@ -51,7 +51,7 @@
                   class="text-danger"></span>
         </div>
 
-        <div class="mb-3">
+                <div class="mb-3">
             <label asp-for="EducationLevel" class="form-label"></label>
             <select asp-for="EducationLevel"
                     asp-items="Html.GetEnumSelectList<SurveySays.Models.ViewModels.EducationLevel>()"
@@ -59,6 +59,17 @@
                 <option value="">Choose an option</option>
             </select>
             <span asp-validation-for="EducationLevel"
+                  class="text-danger"></span>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="HairColor" class="form-label"></label>
+            <select asp-for="HairColor"
+                    asp-items="Html.GetEnumSelectList<SurveySays.Models.ViewModels.HairColor>()"
+                    class="form-select">
+                <option value="">Choose an option</option>
+            </select>
+            <span asp-validation-for="HairColor"
                   class="text-danger"></span>
         </div>
     </fieldset>

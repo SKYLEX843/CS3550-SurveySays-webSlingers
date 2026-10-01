@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
 
 namespace SurveySays.Data
 {
@@ -38,8 +39,7 @@ namespace SurveySays.Data
 
             // Creates the database (and its schema) if it does not already exist.
             // We use EnsureCreatedAsync rather than migrations for this assignment.
-            await context.Database.EnsureCreatedAsync();
-
+            await context.Database.MigrateAsync();
             // ----- Roles -----
             foreach (string roleName in RolesToSeed)
             {

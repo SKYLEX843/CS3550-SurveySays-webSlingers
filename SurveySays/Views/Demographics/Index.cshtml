@@ -54,6 +54,10 @@ else
                 <th scope="row">Highest level of education completed</th>
                 <td>@Model.EducationLevel</td>
             </tr>
+            <tr>
+                <th scope="row">Hair color</th>
+                <td>@(Model.HairColor?.ToString() ?? "Not provided")</td>
+            </tr>
         </tbody>
     </table>
 

@@ -1,0 +1,45 @@
+@model SurveySays.Models.ViewModels.DemographicViewModel
+
+@{
+    ViewData["Title"] = "User Demographics";
+}
+
+<h1>User Demographics</h1>
+
+<p>
+    This page shows this user's saved demographic information, for
+    administrative review.
+</p>
+
+<table class="table table-striped">
+    <caption>Core Information</caption>
+    <thead>
+        <tr>
+            <th scope="col">Question</th>
+            <th scope="col">Answer</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr>
+            <th scope="row">Birth year</th>
+            <td>@Model.BirthYear</td>
+        </tr>
+        <tr>
+            <th scope="row">Country</th>
+            <td>@Model.Country</td>
+        </tr>
+        <tr>
+            <th scope="row">Highest level of education completed</th>
+            <td>@Model.EducationLevel</td>
+        </tr>
+        <tr>
+            <th scope="row">Hair color</th>
+            <td>@(Model.HairColor?.ToString() ?? "Not provided")</td>
+        </tr>
+    </tbody>
+</table>
+
+@* You can copy the remaining tables (Current Location and Living,
+   Education and Work Experience, Technology and Personal Characteristics,
+   Personality and Optional Information) straight from Index.cshtml —
+   they're identical markup, just without the Edit button above them. *@
