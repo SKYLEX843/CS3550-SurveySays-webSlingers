@@ -1,0 +1,46 @@
+@model List<SurveySays.Models.ViewModels.AdminUserListItemViewModel>
+
+@{
+    ViewData["Title"] = "Admin Dashboard";
+}
+
+<h1>Admin Dashboard</h1>
+
+@if (TempData["StatusMessage"] is string status)
+{
+    <div class="alert alert-success">@status</div>
+}
+
+<h2>Users</h2>
+<table class="table">
+    <thead>
+        <tr>
+            <th>Email</th>
+            <th>Role(s)</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var user in Model)
+        {
+            <tr>
+                <td>@user.Email</td>
+                <td>@user.Roles</td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+<hr />
+
+<h2>Danger Zone</h2>
+<p>
+    This permanently deletes every user, demographic record, grocery item, and
+    question, then reseeds the database with the default admin/jim/jess/rando
+    accounts and sample questions.
+</p>
+
+<form asp-action="ResetDatabase"
+      method="post"
+      onsubmit="return confirm('This will permanently delete ALL users and data, then reseed the database. Are you sure?');">
+    <button type="submit" class="btn btn-danger">Reset Database</button>
+</form>
