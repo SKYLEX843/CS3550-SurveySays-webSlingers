@@ -199,4 +199,20 @@ namespace SurveySays.Models.ViewModels
         [Display(Name = "Prefer not to answer")]
         PreferNotToAnswer
     }
+        /// <summary>
+    /// Represents the respondent's hair color.
+    /// </summary>
+    public enum HairColor
+    {
+        Black,
+        Brown,
+        Blonde,
+        Red,
+        Gray,
+
+        [Display(Name = "White")]
+        White,
+
+        Other
+    }
 }

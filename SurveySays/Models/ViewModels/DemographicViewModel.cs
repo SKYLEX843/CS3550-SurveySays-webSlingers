@@ -39,6 +39,14 @@ namespace SurveySays.Models.ViewModels
         public EducationLevel? EducationLevel { get; set; }
 
         /// <summary>
+        /// Gets or sets the respondent's hair color.
+        /// </summary>
+        [Required(ErrorMessage = "Please select your hair color.")]
+        [Display(Name = "Hair color")]
+        [EnumDataType(typeof(HairColor))]
+        public HairColor? HairColor { get; set; }
+        
+        /// <summary>
         /// Gets or sets the respondent's state, province, or broad region.
         /// </summary>
         [StringLength(
@@ -207,4 +215,5 @@ namespace SurveySays.Models.ViewModels
         [Display(Name = "General political leaning")]
         public PoliticalLeaning? PoliticalLeaning { get; set; }
     }
+
 }
