@@ -22,4 +22,5 @@ public class ApplicationDbContext : IdentityDbContext<ApplicationUser>
             .HasIndex(d => d.UserId)
             .IsUnique();
     }
+    public DbSet<Question> Questions => Set<Question>();
 }

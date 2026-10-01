@@ -1,0 +1,72 @@
+@* Daniel Endara Guarderas
+   Prameswara Wardhana *@
+
+@model List<SurveySays.Models.DbModels.Question>
+
+@{
+    ViewData["Title"] = "My Questions";
+}
+
+<h1>My Questions</h1>
+
+<a asp-action="Create" class="btn btn-primary mb-3">
+    Propose a new question
+</a>
+
+@if (Model.Count == 0)
+{
+    <p>You haven't proposed any questions yet.</p>
+}
+else
+{
+    <table class="table table-striped">
+        <caption>Questions you have proposed</caption>
+        <thead>
+            <tr>
+                <th scope="col">Question</th>
+                <th scope="col">Status</th>
+                <th scope="col">Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var question in Model)
+            {
+                <tr>
+                    <td>@question.Prompt</td>
+                    <td>@question.Status</td>
+                    <td>
+                        @if (question.Status != SurveySays.Models.DbModels.QuestionStatus.Approved)
+                        {
+                            <a asp-action="Edit"
+                               asp-route-id="@question.Id"
+                               class="btn btn-secondary btn-sm">
+                                Edit
+                            </a>
+                        }
+
+                        @if (question.Status == SurveySays.Models.DbModels.QuestionStatus.Draft)
+                        {
+                            <form asp-action="Submit"
+                                  asp-route-id="@question.Id"
+                                  method="post"
+                                  class="d-inline">
+                                <button type="submit" class="btn btn-primary btn-sm">
+                                    Submit for review
+                                </button>
+                            </form>
+
+                            <form asp-action="Delete"
+                                  asp-route-id="@question.Id"
+                                  method="post"
+                                  class="d-inline">
+                                <button type="submit" class="btn btn-danger btn-sm">
+                                    Delete
+                                </button>
+                            </form>
+                        }
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
