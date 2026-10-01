@@ -17,7 +17,7 @@ namespace SurveySays.Controllers
     /// another user's questions through this controller, and cannot
     /// modify a question that has already been approved.
     /// </summary>
-    [Authorize(Roles = "student")]
+    [Authorize(Roles = "user")]
     public class QuestionsController : Controller
     {
         private readonly ApplicationDbContext db;

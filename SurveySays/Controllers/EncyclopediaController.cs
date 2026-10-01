@@ -7,10 +7,10 @@ using Microsoft.AspNetCore.Mvc;
 namespace SurveySays.Controllers
 {
     /// <summary>
-    /// Handles the Survey Says encyclopedia pages. Accessible to students and
-    /// admins only.
+    /// Handles the Survey Says encyclopedia pages. Accessible to any
+    /// authenticated user.
     /// </summary>
-    [Authorize(Roles = "admin,student")]
+    [Authorize]
     public class EncyclopediaController : Controller
     {
         /// <summary>
@@ -53,7 +53,7 @@ namespace SurveySays.Controllers
         {
             return View();
         }
-        
+
         /// <summary>
         /// Displays the encyclopedia article explaining authentication,
         /// authorization, and ASP.NET Core Identity.

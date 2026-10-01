@@ -1,12 +1,14 @@
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
+using SurveySays.Models.DbModels;
 
 namespace SurveySays.Data
 {
     /// <summary>
-    /// Ensures the database exists and contains the roles and seed users this
-    /// classroom application expects, without duplicating them if the app has
-    /// already been started (and seeded) before. Safe to run on every startup.
+    /// Ensures the database exists and contains the roles, seed users, and
+    /// initial questions this classroom application expects, without
+    /// duplicating them if the app has already been started (and seeded)
+    /// before. Safe to run on every startup.
     /// </summary>
     public static class DbInitializerAndSeeder
     {
@@ -20,16 +22,18 @@ namespace SurveySays.Data
         private static readonly SeedUser[] UsersToSeed =
         {
             new("admin@surveysays.org", "xyzzy123", "admin"),
-            new("student@surveysays.org", "xyzzy123", "student"),
+            new("jim@surveysays.org", "xyzzy123", "user"),
+            new("jess@surveysays.org", "xyzzy123", "user"),
             new("rando@rando.com", "xyzzy123", null),
         };
 
-        private static readonly string[] RolesToSeed = { "admin", "student" };
+        private static readonly string[] RolesToSeed = { "admin", "user" };
 
         /// <summary>
         /// Creates the database if it doesn't exist, then ensures every
-        /// required role and seed user exists, assigning roles as needed.
-        /// Existing users/roles are left untouched — this only fills gaps.
+        /// required role, seed user, and starter question exists, assigning
+        /// roles as needed. Existing users/roles/questions are left
+        /// untouched — this only fills gaps.
         /// </summary>
         public static async Task SeedAsync(IServiceProvider serviceProvider)
         {
@@ -37,9 +41,10 @@ namespace SurveySays.Data
             var userManager = serviceProvider.GetRequiredService<UserManager<ApplicationUser>>();
             var roleManager = serviceProvider.GetRequiredService<RoleManager<IdentityRole>>();
 
-            // Creates the database (and its schema) if it does not already exist.
-            // We use EnsureCreatedAsync rather than migrations for this assignment.
+            // Applies any pending EF Core migrations, bringing the database
+            // schema up to date with the current model.
             await context.Database.MigrateAsync();
+
             // ----- Roles -----
             foreach (string roleName in RolesToSeed)
             {
@@ -96,6 +101,71 @@ namespace SurveySays.Data
                     }
                 }
             }
+
+            // ----- Initial Questions -----
+            var admin = await userManager.FindByEmailAsync("admin@surveysays.org");
+            var jim = await userManager.FindByEmailAsync("jim@surveysays.org");
+            var jess = await userManager.FindByEmailAsync("jess@surveysays.org");
+
+            if (jim is not null && !await context.Questions.AnyAsync(q => q.AuthorId == jim.Id))
+            {
+                DateTime now = DateTime.UtcNow;
+
+                context.Questions.AddRange(
+                    new Question
+                    {
+                        Prompt = "What is your favorite season of the year?",
+                        AuthorId = jim.Id,
+                        Status = QuestionStatus.Approved,
+                        ReviewerId = admin?.Id,
+                        CreatedAtUtc = now,
+                        UpdatedAtUtc = now,
+                        ReviewedAtUtc = now,
+                    },
+                    new Question
+                    {
+                        Prompt = "How many hours do you typically sleep on a weeknight?",
+                        AuthorId = jim.Id,
+                        Status = QuestionStatus.PendingApproval,
+                        CreatedAtUtc = now,
+                        UpdatedAtUtc = now,
+                    },
+                    new Question
+                    {
+                        Prompt = "Do you prefer working from home or in an office?",
+                        AuthorId = jim.Id,
+                        Status = QuestionStatus.Draft,
+                        CreatedAtUtc = now,
+                        UpdatedAtUtc = now,
+                    });
+            }
+
+            if (jess is not null && !await context.Questions.AnyAsync(q => q.AuthorId == jess.Id))
+            {
+                DateTime now = DateTime.UtcNow;
+
+                context.Questions.AddRange(
+                    new Question
+                    {
+                        Prompt = "How many languages do you speak fluently?",
+                        AuthorId = jess.Id,
+                        Status = QuestionStatus.Approved,
+                        ReviewerId = admin?.Id,
+                        CreatedAtUtc = now,
+                        UpdatedAtUtc = now,
+                        ReviewedAtUtc = now,
+                    },
+                    new Question
+                    {
+                        Prompt = "What was the last book you read for fun?",
+                        AuthorId = jess.Id,
+                        Status = QuestionStatus.PendingApproval,
+                        CreatedAtUtc = now,
+                        UpdatedAtUtc = now,
+                    });
+            }
+
+            await context.SaveChangesAsync();
         }
     }
 }
