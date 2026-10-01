@@ -4,7 +4,7 @@
 
 Survey Says is an ASP.NET Core MVC web application created for CS 3550 Web Software Development I at the University of Utah.
 
-The current version demonstrates MVC structure, HTTP request and response flow, form processing, model binding, ViewModels, client-side and server-side validation, accessibility, user authentication and role-based authorization with ASP.NET Core Identity, PostgreSQL-backed persistence, Google sign-in, and production deployment to Linux servers running on AWS EC2.
+The current version demonstrates MVC structure, HTTP request and response flow, form processing, model binding, ViewModels, client-side and server-side validation, accessibility, user authentication and role-based authorization with ASP.NET Core Identity, an Entity Framework Core-backed relational data model evolved with real migrations, PostgreSQL-backed persistence, Google sign-in, and production deployment to Linux servers running on AWS EC2.
 
 ## Team
 
@@ -34,14 +34,19 @@ Assignment 3 deploys the application to production Linux servers on AWS EC2, con
 
 Assignment 4 adds identity to the application. Survey Says now understands who its users are, persists users and roles in a PostgreSQL database using ASP.NET Core Identity, restricts pages and actions based on role, allows users to log in with a Google account, and adds an encyclopedia article explaining authentication, authorization, and how ASP.NET Core Identity implements both.
 
+Assignment 5 introduces a real Object-Relational Mapping layer. Demographic information moves out of temporary, shared, in-memory storage and into its own per-user PostgreSQL table, managed with Entity Framework Core migrations instead of a schema recreated from scratch on every run. The application also gains a new Question feature: users propose freeform survey questions, submit them for review, and administrators approve or reject them with a reason. The `student` role is renamed to `user` throughout the application, newly registered accounts (whether through normal registration or Google sign-in) are automatically assigned the `user` role, and an Admin Dashboard lists all users and their roles and can reset and reseed the database on demand.
+
 ## Current Pages
 
 - Home (public)
 - About (requires login)
 - Privacy (public)
-- Demographics — view (admin, student)
-- Demographics Edit (admin only)
-- Web Encyclopedia (admin, student)
+- My Demographics — view and edit own information (any authenticated user; linked from the account Manage page)
+- View another user's Demographics (admin only)
+- My Questions — propose, edit, submit, and delete own unapproved questions (user role)
+- Review Questions — approve or reject any question (admin only)
+- Admin Dashboard — list users and roles, reset and reseed the database (admin only)
+- Web Encyclopedia (any authenticated user)
   - Form Processing
   - HTTP Cycle
   - How a Web Request Reaches an ASP.NET Core Application
@@ -64,6 +69,7 @@ Assignment 4 adds identity to the application. Survey Says now understands who i
 - PostgreSQL
 - Npgsql Entity Framework Core provider
 - Entity Framework Core
+- Entity Framework Core Migrations
 - Google OAuth 2.0 (Google Sign-In)
 - AWS EC2
 - Ubuntu Linux
@@ -114,15 +120,49 @@ Assignment 4 adds identity to the application. Survey Says now understands who i
    dotnet build
    ```
 
-7. Run the application:
+7. Apply the Entity Framework Core migrations to create the database schema:
+
+   ```bash
+   dotnet ef database update
+   ```
+
+8. Run the application:
 
    ```bash
    dotnet run
    ```
 
-   On first run, the application creates the PostgreSQL database (if it does not already exist) and seeds the roles and accounts described below.
+   On every run, the application seeds the roles, accounts, and sample questions described below if they do not already exist.
 
-8. Open the URL shown in the terminal.
+9. Open the URL shown in the terminal.
+
+## Assignment 5 Features: ORM, Per-User Demographics, Questions, and the Admin Dashboard
+
+### From EnsureCreated to Real Migrations
+
+Earlier assignments created the database schema with `EnsureCreatedAsync()`, which builds tables directly from the current C# model and has no concept of incremental schema change. Assignment 5 replaces this with Entity Framework Core migrations: `dotnet ef migrations add <Name>` records each schema change as its own migration file, and `dotnet ef database update` (or, at application startup, `context.Database.MigrateAsync()`) applies any migrations not yet reflected in the database's `__EFMigrationsHistory` table. This allows the schema to evolve over time — adding the `Demographics` and `Questions` tables, for example — without dropping and recreating the whole database on every change.
+
+### Per-User Demographics
+
+Demographic information is no longer a single static, in-memory record shared by the whole running application. It is now a `Demographic` entity stored in PostgreSQL, with a one-to-one relationship to `ApplicationUser` enforced by a unique index on the foreign key. Every authenticated user can view and edit their own demographic record from a link on their account Manage page; administrators can additionally view (but not edit) any other user's demographic record through `DemographicsController.ViewUser`.
+
+### Questions
+
+Users propose freeform survey questions through a new `Question` entity with its own workflow:
+
+- **Draft** — a question only its author can see, edit, or delete.
+- **PendingApproval** — submitted for review; the author can no longer edit or delete it.
+- **Approved** / **Rejected** — set only by an administrator, who may also attach a rejection reason and note when rejecting.
+
+`QuestionsController` (restricted to the `user` role) handles an author's own questions — creating, editing and deleting drafts, and submitting a draft for review. `AdminQuestionsController` (restricted to the `admin` role) handles reviewing every question in the system and setting its approval status. Ownership and status rules are enforced server-side in both controllers — for example, a user cannot edit another user's question, and cannot edit their own question once it has left the Draft state, regardless of what a submitted form claims.
+
+### Role Rename and Automatic Role Assignment
+
+The `student` role used in Assignment 4 is renamed to `user` throughout the application — in the seeded `AspNetRoles` table, every `[Authorize(Roles = "...")]` attribute, and the shared navigation. Newly created accounts are no longer left without a role: both normal Identity registration (`Areas/Identity/Pages/Account/Register.cshtml.cs`) and first-time Google sign-in (`Areas/Identity/Pages/Account/ExternalLogin.cshtml.cs`) now call `UserManager.AddToRoleAsync(user, "user")` immediately after the account is created, so every new account starts in the `user` role rather than with no role at all.
+
+### Admin Dashboard
+
+`AdminController`, restricted to the `admin` role, lists every user account and the role(s) each one holds. It also exposes a "Reset Database" action, protected against cross-site request forgery and guarded by a JavaScript confirmation prompt, which clears the `Questions`, `Demographics`, `GroceryItems`, and user tables and then re-runs the same seeding logic used at application startup — restoring the default admin, jim, jess, and rando accounts along with the sample questions, without needing a terminal or a fresh `dotnet ef database update`.
 
 ## Assignment 4 Features: Identity, Roles, and Authorization
 
@@ -134,31 +174,35 @@ The classroom password policy is simplified in `Program.cs` to require only a mi
 
 ### Seeded Roles and Accounts
 
-On startup, `Data/DbInitializerAndSeeder.cs` ensures the database exists and contains two roles and three accounts, without duplicating them on subsequent runs:
+On startup, `Data/DbInitializerAndSeeder.cs` seeds two roles and four accounts, without duplicating them on subsequent runs:
 
 | Role     | Account                    | Password    |
 |----------|-----------------------------|-------------|
 | admin    | admin@surveysays.org         | xyzzy123    |
-| student  | student@surveysays.org       | xyzzy123    |
+| user     | jim@surveysays.org           | xyzzy123    |
+| user     | jess@surveysays.org           | xyzzy123    |
 | (none)   | rando@rando.com               | xyzzy123    |
 
-`rando@rando.com` can authenticate but has no role, demonstrating that authentication (confirming identity) and authorization (deciding permissions) are separate concerns.
+`rando@rando.com` can authenticate but has no role, demonstrating that authentication (confirming identity) and authorization (deciding permissions) are separate concerns. `jim` and `jess` are additionally seeded with sample survey questions in a mix of Draft, PendingApproval, and Approved states (see Assignment 5 Features above).
 
 ### Authorization Rules
 
-| Page                       | Anonymous | Rando (no role) | Student | Admin |
-|-----------------------------|:---------:|:----------------:|:-------:|:-----:|
-| Home / Privacy              | ✅        | ✅               | ✅      | ✅    |
-| About                       | ❌        | ✅               | ✅      | ✅    |
-| Web Encyclopedia            | ❌        | ❌               | ✅      | ✅    |
-| Demographics (view)         | ❌        | ❌               | ✅      | ✅    |
-| Demographics (edit)         | ❌        | ❌               | ❌      | ✅    |
+| Page                                | Anonymous | Rando (no role) | User | Admin |
+|--------------------------------------|:---------:|:----------------:|:----:|:-----:|
+| Home / Privacy                       | ✅        | ✅               | ✅   | ✅    |
+| About                                 | ❌        | ✅               | ✅   | ✅    |
+| Web Encyclopedia                      | ❌        | ✅               | ✅   | ✅    |
+| My Demographics (view / edit own)     | ❌        | ✅               | ✅   | ✅    |
+| Another user's Demographics (view)    | ❌        | ❌               | ❌   | ✅    |
+| My Questions (create / list / edit / delete own unapproved) | ❌ | ❌ | ✅ | ❌ |
+| Review Questions (approve / reject / edit approved) | ❌ | ❌ | ❌ | ✅ |
+| Admin Dashboard                       | ❌        | ❌               | ❌   | ✅    |
 
-These rules are enforced with `[Authorize]` and `[Authorize(Roles = "...")]` attributes on the relevant controller actions in `HomeController`, `EncyclopediaController`, and `DemographicsController`. The shared navigation additionally hides links to pages a signed-in user's role cannot access, and the Demographics Index view hides the Edit button from non-admin users. The attributes on the controller actions are the actual security boundary; the hidden navigation links and button are a usability improvement layered on top; requesting a restricted action's URL directly, without the required role, is rejected by the framework regardless of what the navigation shows.
+These rules are enforced with `[Authorize]` and `[Authorize(Roles = "...")]` attributes on the relevant controller actions in `HomeController`, `EncyclopediaController`, `DemographicsController`, `QuestionsController`, `AdminQuestionsController`, and `AdminController`, plus manual ownership and status checks inside `QuestionsController` and `AdminQuestionsController` that an attribute alone cannot express. The shared navigation additionally hides links to pages a signed-in user's role cannot access. The attributes and manual checks on the controller actions are the actual security boundary; the hidden navigation links are a usability improvement layered on top — requesting a restricted action's URL directly, without the required role or ownership, is rejected by the framework or the controller regardless of what the navigation shows.
 
 ### Google Login
 
-Users may also sign in with a Google account. `Program.cs` registers Google authentication using a Client ID and Client Secret read from configuration — User Secrets in development, `appsettings.Production.json` in production — never committed to source control. A user who signs in with Google for the first time is created automatically as an `ApplicationUser`, but is not automatically assigned a role, the same as `rando@rando.com`.
+Users may also sign in with a Google account. `Program.cs` registers Google authentication using a Client ID and Client Secret read from configuration — User Secrets in development, `appsettings.Production.json` in production — never committed to source control. A user who signs in with Google for the first time is created automatically as an `ApplicationUser` and, as of Assignment 5, is automatically assigned the `user` role, the same as a normal registration.
 
 Each production deployment (each student's own EC2 and domain) registers its own Authorized JavaScript origin and redirect URI in the Google Cloud Console, matching that student's own domain.
 
@@ -191,7 +235,7 @@ The required core information is:
 
 ## Demographics Form
 
-The Demographics Edit page allows users to enter or modify demographic information. Access to this page is restricted to the admin role; students may view saved demographic information but cannot edit it.
+The Demographics Edit page allows any authenticated user to enter or modify their own demographic information. Administrators can view, but not edit, another user's saved demographic information through a separate read-only page.
 
 The form uses:
 
@@ -276,6 +320,10 @@ The relationship between full-time-job history and years worked is also validate
 
 Validation errors are added to `ModelState` and displayed next to the appropriate form control.
 
+### Manual Question Review Validation
+
+A rejection reason is intentionally validated manually in `AdminQuestionsController`, rather than with a Data Annotation on the entity: a rejection reason is required only when an administrator sets a question's status to Rejected, and is cleared whenever the status is anything else. This conditional, status-dependent rule is a better fit for controller-level validation than for an attribute that cannot see a sibling property's value.
+
 ## Valid and Invalid Submissions
 
 If validation fails, the POST action returns the Edit view with the submitted ViewModel:
@@ -294,25 +342,13 @@ return RedirectToAction(nameof(Index));
 
 This follows the Post-Redirect-Get pattern and prevents accidental duplicate form submission when the browser is refreshed.
 
-## Temporary Storage
+## Demographics Storage
 
-The most recently saved demographic information is still stored in a static `DemographicViewModel` field inside `DemographicsController`, separate from the PostgreSQL database that now stores Identity's users and roles.
-
-This demographic storage is temporary:
-
-- only one demographic record is stored
-- newer saved information replaces the previous record
-- the information is shared by the running application
-- the information disappears when the application restarts
-- the information is not stored in a database
-
-By contrast, user accounts and roles (added in Assignment 4) are persisted in PostgreSQL and survive an application restart. Associating a saved demographic record with a specific authenticated user, rather than one shared record for the whole application, remains outside the scope of the current assignment.
+As of Assignment 5, demographic information is stored in a `Demographics` table in PostgreSQL, with a one-to-one relationship to the authenticated user who owns it, enforced by a unique index on the foreign key column. Each user has their own record, which persists across application restarts and is never shared with or visible to other non-admin users. This replaces the temporary, single-record, shared static storage used in Assignments 2 through 4.
 
 ## Demographics Index Page
 
-The Demographics Index page displays the currently saved information. Both the admin and student roles can view this page; only admins see the link to the Edit page.
-
-If no demographic information has been saved, the page displays a message and, for admins, a link to add information.
+The Demographics Index page displays the signed-in user's own saved information. If no demographic information has been saved yet for that user, the page displays a message and a link to add information. Administrators viewing another user's demographic information through `DemographicsController.ViewUser` see the same categorized, read-only layout without any edit controls.
 
 If information has been saved, it is displayed in categorized tables:
 
@@ -344,7 +380,7 @@ The Index page only displays saved information and does not use form controls.
 
 ## Web Encyclopedia
 
-The encyclopedia pages are handled by `EncyclopediaController` and are restricted to the admin and student roles.
+The encyclopedia pages are handled by `EncyclopediaController` and are available to any authenticated user.
 
 ### Form Processing
 
@@ -443,9 +479,11 @@ See "Assignment 4 Features" above for a summary of this article's content.
 The shared navigation contains:
 
 - Home (always visible)
-- Demographics (visible to admin and student)
 - About (always visible; requires login to open)
-- Web Encyclopedia (visible to admin and student)
+- My Questions (visible to the `user` role)
+- Review Questions (visible to the `admin` role)
+- Admin Dashboard (visible to the `admin` role)
+- Web Encyclopedia (visible to any authenticated user)
   - Form Processing
   - How a Web Request Reaches an ASP.NET Core Application
   - HTTP Cycle
@@ -453,6 +491,7 @@ The shared navigation contains:
   - Authentication, Authorization, and ASP.NET Core Identity
 - Privacy (always visible)
 - Login / Register / Logout (via `_LoginPartial`)
+- My Demographics (linked from the account Manage page rather than the main navigation)
 
 Navigation items that lead to role-restricted pages are hidden from users who lack the required role, in addition to the underlying controller actions being protected directly.
 
@@ -464,7 +503,7 @@ The Privacy page explains:
 - why demographic information is useful
 - which information may be skipped
 - handling of personal and sensitive information
-- temporary static storage
+- how demographic information is stored
 - limitations of the current prototype
 - future improvements needed for production storage and security
 
@@ -516,7 +555,7 @@ Browser
 → Kestrel / ASP.NET Core
 → Authentication / Authorization middleware
 → MVC Controller
-→ PostgreSQL (Identity and, in the future, application data)
+→ PostgreSQL (Identity, Demographics, and Questions data)
 → Razor View
 → HTTP response
 → Browser
@@ -554,7 +593,7 @@ The runtime can be verified using:
 dotnet --info
 ```
 
-### Identity and Database (Assignment 4)
+### Identity and Database (Assignments 4 and 5)
 
 Each student installs PostgreSQL on both their development machine and their EC2 instance, and sets the `postgres` role's password identically on both (for classroom purposes only; this is not a production-appropriate practice).
 
@@ -562,7 +601,7 @@ The development connection string is stored in User Secrets and is never committ
 
 Google OAuth credentials (Client ID and Client Secret) follow the same pattern: User Secrets in development, `appsettings.Production.json` in production. Each student registers their own Google OAuth client, with Authorized JavaScript origins and redirect URIs matching both their local development URL and their own production domain.
 
-On startup, `Data/DbInitializerAndSeeder.cs` creates the database if it does not already exist (`EnsureCreatedAsync`) and seeds the `admin` and `student` roles and the three seed accounts described above, without duplicating them on subsequent restarts.
+On startup, `Data/DbInitializerAndSeeder.cs` seeds the `admin` and `user` roles and the four seed accounts described above, without duplicating them on subsequent restarts. The database schema itself is created and evolved using Entity Framework Core migrations (`dotnet ef database update`, or `context.Database.MigrateAsync()` at startup) rather than being recreated from scratch, so production deployments must apply any new migrations before restarting the service with updated code.
 
 ### Publishing
 
@@ -650,9 +689,10 @@ HTTPS encrypts communication between the browser and server and allows the brows
 After making changes to Survey Says:
 
 1. Update the development copy of the project.
-2. Publish the application again.
-3. Transfer the updated published files to EC2.
-4. Restart the Survey Says service.
+2. Add and apply any new Entity Framework Core migrations (`dotnet ef migrations add <Name>`, `dotnet ef database update`), including against the production database if the schema changed.
+3. Publish the application again.
+4. Transfer the updated published files to EC2.
+5. Restart the Survey Says service.
 
 For example:
 
@@ -675,37 +715,79 @@ There is no need to recreate the EC2 instance, domain, Elastic IP, DNS records, 
   Configures and starts the ASP.NET Core application, including MVC, Razor Pages, Entity Framework Core with PostgreSQL, ASP.NET Core Identity, Google authentication, the authentication/authorization middleware pipeline, and database seeding on startup.
 
 - **Data/ApplicationUser.cs**  
-  The application's Identity user class, extending `IdentityUser`.
+  The application's Identity user class, extending `IdentityUser`, with a navigation property to the user's own `Demographic` record.
 
 - **Data/ApplicationDbContext.cs**  
-  The Entity Framework Core database context for Identity, extending `IdentityDbContext<ApplicationUser>`.
+  The Entity Framework Core database context for Identity and the application's own entities, extending `IdentityDbContext<ApplicationUser>`. Declares `DbSet`s for `GroceryItems`, `Demographics`, and `Questions`, and configures the unique index enforcing one `Demographic` record per user.
 
 - **Data/DbInitializerAndSeeder.cs**  
-  Ensures the database exists and seeds the `admin` and `student` roles and the three seed accounts on startup, without duplicating them on subsequent runs.
+  Seeds the `admin` and `user` roles, the four seed accounts, and sample questions for `jim` and `jess` on every run, without duplicating them on subsequent runs. Also invoked by the Admin Dashboard's Reset Database action.
+
+- **Migrations/**  
+  Entity Framework Core migration files recording each schema change (adding Identity's tables, then `Demographics`, then `Questions`) and the model snapshot they were generated from.
+
+- **Models/DbModels/Demographic.cs**  
+  The `Demographic` entity stored in PostgreSQL, with a required foreign key to the owning `ApplicationUser` and fields mirroring the demographics form.
+
+- **Models/DbModels/Question.cs**  
+  The `Question` entity, including its `QuestionType`, `QuestionStatus` (Draft, PendingApproval, Approved, Rejected), and `RejectionReason` enums, and separate `AuthorId`/`Author` and `ReviewerId`/`Reviewer` foreign keys to `ApplicationUser`.
+
+- **Models/DbModels/GroceryItem.cs**  
+  A simple entity used in an earlier in-class exercise, retained in the data model.
 
 - **Controllers/HomeController.cs**  
   Handles the Home, About, and Privacy pages. About requires the user to be logged in.
 
 - **Controllers/DemographicsController.cs**  
-  Handles displaying, editing, validating, saving, and redisplaying demographic information. Viewing is restricted to the admin and student roles; editing is restricted to the admin role.
+  Handles displaying, editing, validating, and saving a signed-in user's own demographic information, and a read-only view of another user's information for administrators.
+
+- **Controllers/QuestionsController.cs**  
+  Restricted to the `user` role. Handles creating, listing, editing, submitting, and deleting a user's own survey questions, enforcing ownership and Draft-only editing rules.
+
+- **Controllers/AdminQuestionsController.cs**  
+  Restricted to the `admin` role. Lists every question in the system and handles approving or rejecting them, including the conditionally required rejection reason.
+
+- **Controllers/AdminController.cs**  
+  Restricted to the `admin` role. Lists every user account and role, and exposes the Reset Database action.
 
 - **Controllers/EncyclopediaController.cs**  
-  Handles the HTTP Cycle, Form Processing, Request Lifecycle, Publishing Overview, and Authentication/Authorization encyclopedia pages. Restricted to the admin and student roles.
+  Handles the HTTP Cycle, Form Processing, Request Lifecycle, Publishing Overview, and Authentication/Authorization encyclopedia pages. Available to any authenticated user.
 
 - **Models/ViewModels/DemographicViewModel.cs**  
-  Defines the demographic form data and its validation metadata.
+  Defines the demographics form data and its validation metadata.
 
 - **Models/ViewModels/DemographicEnums.cs**  
   Defines fixed-choice demographic values used by select controls.
 
+- **Models/ViewModels/QuestionViewModel.cs**  
+  Defines the data submitted when a user creates or edits their own question.
+
+- **Models/ViewModels/QuestionReviewViewModel.cs**  
+  Defines the data submitted when an administrator reviews a question, including its status and optional rejection details.
+
+- **Models/ViewModels/AdminUserListItemViewModel.cs**  
+  Defines a single row of the Admin Dashboard's user/role listing.
+
 - **Areas/Identity/**  
-  Scaffolded ASP.NET Core Identity Razor Pages: Register, Login, Logout, and account management.
+  Scaffolded ASP.NET Core Identity Razor Pages: Register, Login, Logout, and account management. `Register.cshtml.cs` and `ExternalLogin.cshtml.cs` additionally assign the `user` role to every newly created account.
 
 - **Views/Demographics/Edit.cshtml**  
   Contains the demographics form.
 
 - **Views/Demographics/Index.cshtml**  
-  Displays saved demographic information using accessible tables; hides the Edit link from non-admin users.
+  Displays the signed-in user's own saved demographic information using accessible tables.
+
+- **Views/Demographics/ViewUser.cshtml**  
+  Displays another user's saved demographic information, read-only, for administrators.
+
+- **Views/Questions/**  
+  Index, Create, and Edit views for a user's own questions.
+
+- **Views/AdminQuestions/**  
+  Index and Edit views for an administrator reviewing every question in the system.
+
+- **Views/Admin/Index.cshtml**  
+  The Admin Dashboard: the user/role listing and the Reset Database form.
 
 - **Views/Encyclopedia/HttpCycle.cshtml**  
   Explains the HTTP request and response cycle.
@@ -753,6 +835,9 @@ The team collaborated on:
 - accessibility
 - Identity, roles, and authorization rules
 - Google login integration
+- the Entity Framework Core data model and migrations
+- the Questions feature and its approval workflow
+- the Admin Dashboard
 - encyclopedia articles
 - testing
 - documentation
@@ -771,6 +856,8 @@ For Assignment 4, each student additionally configured, on their own machine and
 
 - a PostgreSQL installation and database
 - their own Google OAuth client and credentials
+
+For Assignment 5, each student additionally applied the Entity Framework Core migrations introduced this assignment to their own development and production databases.
 
 Both students are responsible for understanding and explaining the complete submission.
 
@@ -798,22 +885,23 @@ AI assistance was used for:
 - debugging PostgreSQL installation and password configuration
 - debugging a malformed `appsettings.Production.json` that prevented the production service from starting
 - configuring Google OAuth and diagnosing a `redirect_uri_mismatch` error caused by an incorrect development port
+- designing the `Demographic` and `Question` entities and their Entity Framework Core mappings, including two separate foreign keys from `Question` to `ApplicationUser` (author and reviewer)
+- setting up and recovering from an Entity Framework Core migrations conflict caused by mixing `EnsureCreatedAsync()`-created tables with a fresh migration, resolved with `dotnet ef database drop` followed by `dotnet ef database update`
+- diagnosing a silent demographics save failure traced to a required `HairColor` field present on the ViewModel but missing from the Edit form, causing every save to fail server-side validation and redisplay the submitted (not saved) values
+- designing and implementing the Questions approval workflow, including server-side ownership and status checks not expressible with authorization attributes alone
+- renaming the `student` role to `user` throughout the application, distinguishing genuine role references from unrelated `IsCurrentlyStudent` demographic fields during the search
+- adding automatic `user` role assignment to both the normal registration and first-time Google sign-in paths
+- designing the Admin Dashboard's Reset Database action, including the foreign-key deletion order required before users can be removed
+- updating project documentation to reflect Assignment 5's data model, authorization rules, and navigation changes
 
 All AI-generated suggestions were reviewed, tested, and modified by the team before inclusion in the project.
 
 ## Known Limitations
 
-The demographics feature intentionally uses temporary static storage rather than a database.
+Demographic information is now persisted per-user in PostgreSQL rather than in temporary shared storage, and survives an application restart.
 
-The saved information:
+Google-authenticated users are automatically assigned the `user` role on first sign-in, the same as a normal registration, rather than being left without a role.
 
-- is not permanent
-- disappears when the application restarts
-- stores only the most recently saved demographic record
-- is not associated with individual authenticated users, even though the application now has authenticated users and roles
-
-User accounts and roles, added in Assignment 4, are persisted in PostgreSQL and do survive an application restart; only the demographic data itself remains temporary and shared.
-
-Google-authenticated users are not automatically assigned a role and must be granted one manually (in the database) to access role-restricted pages, matching the assignment's described behavior.
+The Admin Dashboard's Reset Database action deletes all user accounts, demographic records, grocery items, and questions before reseeding; it does not selectively back up or preserve any data created after the initial seed, which is an intentional simplification for a classroom reset tool rather than a production-appropriate feature.
 
 These limitations are expected for the current assignment and will be addressed in future versions of the application.
