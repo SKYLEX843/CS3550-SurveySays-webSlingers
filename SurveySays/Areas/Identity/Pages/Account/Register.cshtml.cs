@@ -124,7 +124,7 @@ namespace SurveySays.Areas.Identity.Pages.Account
                     _logger.LogInformation("User created a new account with password.");
 
                     // Give every newly registered account the default "user" role.
-                    await _userManager.AddToRoleAsync(user, "user");
+                    await _userManager.AddToRoleAsync(user, RoleNames.User);
 
                     var userId = await _userManager.GetUserIdAsync(user);
                     var code = await _userManager.GenerateEmailConfirmationTokenAsync(user);

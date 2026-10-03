@@ -33,7 +33,11 @@ else
             {
                 <tr>
                     <td>@question.Prompt</td>
-                    <td>@question.Status</td>
+                    <td>
+                        @(question.Status == SurveySays.Models.DbModels.QuestionStatus.PendingApproval
+                            ? "Pending Approval"
+                            : question.Status.ToString())
+                    </td>
                     <td>
                         @if (question.Status != SurveySays.Models.DbModels.QuestionStatus.Approved)
                         {

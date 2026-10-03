@@ -1,3 +1,6 @@
+// Daniel Endara Guarderas
+// Prameswara Wardhana
+
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 using SurveySays.Models.DbModels;
@@ -13,6 +16,7 @@ public class ApplicationDbContext : IdentityDbContext<ApplicationUser>
     }
     public DbSet<GroceryItem> GroceryItems => Set<GroceryItem>();
     public DbSet<Demographic> Demographics => Set<Demographic>();
+    public DbSet<Question> Questions => Set<Question>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -22,5 +26,4 @@ public class ApplicationDbContext : IdentityDbContext<ApplicationUser>
             .HasIndex(d => d.UserId)
             .IsUnique();
     }
-    public DbSet<Question> Questions => Set<Question>();
 }

@@ -1,4 +1,7 @@
-﻿@{
+﻿@* Daniel Endara Guarderas
+   Prameswara Wardhana *@
+
+@{
     ViewData["Title"] = "Privacy";
 }
 
@@ -6,53 +9,52 @@
 
 <h2>What Information is Collected?</h2>
 <p>
-    This prototype collects demographic information, including your
+    Survey Says collects demographic information, including your
     year of birth, region and country, education level, and other
     background questions.
 </p>
 
-<h2>Why We Collect this?</h2>
+<h2>Why We Collect This?</h2>
 <p>
-    Accrued demographic answers can help us understand whether Survey Says
-    reaches different type of groups and users. We do not use individual
+    Demographic answers can help us understand whether Survey Says
+    reaches different types of groups and users. We do not use individual
     answers to profile, target, or make decisions about specific users.
 </p>
 
-<h2>What Is Optional?</h2>
+<h2>What Is Required?</h2>
 <p>
-    Only your birth year, country, number of countries lived in, education
-    level, and employment history are required. Every other question,
-    including state/region, community type, morning/night preference, and
-    political leaning, is completely optional.
+    Birth year, country, and highest level of education completed are
+    required. Other demographic questions may be optional depending on
+    the information being requested.
 </p>
 
-<h2>Why we include sensitive questions?</h2>
+<h2>Why We Include Sensitive Questions?</h2>
 <p>
     Some questions, such as political leaning, ask about sensitive topics.
-    We include them because they can be meaningful for understanding our
-    user bases, but you are not required or forced to answer them. You may choose
-    "Prefer not to answer" for any optional question.
+    They are included because they can be useful demographic information,
+    but optional questions may be left unanswered or use a
+    "Prefer not to answer" option when one is provided.
 </p>
 
-<h2>How This Prototype Stores Data</h2>
+<h2>How This Application Stores Data</h2>
 <p>
-    In its current version, this application stores your demographic answers in
-    a static in-memory variable on a server. This is not a database: the
-    data is shared by anyone using the running application and is lost
-    whenever the server restarts. It is not encrypted or permanently saved.
+    Demographic information is stored in the application's PostgreSQL
+    database through Entity Framework Core. Each demographic record is
+    associated with the authenticated user's account rather than being
+    shared between users.
 </p>
 
-<h2>Reviewing or Editing Your Information?</h2>
+<h2>Reviewing or Editing Your Information</h2>
 <p>
-    You can view your saved answers at any time on the Demographics page,
-    and update them using the edit form if necessary.
+    After logging in, you can view your saved demographic information
+    and update your own record using the Demographics pages.
 </p>
 
-<h2>Future Improvements</h2>
+<h2>Account Access</h2>
 <p>
-    A production version of this application would store data in a secure,
-    permanent database, associate answers with authenticated user accounts
-    rather than sharing one global record, and encrypt sensitive fields.
+    Normal authenticated users can view and edit only their own demographic
+    information. Administrators may also view another user's demographic
+    information when required by the application.
 </p>
 
 <h2>Questions</h2>

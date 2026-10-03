@@ -9,7 +9,7 @@ namespace SurveySays.Models.ViewModels
     /// Represents the demographic information entered and displayed by the
     /// Survey Says application.
     /// </summary>
-    public class DemographicViewModel
+    public class DemographicViewModel : IValidatableObject
     {
         /// <summary>
         /// Gets or sets the respondent's birth year.
@@ -41,11 +41,10 @@ namespace SurveySays.Models.ViewModels
         /// <summary>
         /// Gets or sets the respondent's hair color.
         /// </summary>
-        [Required(ErrorMessage = "Please select your hair color.")]
         [Display(Name = "Hair color")]
         [EnumDataType(typeof(HairColor))]
         public HairColor? HairColor { get; set; }
-        
+
         /// <summary>
         /// Gets or sets the respondent's state, province, or broad region.
         /// </summary>
@@ -131,7 +130,6 @@ namespace SurveySays.Models.ViewModels
 
         /// <summary>
         /// Gets or sets the number of years the respondent has worked full-time.
-        /// This value is validated manually in the controller.
         /// </summary>
         [Display(Name = "Number of years worked full-time")]
         public int? YearsWorkedFullTime { get; set; }
@@ -214,6 +212,34 @@ namespace SurveySays.Models.ViewModels
         [EnumDataType(typeof(PoliticalLeaning))]
         [Display(Name = "General political leaning")]
         public PoliticalLeaning? PoliticalLeaning { get; set; }
-    }
 
+        /// <summary>
+        /// Validates the relationship between full-time job history and the
+        /// number of years worked full-time.
+        /// </summary>
+        public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
+        {
+            if (HasHadFullTimeJob == true)
+            {
+                if (YearsWorkedFullTime == null)
+                {
+                    yield return new ValidationResult(
+                        "Please enter the number of years you have worked full-time.",
+                        new[] { nameof(YearsWorkedFullTime) });
+                }
+                else if (YearsWorkedFullTime < 0 || YearsWorkedFullTime > 80)
+                {
+                    yield return new ValidationResult(
+                        "Years worked full-time must be between 0 and 80.",
+                        new[] { nameof(YearsWorkedFullTime) });
+                }
+            }
+            else if (YearsWorkedFullTime != null)
+            {
+                yield return new ValidationResult(
+                    "Years worked full-time must be blank if you have not had a full-time job.",
+                    new[] { nameof(YearsWorkedFullTime) });
+            }
+        }
+    }
 }

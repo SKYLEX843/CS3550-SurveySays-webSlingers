@@ -71,18 +71,18 @@
         <p>
             Survey Says uses roles to make authorization decisions. The
             application has two roles:
-            <code>admin</code> and <code>student</code>.
-            A third seeded account, <code>rando@rando.com</code>, can log
+            <code>admin</code> and <code>user</code>.
+            A seeded account, <code>rando@rando.com</code>, can log
             in but does not belong to either role.
         </p>
 
         <figure class="my-4">
             <img src="~/images/Encyclopedia/role-access-diagram.png"
-                 alt="Diagram comparing access for admin, student, and rando users in Survey Says"
+                 alt="Diagram comparing access for admin, user, and rando accounts in Survey Says"
                  class="img-fluid" />
             <figcaption>
                 Survey Says gives different permissions to administrators,
-                students, and users who do not have a role.
+                users, and authenticated accounts that do not have a role.
             </figcaption>
         </figure>
 
@@ -96,7 +96,7 @@
                 <tr>
                     <th scope="col">Feature</th>
                     <th scope="col">Admin</th>
-                    <th scope="col">Student</th>
+                    <th scope="col">User</th>
                     <th scope="col">Rando</th>
                 </tr>
             </thead>
@@ -123,19 +123,19 @@
                     <th scope="row">Web Encyclopedia</th>
                     <td>Allowed</td>
                     <td>Allowed</td>
-                    <td>Denied</td>
+                    <td>Allowed</td>
                 </tr>
                 <tr>
-                    <th scope="row">View Demographics</th>
+                    <th scope="row">View Own Demographics</th>
                     <td>Allowed</td>
                     <td>Allowed</td>
-                    <td>Denied</td>
+                    <td>Allowed</td>
                 </tr>
                 <tr>
-                    <th scope="row">Edit Demographics</th>
+                    <th scope="row">Edit Own Demographics</th>
                     <td>Allowed</td>
-                    <td>Denied</td>
-                    <td>Denied</td>
+                    <td>Allowed</td>
+                    <td>Allowed</td>
                 </tr>
             </tbody>
         </table>
@@ -229,38 +229,42 @@ app.UseAuthorization();</code></pre>
         </p>
 
         <pre><code>[Authorize]
-public IActionResult About()
+public class DemographicsController : Controller
 {
-    return View();
 }</code></pre>
+
+        <p>
+            The demographics controller requires authentication. It then
+            uses the signed-in user's Identity ID when reading and saving
+            demographic information so each user manages only their own
+            demographic record.
+        </p>
 
         <p>
             Roles can also be included in the attribute. For example,
-            Survey Says allows administrators and students to view
-            demographics:
+            Survey Says restricts question creation and management to
+            accounts with the <code>user</code> role:
         </p>
 
-        <pre><code>[Authorize(Roles = "admin,student")]
-public IActionResult Index()
+        <pre><code>[Authorize(Roles = RoleNames.User)]
+public class QuestionsController : Controller
 {
-    return View(currentDemographic);
 }</code></pre>
 
         <p>
-            Editing demographics is restricted to administrators:
+            Administrative pages use the administrator role:
         </p>
 
-        <pre><code>[Authorize(Roles = "admin")]
-public IActionResult Edit()
+        <pre><code>[Authorize(Roles = RoleNames.Admin)]
+public class AdminController : Controller
 {
-    return View(currentDemographic ?? new DemographicViewModel());
 }</code></pre>
 
         <p>
-            Protecting the controller action is important even if a link or
-            button is hidden. A user could manually type an endpoint into
-            the browser. The authorization attribute still prevents an
-            unauthorized request from reaching the protected action.
+            Protecting a controller or action is important even if a link
+            or button is hidden. A user could manually type an endpoint into
+            the browser. Server-side authorization still prevents an
+            unauthorized request from reaching protected functionality.
         </p>
     </section>
 
@@ -275,19 +279,20 @@ public IActionResult Edit()
             certain navigation links or buttons should be displayed.
         </p>
 
-        <pre><code>@@if (User.IsInRole("admin"))
+        <pre><code>@@if (User.IsInRole(RoleNames.Admin))
 {
-    &lt;a asp-action="Edit" class="btn btn-primary"&gt;
-        Edit demographic information
+    &lt;a asp-controller="Admin"
+       asp-action="Index"&gt;
+        Admin Dashboard
     &lt;/a&gt;
 }</code></pre>
 
         <p>
-            This check improves the user interface because students do not
-            see an Edit button they cannot use. However, hiding the button
-            is not enough to secure the endpoint. The
-            <code>[Authorize(Roles = "admin")]</code> attribute on the
-            controller action provides the actual access restriction.
+            This check improves the user interface because only administrators
+            see the Admin Dashboard link. However, hiding the link is not
+            enough to secure the endpoint. The controller also uses
+            <code>[Authorize(Roles = RoleNames.Admin)]</code> to enforce
+            the restriction on the server.
         </p>
     </section>
 
@@ -297,7 +302,7 @@ public IActionResult Edit()
         </h2>
 
         <p>
-            Survey Says initializes the database with three test users and
+            Survey Says initializes the database with four test users and
             two roles. The seed code runs when the application starts and
             fills in anything that is missing.
         </p>
@@ -308,8 +313,12 @@ public IActionResult Edit()
                 <code>admin</code> role.
             </li>
             <li>
-                <code>student@surveysays.org</code> is assigned the
-                <code>student</code> role.
+                <code>jim@surveysays.org</code> is assigned the
+                <code>user</code> role.
+            </li>
+            <li>
+                <code>jess@surveysays.org</code> is assigned the
+                <code>user</code> role.
             </li>
             <li>
                 <code>rando@rando.com</code> has no role.
@@ -397,8 +406,8 @@ public IActionResult Edit()
         <p>
             Identity provides the mechanisms, but the application still
             needs to define its own authorization rules. Survey Says decides
-            what administrators, students, and users without a role are
-            allowed to do.
+            what administrators, users, and authenticated users without a
+            role are allowed to do.
         </p>
     </section>
 

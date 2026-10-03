@@ -17,7 +17,7 @@ namespace SurveySays.Controllers
     /// another user's questions through this controller, and cannot
     /// modify a question that has already been approved.
     /// </summary>
-    [Authorize(Roles = "user")]
+    [Authorize(Roles = RoleNames.User)]
     public class QuestionsController : Controller
     {
         private readonly ApplicationDbContext db;
@@ -95,7 +95,9 @@ namespace SurveySays.Controllers
         {
             Question? question = await db.Questions
                 .AsNoTracking()
-                .FirstOrDefaultAsync(q => q.Id == id && q.AuthorId == CurrentUserId);
+                .FirstOrDefaultAsync(q =>
+                    q.Id == id &&
+                    q.AuthorId == CurrentUserId);
 
             if (question is null)
             {
@@ -128,7 +130,9 @@ namespace SurveySays.Controllers
             }
 
             Question? question = await db.Questions
-                .FirstOrDefaultAsync(q => q.Id == model.Id && q.AuthorId == CurrentUserId);
+                .FirstOrDefaultAsync(q =>
+                    q.Id == model.Id &&
+                    q.AuthorId == CurrentUserId);
 
             if (question is null)
             {
@@ -157,7 +161,9 @@ namespace SurveySays.Controllers
         public async Task<IActionResult> Submit(int id)
         {
             Question? question = await db.Questions
-                .FirstOrDefaultAsync(q => q.Id == id && q.AuthorId == CurrentUserId);
+                .FirstOrDefaultAsync(q =>
+                    q.Id == id &&
+                    q.AuthorId == CurrentUserId);
 
             if (question is null)
             {
@@ -186,7 +192,9 @@ namespace SurveySays.Controllers
         public async Task<IActionResult> Delete(int id)
         {
             Question? question = await db.Questions
-                .FirstOrDefaultAsync(q => q.Id == id && q.AuthorId == CurrentUserId);
+                .FirstOrDefaultAsync(q =>
+                    q.Id == id &&
+                    q.AuthorId == CurrentUserId);
 
             if (question is null)
             {

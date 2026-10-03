@@ -2,7 +2,6 @@
 // Prameswara Wardhana
 
 using System.Diagnostics;
-using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using SurveySays.Models;
 
@@ -24,10 +23,8 @@ public class HomeController : Controller
 
     /// <summary>
     /// Renders the About page describing the development team and project vision.
-    /// Requires the user to be logged in.
     /// </summary>
     /// <returns>The About view.</returns>
-    [Authorize]
     public IActionResult About()
     {
         return View();

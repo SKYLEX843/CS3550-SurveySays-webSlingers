@@ -110,29 +110,6 @@ namespace SurveySays.Controllers
                     $"Birth year must be between 1900 and {DateTime.Now.Year}.");
             }
 
-            if (model.HasHadFullTimeJob == true)
-            {
-                if (model.YearsWorkedFullTime == null)
-                {
-                    ModelState.AddModelError(
-                        nameof(model.YearsWorkedFullTime),
-                        "Please enter the number of years you have worked full-time.");
-                }
-                else if (model.YearsWorkedFullTime < 0 ||
-                         model.YearsWorkedFullTime > 80)
-                {
-                    ModelState.AddModelError(
-                        nameof(model.YearsWorkedFullTime),
-                        "Years worked full-time must be between 0 and 80.");
-                }
-            }
-            else if (model.YearsWorkedFullTime != null)
-            {
-                ModelState.AddModelError(
-                    nameof(model.YearsWorkedFullTime),
-                    "Years worked full-time must be blank if you have not had a full-time job.");
-            }
-
             if (!ModelState.IsValid)
             {
                 return View(model);
@@ -240,7 +217,7 @@ namespace SurveySays.Controllers
         /// </summary>
         /// <param name="userId">The Id of the user whose demographics to view.</param>
         /// <returns>The read-only ViewUser view, or NotFound if the user has no record.</returns>
-        [Authorize(Roles = "admin")]
+        [Authorize(Roles = RoleNames.Admin)]
         [HttpGet]
         public async Task<IActionResult> ViewUser(string userId)
         {

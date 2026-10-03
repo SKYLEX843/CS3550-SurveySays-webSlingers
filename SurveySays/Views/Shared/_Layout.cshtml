@@ -1,6 +1,8 @@
 @* Daniel Endara Guarderas
    Prameswara Wardhana *@
 
+@using SurveySays.Data
+
 <!DOCTYPE html>
 <html lang="en">
 
@@ -67,7 +69,7 @@
                             </a>
                         </li>
 
-                        @if (User.IsInRole("user"))
+                        @if (User.IsInRole(RoleNames.User))
                         {
                             <li class="nav-item">
                                 <a class="nav-link text-dark"
@@ -79,23 +81,35 @@
                             </li>
                         }
 
-                        @if (User.IsInRole("admin"))
+                        @if (User.IsInRole(RoleNames.Admin))
                         {
-                            <li class="nav-item">
-                                <a class="nav-link text-dark"
-                                   asp-area=""
-                                   asp-controller="AdminQuestions"
-                                   asp-action="Index">
-                                    Review Questions
-                                </a>
-                            </li>
-                            <li class="nav-item">
-                                <a class="nav-link text-dark"
-                                   asp-area=""
-                                   asp-controller="Admin"
-                                   asp-action="Index">
-                                    Admin Dashboard
-                                </a>
+                            <li class="nav-item dropdown">
+                                <button class="nav-link dropdown-toggle text-dark"
+                                        type="button"
+                                        data-bs-toggle="dropdown"
+                                        aria-expanded="false">
+                                    Administrator Tools
+                                </button>
+
+                                <ul class="dropdown-menu">
+                                    <li>
+                                        <a class="dropdown-item"
+                                           asp-area=""
+                                           asp-controller="AdminQuestions"
+                                           asp-action="Index">
+                                            Review Questions
+                                        </a>
+                                    </li>
+
+                                    <li>
+                                        <a class="dropdown-item"
+                                           asp-area=""
+                                           asp-controller="Admin"
+                                           asp-action="Index">
+                                            Admin Dashboard
+                                        </a>
+                                    </li>
+                                </ul>
                             </li>
                         }
 

@@ -166,7 +166,7 @@ namespace SurveySays.Areas.Identity.Pages.Account
                         _logger.LogInformation("User created an account using {Name} provider.", info.LoginProvider);
 
                         // Give every newly created Google-linked account the default "user" role.
-                        await _userManager.AddToRoleAsync(user, "user");
+                        await _userManager.AddToRoleAsync(user, RoleNames.User);
 
                         var userId = await _userManager.GetUserIdAsync(user);
                         var code = await _userManager.GenerateEmailConfirmationTokenAsync(user);

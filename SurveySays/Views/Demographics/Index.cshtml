@@ -13,12 +13,9 @@
 {
     <p>No demographic information has been saved yet.</p>
 
-    @if (User.IsInRole("admin"))
-    {
-        <a asp-action="Edit" class="btn btn-primary">
-            Add your demographic information
-        </a>
-    }
+    <a asp-action="Edit" class="btn btn-primary">
+        Add your demographic information
+    </a>
 }
 else
 {
@@ -26,12 +23,9 @@ else
         This page shows the demographic information currently saved by Survey Says.
     </p>
 
-    @if (User.IsInRole("admin"))
-    {
-        <a asp-action="Edit" class="btn btn-primary mb-3">
-            Edit demographic information
-        </a>
-    }
+    <a asp-action="Edit" class="btn btn-primary mb-3">
+        Edit demographic information
+    </a>
 
     <table class="table table-striped">
         <caption>Core Information</caption>

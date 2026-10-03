@@ -17,7 +17,7 @@ namespace SurveySays.Controllers
     /// questions. All actions here are restricted to the admin role; the
     /// approval state is controlled entirely server-side.
     /// </summary>
-    [Authorize(Roles = "admin")]
+    [Authorize(Roles = RoleNames.Admin)]
     public class AdminQuestionsController : Controller
     {
         private readonly ApplicationDbContext db;
@@ -64,7 +64,8 @@ namespace SurveySays.Controllers
                 return NotFound();
             }
 
-            ViewData["AuthorEmail"] = question.Author?.Email ?? "Unknown";
+            ViewData["AuthorEmail"] =
+                question.Author?.Email ?? "Unknown";
 
             return View(new QuestionReviewViewModel
             {
@@ -83,9 +84,11 @@ namespace SurveySays.Controllers
         /// </summary>
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Edit(QuestionReviewViewModel model)
+        public async Task<IActionResult> Edit(
+            QuestionReviewViewModel model)
         {
-            if (model.Status == QuestionStatus.Rejected && model.RejectionReason is null)
+            if (model.Status == QuestionStatus.Rejected &&
+                model.RejectionReason is null)
             {
                 ModelState.AddModelError(
                     nameof(model.RejectionReason),
@@ -99,7 +102,9 @@ namespace SurveySays.Controllers
                     .Include(q => q.Author)
                     .FirstOrDefaultAsync(q => q.Id == model.Id);
 
-                ViewData["AuthorEmail"] = forRedisplay?.Author?.Email ?? "Unknown";
+                ViewData["AuthorEmail"] =
+                    forRedisplay?.Author?.Email ?? "Unknown";
+
                 return View(model);
             }
 
@@ -113,18 +118,26 @@ namespace SurveySays.Controllers
 
             question.Prompt = model.Prompt;
             question.Status = model.Status;
-            question.RejectionReason = model.Status == QuestionStatus.Rejected
-                ? model.RejectionReason
-                : null;
-            question.RejectionNote = model.Status == QuestionStatus.Rejected
-                ? model.RejectionNote
-                : null;
+            question.RejectionReason =
+                model.Status == QuestionStatus.Rejected
+                    ? model.RejectionReason
+                    : null;
+            question.RejectionNote =
+                model.Status == QuestionStatus.Rejected
+                    ? model.RejectionNote
+                    : null;
             question.UpdatedAtUtc = DateTime.UtcNow;
 
-            if (model.Status is QuestionStatus.Approved or QuestionStatus.Rejected)
+            if (model.Status is QuestionStatus.Approved
+                or QuestionStatus.Rejected)
             {
                 question.ReviewerId = CurrentUserId;
                 question.ReviewedAtUtc = DateTime.UtcNow;
+            }
+            else
+            {
+                question.ReviewerId = null;
+                question.ReviewedAtUtc = null;
             }
 
             await db.SaveChangesAsync();

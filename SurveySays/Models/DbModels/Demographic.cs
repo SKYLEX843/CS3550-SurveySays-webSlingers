@@ -1,3 +1,6 @@
+// Daniel Endara Guarderas
+// Prameswara Wardhana
+
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 using SurveySays.Data;

@@ -1,3 +1,6 @@
+// Daniel Endara Guarderas
+// Prameswara Wardhana
+
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using SurveySays.Models.DbModels;
@@ -21,13 +24,17 @@ namespace SurveySays.Data
 
         private static readonly SeedUser[] UsersToSeed =
         {
-            new("admin@surveysays.org", "xyzzy123", "admin"),
-            new("jim@surveysays.org", "xyzzy123", "user"),
-            new("jess@surveysays.org", "xyzzy123", "user"),
+            new("admin@surveysays.org", "xyzzy123", RoleNames.Admin),
+            new("jim@surveysays.org", "xyzzy123", RoleNames.User),
+            new("jess@surveysays.org", "xyzzy123", RoleNames.User),
             new("rando@rando.com", "xyzzy123", null),
         };
 
-        private static readonly string[] RolesToSeed = { "admin", "user" };
+        private static readonly string[] RolesToSeed =
+        {
+            RoleNames.Admin,
+            RoleNames.User
+        };
 
         /// <summary>
         /// Creates the database if it doesn't exist, then ensures every
@@ -41,9 +48,9 @@ namespace SurveySays.Data
             var userManager = serviceProvider.GetRequiredService<UserManager<ApplicationUser>>();
             var roleManager = serviceProvider.GetRequiredService<RoleManager<IdentityRole>>();
 
-            // Applies any pending EF Core migrations, bringing the database
-            // schema up to date with the current model.
-            await context.Database.MigrateAsync();
+            // Ensure the database and tables exist before seeding roles,
+            // users, and starter questions.
+            await context.Database.EnsureCreatedAsync();
 
             // ----- Roles -----
             foreach (string roleName in RolesToSeed)
