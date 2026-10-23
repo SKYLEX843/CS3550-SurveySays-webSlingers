@@ -1,0 +1,573 @@
+/* ==========================================================================
+   Views/Encyclopedia/SpinOrSpellStyleOnly.cshtml.css   (CSS isolation file)
+   Daniel Endara Guarderas / Prameswara Wardhana
+
+   STYLE ONLY: colors, fonts, spacing, borders, shadows, states.
+   No Bootstrap classes, and NO Grid or Flexbox. Everything stacks in source
+   order; Assignment 6's responsive version adds layout on top of this file.
+   The provided HTML is not changed: every rule hangs on the ids, classes,
+   and elements that are already there.
+
+   Theme: a game-show stage (deep navy, gold, cream). The game keeps its own
+   look in both light and dark OS modes, so its variables live on #game-shell.
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   0. Page chrome above the game (follows the site's light/dark theme)
+   -------------------------------------------------------------------------- */
+
+/* The "View: Raw HTML | Visual Styling | Responsive Layout" links. These are
+   asp-action tag helpers, so they need ::deep (see the Demographics page). */
+nav ::deep a {
+  display: inline-block;
+  padding: 0.25rem 0.6rem;
+  border-radius: 0.4rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+nav ::deep a:hover,
+nav ::deep a:focus-visible {
+  background: color-mix(in srgb, var(--accent-color) 18%, transparent);
+  text-decoration: underline;
+}
+
+/* The accessibility note: a calm callout, colored from the site variables. */
+section[aria-labelledby="letter-feedback-note"] {
+  margin: 1rem 0 1.5rem;
+  padding: 0.75rem 1.25rem;
+  border-left: 0.35rem solid var(--accent-color);
+  border-radius: 0.5rem;
+  background: color-mix(in srgb, var(--surface-color) 85%, transparent);
+}
+
+section[aria-labelledby="letter-feedback-note"] h2 {
+  font-size: 1.1rem;
+}
+
+/* --------------------------------------------------------------------------
+   1. The game shell: design tokens and the stage
+   -------------------------------------------------------------------------- */
+#game-shell {
+  --sp-navy: #0b1d4d;
+  --sp-navy-light: #163a8a;
+  --sp-gold: #ffc83d;
+  --sp-gold-deep: #e29a00;
+  --sp-cream: #fff7e0;
+  --sp-green: #177a49;
+  --sp-red-bg: #5a2330;
+  --sp-red-text: #ffd9d9;
+
+  margin-bottom: 2rem;
+  padding: 1.25rem;
+  border: 3px solid var(--sp-gold);
+  border-radius: 1.5rem;
+  color: var(--sp-cream);
+  font-family: "Trebuchet MS", "Segoe UI", system-ui, sans-serif;
+  line-height: 1.5;
+  /* A spotlight: lighter navy at the top fading to deep navy. */
+  background:
+    radial-gradient(70rem 24rem at 50% -8rem, var(--sp-navy-light), transparent 70%),
+    var(--sp-navy);
+  box-shadow: 0 1rem 2.5rem rgb(0 0 0 / 45%), inset 0 0 0 4px rgb(0 0 0 / 25%);
+}
+
+/* Every panel in the game shares this card look. */
+.game-panel {
+  margin-bottom: 1.25rem;
+  padding: 1.25rem;
+  border: 1px solid rgb(255 200 61 / 40%);
+  border-radius: 1rem;
+  background: rgb(255 255 255 / 7%);
+  box-shadow: 0 0.25rem 0.75rem rgb(0 0 0 / 25%);
+}
+
+/* Panel headings: small, uppercase, gold, widely spaced. */
+#game-shell h2 {
+  margin: 0 0 0.75rem;
+  color: var(--sp-gold);
+  font-size: 1.15rem;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+#game-shell h3 {
+  margin: 1rem 0 0.5rem;
+  color: var(--sp-gold);
+  font-size: 1rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+#game-shell p {
+  margin: 0 0 0.75rem;
+}
+
+/* --------------------------------------------------------------------------
+   2. Header: marquee title, round badge, help button
+   -------------------------------------------------------------------------- */
+
+/* The <img class="marquee-accent"> is hidden, and the same picture is drawn
+   as the header's background instead (purely decorative, so CSS is right). */
+.marquee-accent {
+  display: none;
+}
+
+#app-header {
+  padding-bottom: 7.5rem;       /* room for the marquee background below */
+  text-align: center;
+  background:
+    url("/images/SpinOrSpell/marquee-accent.png") no-repeat center bottom 0.75rem / 19rem auto,
+    linear-gradient(180deg, rgb(255 255 255 / 10%), rgb(255 255 255 / 3%));
+}
+
+#app-header > div:first-child p {
+  margin-bottom: 0.25rem;
+  color: var(--sp-cream);
+  font-size: 0.8rem;
+  letter-spacing: 0.25em;
+  text-transform: uppercase;
+}
+
+#game-shell #game-title {
+  margin-bottom: 0.5rem;
+  color: var(--sp-gold);
+  font-size: clamp(2rem, 7vw, 3.5rem);
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  text-shadow: 0 0 0.6rem rgb(255 200 61 / 55%), 0 0.15rem 0 var(--sp-gold-deep);
+}
+
+#app-header > div:last-child {
+  margin-top: 0.5rem;
+}
+
+/* "Round 2" as a pill badge. */
+#app-header strong {
+  display: inline-block;
+  margin-right: 0.75rem;
+  padding: 0.25rem 1rem;
+  border-radius: 999px;
+  background: var(--sp-gold);
+  color: var(--sp-navy);
+  font-size: 0.95rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+/* The round "?" help button (44px, comfortable to tap). */
+#spin-help-button {
+  width: 2.75rem;
+  height: 2.75rem;
+  border: 2px solid var(--sp-gold);
+  border-radius: 50%;
+  background: transparent;
+  color: var(--sp-gold);
+  font-size: 1.25rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+#spin-help-button:hover {
+  background: var(--sp-gold);
+  color: var(--sp-navy);
+}
+
+/* --------------------------------------------------------------------------
+   3. Phrase board: tiles and the host message
+   -------------------------------------------------------------------------- */
+#phrase-board [role="group"] {
+  margin-bottom: 1rem;
+  text-align: center;
+}
+
+/* Each word stays together on one line. */
+.phrase-word {
+  display: inline-block;
+  margin: 0 1rem 0.75rem 0;
+  white-space: nowrap;
+}
+
+/* A tile: cream card with navy lettering. A hidden letter shows as "_",
+   which reads as an empty slot. */
+.phrase-tile {
+  display: inline-block;
+  width: 2.25rem;
+  height: 3rem;
+  margin: 0 0.15rem;
+  border: 2px solid var(--sp-gold-deep);
+  border-radius: 0.4rem;
+  background: linear-gradient(180deg, #ffffff, var(--sp-cream));
+  box-shadow: 0 0.2rem 0 var(--sp-gold-deep);
+  color: var(--sp-navy);
+  font-size: 1.5rem;
+  font-weight: 900;
+  line-height: 2.7rem;
+  text-align: center;
+}
+
+/* The host's message as a quotation. */
+#game-message blockquote {
+  margin: 0;
+  padding: 0.75rem 1rem;
+  border-left: 0.35rem solid var(--sp-gold);
+  border-radius: 0.5rem;
+  background: rgb(0 0 0 / 25%);
+  font-size: 1.05rem;
+  font-style: italic;
+}
+
+#game-message blockquote p {
+  margin-bottom: 0.25rem;
+}
+
+#game-message footer {
+  color: var(--sp-gold);
+  font-size: 0.85rem;
+  font-style: normal;
+  font-weight: 700;
+}
+
+/* --------------------------------------------------------------------------
+   4. Letter bank: buttons and their four states
+   -------------------------------------------------------------------------- */
+.letter-options,
+.vowel-options {
+  text-align: center;
+}
+
+/* Base letter button (also the "available" state): gold, 44px+ touch target. */
+.letter-options button,
+.vowel-options button {
+  min-width: 2.75rem;
+  height: 2.75rem;
+  margin: 0.2rem;
+  padding: 0 0.5rem;
+  border: 2px solid var(--sp-gold-deep);
+  border-radius: 0.6rem;
+  background: linear-gradient(180deg, #ffe08a, var(--sp-gold));
+  color: var(--sp-navy);
+  font: inherit;
+  font-weight: 800;
+  cursor: pointer;
+  transition: transform 0.12s ease, box-shadow 0.12s ease;
+}
+
+/* Hover and keyboard focus feedback only for buttons that can be used. */
+.letter-options button:not(:disabled):hover,
+.vowel-options button:not(:disabled):hover {
+  transform: translateY(-2px);
+  box-shadow: 0 0.35rem 0.75rem rgb(0 0 0 / 40%);
+}
+
+#game-shell button:focus-visible {
+  outline: 3px solid #ffffff;
+  outline-offset: 3px;
+}
+
+/* Correct guess: green, with a check mark (not color alone). */
+.letter-options button.selected,
+.vowel-options button.selected {
+  border-color: #7ee2a8;
+  background: var(--sp-green);
+  color: #ffffff;
+  cursor: not-allowed;
+}
+
+.letter-options button.selected::after,
+.vowel-options button.selected::after {
+  content: " \2713";             /* check mark */
+  font-size: 0.8em;
+}
+
+/* Incorrect guess: dark red, struck through, dashed border, with a cross. */
+.letter-options button.incorrect,
+.vowel-options button.incorrect {
+  border-style: dashed;
+  border-color: #ff9a9a;
+  background: var(--sp-red-bg);
+  color: var(--sp-red-text);
+  text-decoration: line-through;
+  text-decoration-thickness: 2px;
+  cursor: not-allowed;
+}
+
+.letter-options button.incorrect::after,
+.vowel-options button.incorrect::after {
+  content: " \2715";             /* multiplication x */
+  font-size: 0.8em;
+  text-decoration: none;
+}
+
+#letter-bank > p {
+  margin: 1rem 0 0;
+  padding-top: 0.75rem;
+  border-top: 1px dashed rgb(255 200 61 / 40%);
+  font-size: 0.9rem;
+}
+
+/* --------------------------------------------------------------------------
+   5. Wheel panel and the "Solve" panel
+   -------------------------------------------------------------------------- */
+#wheel-panel,
+#turn-actions {
+  text-align: center;
+}
+
+/* The ▼ pointer sits just over the top of the wheel. */
+#wheel-panel span[aria-hidden="true"] {
+  display: block;
+  margin-bottom: -0.6rem;
+  color: var(--sp-gold);
+  font-size: 2rem;
+  line-height: 1;
+  text-shadow: 0 0.15rem 0.3rem rgb(0 0 0 / 60%);
+}
+
+#wheel-image {
+  display: block;
+  width: min(18rem, 100%);
+  height: auto;
+  margin: 0 auto 1rem;
+  filter: drop-shadow(0 0.75rem 1rem rgb(0 0 0 / 55%));
+}
+
+#wheel-panel strong {
+  color: var(--sp-gold);
+  font-size: 1.5rem;
+}
+
+/* The small "Final answer?" label above the Solve heading. */
+#turn-actions p:first-child {
+  margin-bottom: 0.25rem;
+  font-size: 0.75rem;
+  letter-spacing: 0.25em;
+  text-transform: uppercase;
+}
+
+/* The two big action buttons: Spin and Solve. */
+#wheel-panel > button,
+#turn-actions > button {
+  min-width: 11rem;
+  min-height: 3rem;
+  padding: 0.6rem 2rem;
+  border: 2px solid var(--sp-gold-deep);
+  border-radius: 999px;
+  background: linear-gradient(180deg, #ffe08a, var(--sp-gold));
+  color: var(--sp-navy);
+  font: inherit;
+  font-size: 1.1rem;
+  font-weight: 900;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  cursor: pointer;
+  box-shadow: 0 0.3rem 0 var(--sp-gold-deep);
+  transition: transform 0.12s ease, box-shadow 0.12s ease;
+}
+
+#wheel-panel > button:hover,
+#turn-actions > button:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 0.5rem 0 var(--sp-gold-deep), 0 0.75rem 1.25rem rgb(0 0 0 / 40%);
+}
+
+#wheel-panel > button:active,
+#turn-actions > button:active {
+  transform: translateY(2px);
+  box-shadow: 0 0.1rem 0 var(--sp-gold-deep);
+}
+
+/* The Spin button gently pulses to say "do this next". It is switched off
+   for anyone who asked their system to reduce motion. */
+@media (prefers-reduced-motion: no-preference) {
+  #wheel-panel > button {
+    animation: spin-pulse 1.8s ease-in-out infinite;
+  }
+}
+
+@keyframes spin-pulse {
+  0%, 100% { box-shadow: 0 0.3rem 0 var(--sp-gold-deep), 0 0 0 0 rgb(255 200 61 / 55%); }
+  50%      { box-shadow: 0 0.3rem 0 var(--sp-gold-deep), 0 0 0 0.9rem rgb(255 200 61 / 0%); }
+}
+
+/* --------------------------------------------------------------------------
+   6. Player status: score cards and the current player
+   -------------------------------------------------------------------------- */
+.score-card {
+  margin-bottom: 0.6rem;
+  padding: 0.5rem 1rem;
+  border: 2px solid rgb(255 200 61 / 30%);
+  border-radius: 0.75rem;
+  background: rgb(0 0 0 / 25%);
+}
+
+#game-shell .score-card h3 {
+  margin: 0;
+  color: var(--sp-cream);
+  font-size: 1rem;
+  text-transform: none;
+}
+
+#game-shell .score-card p {
+  margin: 0;
+  color: var(--sp-gold);
+  font-size: 1.4rem;
+  font-weight: 800;
+}
+
+/* The player whose turn it is: thick gold border and a ▶ marker. */
+.score-card.active {
+  border: 3px solid var(--sp-gold);
+  background: rgb(255 200 61 / 18%);
+}
+
+.score-card.active h3::before {
+  content: "\25B6\00a0";          /* ▶ and a non-breaking space */
+  color: var(--sp-gold);
+}
+
+/* "MC" avatar circle. */
+#current-player > div:first-child {
+  display: inline-block;
+  width: 3.25rem;
+  height: 3.25rem;
+  margin-bottom: 0.5rem;
+  border-radius: 50%;
+  background: var(--sp-gold);
+  color: var(--sp-navy);
+  font-weight: 900;
+  line-height: 3.25rem;
+  text-align: center;
+}
+
+#game-shell .turn-status {
+  margin-bottom: 0;
+  color: var(--sp-gold);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+
+#game-shell #player-heading {
+  margin-bottom: 0.4rem;
+  color: var(--sp-cream);
+  font-size: 1.5rem;
+  letter-spacing: 0.02em;
+  text-transform: none;
+}
+
+.wheel-result strong {
+  color: var(--sp-gold);
+  font-size: 1.2rem;
+}
+
+#game-shell .turn-instruction {
+  margin-bottom: 0;
+  font-style: italic;
+}
+
+/* --------------------------------------------------------------------------
+   7. Leaderboard table
+   -------------------------------------------------------------------------- */
+#leaderboard table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-bottom: 0.75rem;
+}
+
+#leaderboard th,
+#leaderboard td {
+  padding: 0.55rem 0.75rem;
+  text-align: left;
+}
+
+#leaderboard thead th {
+  border-bottom: 2px solid var(--sp-gold);
+  color: var(--sp-gold);
+  font-size: 0.8rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+#leaderboard tbody tr:nth-child(even) {
+  background: rgb(255 255 255 / 7%);
+}
+
+#leaderboard tbody th {
+  color: var(--sp-gold);
+  font-weight: 800;
+}
+
+/* Totals line up on their right edge, with equal-width digits. */
+#leaderboard th:last-child,
+#leaderboard td:last-child {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+#game-shell .round-progress {
+  margin-bottom: 0;
+  font-size: 0.85rem;
+  text-align: right;
+}
+
+/* --------------------------------------------------------------------------
+   8. Game log, sponsor ad, footer
+   -------------------------------------------------------------------------- */
+#game-log ol {
+  margin: 0;
+  padding-left: 1.75rem;
+}
+
+#game-log li {
+  padding: 0.3rem 0;
+  border-bottom: 1px dotted rgb(255 247 224 / 25%);
+  font-size: 0.95rem;
+}
+
+#game-log li::marker {
+  color: var(--sp-gold);
+  font-weight: 700;
+}
+
+#ad-panel {
+  text-align: center;
+}
+
+#ad-panel img {
+  display: block;
+  width: min(16rem, 100%);
+  height: auto;
+  margin: 0 auto 0.5rem;
+  border-radius: 0.75rem;
+}
+
+#ad-panel p {
+  margin-bottom: 0;
+  font-size: 0.9rem;
+  font-style: italic;
+}
+
+#game-footer {
+  margin-bottom: 0;
+  font-size: 0.85rem;
+  text-align: center;
+  background: rgb(0 0 0 / 25%);
+}
+
+#game-footer span {
+  display: block;
+}
+
+/* Everyone who asked for less motion also gets quiet buttons. */
+@media (prefers-reduced-motion: reduce) {
+  .letter-options button,
+  .vowel-options button,
+  #wheel-panel > button,
+  #turn-actions > button {
+    transition: none;
+  }
+}
