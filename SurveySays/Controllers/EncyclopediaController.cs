@@ -65,6 +65,16 @@ namespace SurveySays.Controllers
         }
 
         /// <summary>
+        /// Displays the encyclopedia article explaining CSS, dark mode,
+        /// responsive layout, and accessibility.
+        /// </summary>
+        /// <returns>The CSS and Layout view.</returns>
+        public IActionResult CssLayout()
+        {
+            return View();
+        }
+
+        /// <summary>
         /// Displays the Spin and Spell game dashboard as plain, unstyled
         /// HTML (the starting point for the CSS assignment).
         /// </summary>

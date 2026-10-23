@@ -1,0 +1,773 @@
+@* Daniel Endara Guarderas
+   Prameswara Wardhana *@
+
+@{
+    ViewData["Title"] = "CSS, Layout, and Responsive Design";
+}
+
+<article aria-labelledby="css-layout-heading">
+    <h1 id="css-layout-heading">
+        CSS, Layout, and Responsive Design
+    </h1>
+
+    <p>
+        HTML describes what a page contains. CSS decides how that page
+        looks and where its pieces go. In this assignment we took plain
+        HTML and used CSS to give Survey Says dark and light themes, a
+        better Demographics form, and a responsive Spin and Spell
+        dashboard that rearranges itself for phones, tablets, monitors,
+        and widescreen displays.
+    </p>
+
+    <p>
+        You can see the work on these pages:
+    </p>
+
+    <ul>
+        <li>
+            <a asp-controller="Encyclopedia"
+               asp-action="SpinOrSpellStarter">Spin and Spell: raw HTML</a>
+            (the plain starting point)
+        </li>
+        <li>
+            <a asp-controller="Encyclopedia"
+               asp-action="SpinOrSpellStyleOnly">Spin and Spell: visual styling only</a>
+            (manual CSS, no Grid or Flex)
+        </li>
+        <li>
+            <a asp-controller="Encyclopedia"
+               asp-action="SpinOrSpell">Spin and Spell: responsive layout</a>
+            (styling plus Grid and Flex)
+        </li>
+        <li>
+            <a asp-controller="Demographics"
+               asp-action="Edit">The styled Demographics edit page</a>
+        </li>
+    </ul>
+
+    <section aria-labelledby="purpose-heading">
+        <h2 id="purpose-heading">1. What CSS Is For: Style and Layout</h2>
+
+        <p>
+            CSS (Cascading Style Sheets) separates <strong>structure</strong>
+            from <strong>presentation</strong>. The HTML says that something
+            is a heading, a button, a table, or a navigation region. The CSS
+            says what it looks like. CSS does two jobs:
+        </p>
+
+        <ul>
+            <li>
+                <strong>Style:</strong> colors, fonts, spacing, borders,
+                rounded corners, shadows, gradients, and the hover, focus,
+                and disabled states of controls.
+            </li>
+            <li>
+                <strong>Layout:</strong> where elements sit on the page and
+                how they behave as the screen size changes.
+            </li>
+        </ul>
+
+        <p>
+            Survey Says gets its CSS from three layers that work together:
+        </p>
+
+        <ol>
+            <li>
+                <strong>Bootstrap 5.3</strong> supplies ready-made classes
+                such as <code>card</code>, <code>btn</code>, and
+                <code>col-md-6</code>.
+            </li>
+            <li>
+                <strong><code>wwwroot/css/site.css</code></strong> holds our
+                site-wide rules, including the color variables and the dark
+                mode support.
+            </li>
+            <li>
+                <strong>CSS isolation files</strong> such as
+                <code>Edit.cshtml.css</code> and
+                <code>SpinOrSpell.cshtml.css</code> hold rules that apply
+                to one view only. ASP.NET adds a unique attribute to that
+                view's elements and rewrites each selector to match, so the
+                rules cannot leak onto other pages.
+            </li>
+        </ol>
+
+        <p>
+            The word <em>cascading</em> matters: when several rules target
+            the same element, the browser picks one using specificity (how
+            targeted the selector is) and then the order of the rules.
+            Understanding that cascade is what makes it possible to find out
+            why a style is not showing up.
+        </p>
+    </section>
+
+    <section aria-labelledby="responsive-heading">
+        <h2 id="responsive-heading">2. What Responsive Layout Means</h2>
+
+        <p>
+            A responsive page uses <strong>one HTML document</strong> and
+            lets CSS adapt the presentation to the size of the screen. The
+            content and its order in the HTML stay the same. Only the layout
+            changes. Our approach is <strong>mobile first</strong>: the base
+            CSS is written for the smallest screen, and each media query then
+            <em>adds</em> changes as more room becomes available. Writing for
+            the phone first forces the most important content to stay
+            prominent, and larger screens only enhance it.
+        </p>
+
+        <p>
+            Three tools make this work:
+        </p>
+
+        <ul>
+            <li>
+                <strong>Media queries</strong> turn rules on at a given
+                viewport width.
+            </li>
+            <li>
+                <strong>Flexible sizing</strong> such as percentages,
+                <code>minmax()</code>, <code>clamp()</code>, and
+                <code>min()</code> lets things shrink and grow smoothly
+                between the breakpoints.
+            </li>
+            <li>
+                <strong>Grid and Flexbox</strong> rearrange the pieces
+                without touching the HTML.
+            </li>
+        </ul>
+
+        <p>
+            The Spin and Spell dashboard uses four breakpoints taken from
+            Bootstrap's sizes:
+        </p>
+
+        <table class="table table-striped">
+            <caption>
+                Display sizes and the layout used by the Spin and Spell dashboard
+            </caption>
+            <thead>
+                <tr>
+                    <th scope="col">Display</th>
+                    <th scope="col">Rule</th>
+                    <th scope="col">Columns</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <th scope="row">Phone</th>
+                    <td>Base rules (under 576px)</td>
+                    <td>1</td>
+                </tr>
+                <tr>
+                    <th scope="row">Tablet</th>
+                    <td><code>min-width: 576px</code></td>
+                    <td>2</td>
+                </tr>
+                <tr>
+                    <th scope="row">Monitor</th>
+                    <td><code>min-width: 992px</code></td>
+                    <td>3</td>
+                </tr>
+                <tr>
+                    <th scope="row">Large monitor</th>
+                    <td><code>min-width: 1399px</code></td>
+                    <td>4</td>
+                </tr>
+                <tr>
+                    <th scope="row">Widescreen</th>
+                    <td><code>min-width: 1800px</code></td>
+                    <td>5</td>
+                </tr>
+            </tbody>
+        </table>
+
+        <pre><code>@@media (min-width: 576px)  { ... }   /* tablet */
+@@media (min-width: 992px)  { ... }   /* monitor */
+@@media (min-width: 1399px) { ... }   /* large monitor */
+@@media (min-width: 1800px) { ... }   /* widescreen */</code></pre>
+
+        <p>
+            Because each rule uses <code>min-width</code>, a rule that
+            applies at 992px also keeps applying at every larger size,
+            unless a later rule overrides it. A browser that is 850px wide
+            receives the base rules plus the 576px rules, and nothing from
+            the 992px rules.
+        </p>
+    </section>
+
+    <section aria-labelledby="class-id-heading">
+        <h2 id="class-id-heading">3. The <code>id</code> and <code>class</code> Attributes</h2>
+
+        <p>
+            Both attributes give CSS something to select, but they have
+            different jobs.
+        </p>
+
+        <ul>
+            <li>
+                A <strong>class</strong> names a <em>kind</em> of thing and
+                can be reused on many elements. Several panels share
+                <code>game-panel</code>, every letter tile shares
+                <code>phrase-tile</code>, and each player card shares
+                <code>score-card</code>. One rule styles all of them.
+            </li>
+            <li>
+                An <strong>id</strong> names <em>one</em> specific element
+                and must be unique on the page. It is used for landmarks
+                such as <code>#phrase-board</code>,
+                <code>#letter-bank</code>, and <code>#wheel-panel</code>.
+                Ids also connect the HTML to other features:
+                <code>aria-labelledby</code> points at a heading's id, and
+                our grid names each region through its id.
+            </li>
+        </ul>
+
+        <pre><code>&lt;section id="phrase-board" class="game-panel" ...&gt;
+&lt;section id="letter-bank"  class="game-panel" ...&gt;
+&lt;article class="score-card active"&gt;</code></pre>
+
+        <p>
+            Here the classes carry the shared look and the ids pick out an
+            individual panel. The two also differ in specificity: an id
+            selector beats a class selector. That is why a title rule
+            had to be written as <code>#game-shell #game-title</code>
+            instead of just <code>#game-title</code>. A general rule on
+            <code>#game-shell h2</code> was otherwise overriding it.
+        </p>
+
+        <pre><code>#game-shell h2        { font-size: 1.15rem; }   /* id + element  */
+#game-shell #game-title { font-size: clamp(2rem, 7vw, 3.5rem); }   /* two ids: wins */</code></pre>
+    </section>
+
+    <section aria-labelledby="dark-mode-heading">
+        <h2 id="dark-mode-heading">4. Adding Dark Mode to the Whole Site</h2>
+
+        <p>
+            Dark mode follows the visitor's operating-system setting. We
+            added it in <code>site.css</code> in three steps.
+        </p>
+
+        <ol>
+            <li>
+                <strong><code>color-scheme: light dark</code></strong> on
+                <code>:root</code> tells the browser the site supports both
+                modes. The browser then also themes its own controls,
+                such as scrollbars and form widgets.
+            </li>
+            <li>
+                <strong>CSS variables with <code>light-dark()</code>.</strong>
+                Each color is defined once as a variable, and
+                <code>light-dark(lightValue, darkValue)</code> lets the
+                browser pick the right one for the current mode.
+            </li>
+            <li>
+                <strong>Mapping Bootstrap's tokens.</strong> Bootstrap 5.3
+                keeps its colors in <code>--bs-*</code> variables but only
+                switches to dark mode through a
+                <code>data-bs-theme</code> attribute, not by itself.
+                Pointing those tokens at our variables makes every Bootstrap
+                component follow the system mode.
+            </li>
+        </ol>
+
+        <pre><code>:root {
+  color-scheme: light dark;
+
+  --bg-color:      light-dark(#f4f6fb, #12151c);
+  --surface-color: light-dark(#ffffff, #1b202a);
+  --text-color:    light-dark(#1f2430, #e6e9f0);
+  --accent-color:  light-dark(#3451d1, #8fa3ff);
+
+  /* Bootstrap's own tokens point at our variables */
+  --bs-body-bg: var(--bg-color);
+  --bs-body-color: var(--text-color);
+}
+
+body {
+  background-color: var(--bg-color);
+  color: var(--text-color);
+}</code></pre>
+
+        <p>
+            Every rule on the site then uses <code>var(--bg-color)</code>
+            and its relatives, so one definition serves both modes and no
+            page needs its own dark-mode media query.
+        </p>
+
+        <p>
+            A few details needed extra care:
+        </p>
+
+        <ul>
+            <li>
+                The navigation bar in the layout carries Bootstrap's
+                <code>bg-white</code> and <code>text-dark</code> classes,
+                which are marked <code>!important</code>. They stayed white
+                until we overrode them with rules that use our variables.
+            </li>
+            <li>
+                The dropdown arrow on a <code>&lt;select&gt;</code> is an
+                image, and <code>light-dark()</code> only works for colors,
+                so that single piece uses a classic media query:
+            </li>
+        </ul>
+
+        <pre><code>@@media (prefers-color-scheme: dark) {
+  .form-select {
+    --bs-form-select-bg-img: url("data:image/svg+xml,...");
+  }
+}</code></pre>
+
+        <p>
+            We tested dark mode by switching the system preference back and
+            forth rather than by inverting colors. Simply inverting makes
+            shadows, borders, links, and form fields hard to read, so each
+            mode needs colors chosen on purpose.
+        </p>
+
+        <h3>4a. Dark and Light Edits for the Demographics Page</h3>
+
+        <p>
+            The Demographics edit page gets both modes from the same
+            variables. Its cards use a translucent mix of
+            <code>--surface-color</code>, its inputs use
+            <code>--bg-color</code>, its borders use
+            <code>--border-color</code>, and the hover shadow uses
+            <code>light-dark()</code> to be soft in light mode and deep in
+            dark mode.
+        </p>
+
+        <pre><code>.card {
+  border-radius: 1rem;
+  background: color-mix(in srgb, var(--surface-color) 82%, transparent);
+  backdrop-filter: blur(6px);
+  transition: transform 0.18s ease, box-shadow 0.18s ease;
+}
+
+.card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 0.75rem 1.75rem light-dark(rgb(20 29 39 / 14%), rgb(0 0 0 / 45%));
+}</code></pre>
+
+        <p>
+            The Cancel button needed its own fix. Bootstrap's gray outline
+            button has weak contrast on a dark background, so its color
+            variables are set from the theme variables and its text stays
+            readable in both modes.
+        </p>
+    </section>
+
+    <section aria-labelledby="demographics-heading">
+        <h2 id="demographics-heading">5. Improving the Demographics Edit Page</h2>
+
+        <p>
+            We improved the page in two ways: with Bootstrap's built-in
+            classes and with our own CSS in a CSS isolation file,
+            <code>Views/Demographics/Edit.cshtml.css</code>.
+        </p>
+
+        <h3>Bootstrap classes</h3>
+
+        <table class="table table-striped">
+            <caption>
+                Bootstrap classes used on the Demographics edit page
+            </caption>
+            <thead>
+                <tr>
+                    <th scope="col">Classes</th>
+                    <th scope="col">What they do here</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <th scope="row"><code>card</code>, <code>card-header</code>, <code>card-body</code></th>
+                    <td>Turn each fieldset into a titled card.</td>
+                </tr>
+                <tr>
+                    <th scope="row"><code>row</code>, <code>g-3</code>, <code>col-12</code>, <code>col-md-6</code></th>
+                    <td>
+                        A 12-column grid with gaps. Fields take the full width on
+                        phones and half the width from the medium breakpoint up,
+                        giving two columns.
+                    </td>
+                </tr>
+                <tr>
+                    <th scope="row"><code>form-label</code>, <code>form-control</code>, <code>form-select</code></th>
+                    <td>Style the labels, text inputs, and dropdowns.</td>
+                </tr>
+                <tr>
+                    <th scope="row"><code>alert</code>, <code>alert-info</code></th>
+                    <td>The note that points to the Privacy page.</td>
+                </tr>
+                <tr>
+                    <th scope="row"><code>badge</code>, <code>text-bg-secondary</code></th>
+                    <td>The small "Optional" tag on the last section.</td>
+                </tr>
+                <tr>
+                    <th scope="row"><code>btn</code>, <code>btn-primary</code>, <code>btn-outline-secondary</code></th>
+                    <td>The Save and Cancel buttons.</td>
+                </tr>
+                <tr>
+                    <th scope="row"><code>d-flex</code>, <code>justify-content-between</code>, <code>gap-3</code></th>
+                    <td>Put Cancel on the left and Save on the right.</td>
+                </tr>
+                <tr>
+                    <th scope="row"><code>rounded-3</code>, <code>text-body-secondary</code>, <code>mb-4</code>, <code>p-3</code></th>
+                    <td>Rounded corners, muted text, and consistent spacing.</td>
+                </tr>
+            </tbody>
+        </table>
+
+        <h3>Personal CSS improvements</h3>
+
+        <p>
+            On top of Bootstrap, <code>Edit.cshtml.css</code> adds ten
+            improvements of our own:
+        </p>
+
+        <ol>
+            <li>A fixed, low-contrast gradient background behind the editor (<code>position: fixed</code>).</li>
+            <li>A header with a primary-color left accent and a translucent surface.</li>
+            <li>A small, uppercase, letter-spaced "eyebrow" label above the title.</li>
+            <li>Translucent, rounded, theme-aware cards.</li>
+            <li>A small lift and deeper shadow when a card is hovered.</li>
+            <li>Section titles styled as tinted card headers.</li>
+            <li>Consistent spacing beneath the form labels.</li>
+            <li>Taller inputs and selects that are easier to scan and tap.</li>
+            <li>Translucent input surfaces that match the theme.</li>
+            <li>A sticky Save and Cancel bar that stays visible while scrolling.</li>
+        </ol>
+
+        <pre><code>.card {
+  border-radius: 1rem;
+  background: color-mix(in srgb, var(--surface-color) 82%, transparent);
+  backdrop-filter: blur(6px);
+  transition: transform 0.18s ease, box-shadow 0.18s ease;
+}
+
+.card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 0.75rem 1.75rem light-dark(rgb(20 29 39 / 14%), rgb(0 0 0 / 45%));
+}</code></pre>
+
+        <p>
+            One lesson came from this page. CSS isolation only marks the
+            elements written directly in the view. Elements generated by tag
+            helpers, such as <code>&lt;label asp-for&gt;</code>,
+            <code>&lt;input asp-for&gt;</code>, and
+            <code>&lt;a asp-action&gt;</code>, are not marked, so ordinary
+            isolated rules skipped them. The fix is the
+            <code>::deep</code> pseudo-element, which reaches every
+            descendant inside the page's wrapper.
+        </p>
+
+        <pre><code>.demographics-edit ::deep .form-label {
+  margin-bottom: 0.4rem;
+  font-weight: 600;
+}
+
+.demographics-edit ::deep .form-control,
+.demographics-edit ::deep .form-select {
+  min-height: 2.9rem;
+  border-radius: 0.65rem;
+}</code></pre>
+    </section>
+
+    <section aria-labelledby="spin-style-heading">
+        <h2 id="spin-style-heading">6. Styling the Spin and Spell Dashboard (No Layout)</h2>
+
+        <p>
+            The <a asp-controller="Encyclopedia"
+                   asp-action="SpinOrSpellStyleOnly">style-only page</a>
+            uses the provided HTML unchanged and a CSS isolation file with
+            manual rules only. It does not use Bootstrap classes, Grid, or
+            Flexbox, so the panels simply stack in source order. The styling
+            covers:
+        </p>
+
+        <ul>
+            <li>
+                <strong>A theme.</strong> The game keeps a navy, gold, and
+                cream "game show" look in either system mode. Its colors are
+                variables defined once on <code>#game-shell</code>.
+            </li>
+            <li>
+                <strong>The header marquee.</strong> The
+                <code>&lt;img&gt;</code> in the HTML is hidden with CSS, and
+                the same picture is drawn as the header's background instead.
+            </li>
+            <li>
+                <strong>Letter tiles and buttons.</strong> Tiles are cream
+                cards with navy lettering. Letter buttons have separate
+                available, hover, correct, and incorrect states.
+            </li>
+            <li>
+                <strong>The wheel, scores, table, and log.</strong> The wheel
+                gets a drop shadow, the active player gets a thick border,
+                the leaderboard gets striped rows, and the log gets dotted
+                dividers.
+            </li>
+            <li>
+                <strong>The Spin button.</strong> It gently pulses to say
+                "do this next," but only for visitors who have not asked for
+                reduced motion.
+            </li>
+        </ul>
+
+        <pre><code>.letter-options button.selected::after { content: " \2713"; }  /* check mark */
+.letter-options button.incorrect::after { content: " \2715"; } /* cross */
+
+.letter-options button.incorrect {
+  border-style: dashed;
+  text-decoration: line-through;
+}</code></pre>
+
+        <pre><code>@@media (prefers-reduced-motion: no-preference) {
+  #wheel-panel &gt; button {
+    animation: spin-pulse 1.8s ease-in-out infinite;
+  }
+}</code></pre>
+    </section>
+
+    <section aria-labelledby="spin-layout-heading">
+        <h2 id="spin-layout-heading">7. Grid and Flex for Small, Medium, Large, and Extra-Large Displays</h2>
+
+        <p>
+            The <a asp-controller="Encyclopedia"
+                   asp-action="SpinOrSpell">responsive page</a> keeps the
+            same HTML and the same styling, and adds layout. The guiding
+            rule is: <strong>Grid organizes the page; Flexbox organizes the
+            contents of each section.</strong>
+        </p>
+
+        <h3>Grid for the major regions</h3>
+
+        <p>
+            The dashboard has ten regions, and their placement is
+            two-dimensional: rows and columns. Each region receives a
+            <code>grid-area</code> name once, and each media query then
+            redraws the map with <code>grid-template-areas</code>. The HTML
+            never changes, only the map does.
+        </p>
+
+        <pre><code>#phrase-board { grid-area: phrase; }
+#letter-bank  { grid-area: letters; }
+#wheel-panel  { grid-area: wheel; }
+
+#game-shell {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);        /* phone: one column */
+  grid-template-areas: "header" "phrase" "letters" "wheel" "actions"
+                       "status" "leaders" "log" "ad" "footer";
+}
+
+@@media (min-width: 992px) {                      /* monitor: three columns */
+  #game-shell {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-areas:
+      "header  header  header"
+      "phrase  phrase  phrase"
+      "letters wheel   status"
+      "letters actions status"
+      "leaders log     ad"
+      "footer  footer  footer";
+  }
+}</code></pre>
+
+        <p>
+            On a phone the areas stack in a clear reading order. A tablet
+            places the letters beside the wheel. A monitor adds a column
+            for the scores, a large monitor uses four columns, and a
+            widescreen uses five with the letters and scores as side rails
+            around the game board.
+        </p>
+
+        <p>
+            Two details make this work well. Grid items use
+            <code>min-width: 0</code> so a wide table or row of tiles cannot
+            force a horizontal scroll bar. And because the site's page
+            container is only about 1320px wide, the large and widescreen
+            layouts let the dashboard break out of it and re-center itself,
+            so the extra width is really used:
+        </p>
+
+        <pre><code>#game-shell {
+  --shell-width: min(96vw, 100rem);
+  width: var(--shell-width);
+  margin-left: calc(50% - var(--shell-width) / 2);   /* re-center the wider shell */
+}</code></pre>
+
+        <h3>Flexbox inside the panels</h3>
+
+        <p>
+            Inside a panel, content flows in one direction, which is what
+            Flexbox is for. The header lines up its content, the wheel and
+            Solve panels center their controls in a column, the score cards
+            sit in a row that wraps, the current-player panel puts the
+            avatar beside the name, the letter keyboard wraps into as many
+            rows as fit, and each tile centers its letter.
+        </p>
+
+        <pre><code>.letter-options {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.4rem;
+}
+
+.phrase-tile {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}</code></pre>
+
+        <p>
+            Tile sizes use <code>clamp()</code>, so they shrink on the
+            smallest phones and grow on widescreens. That keeps every word
+            on one line without sideways scrolling.
+        </p>
+    </section>
+
+    <section aria-labelledby="a11y-heading">
+        <h2 id="a11y-heading">8. Accessibility and User Preferences</h2>
+
+        <p>
+            Good styling has to work for people using keyboards, screen
+            readers, different color vision, or system settings. We
+            considered:
+        </p>
+
+        <ul>
+            <li>
+                <strong>Semantics first.</strong> The markup uses real
+                headings, <code>section</code> and <code>aside</code>
+                regions labeled with <code>aria-labelledby</code>, real
+                <code>button</code> elements, a table with
+                <code>scope</code> headers, and fieldsets with legends on
+                the Demographics form. CSS can then style the meaning that
+                is already in the HTML. Disabled letters also carry text
+                such as <code>aria-label="B, incorrect guess"</code>.
+            </li>
+            <li>
+                <strong>Visible focus.</strong> Keyboard users can see where
+                they are, because focused buttons get a clear outline.
+            </li>
+            <li>
+                <strong>Feedback without color alone.</strong> A correct
+                letter is green <em>and</em> shows a check mark. An
+                incorrect letter is red <em>and</em> shows a cross, a
+                strikethrough, and a dashed border. The active player has a
+                thick border and a marker, not only a different color.
+            </li>
+            <li>
+                <strong>Touch-friendly sizes.</strong> Buttons and inputs are
+                at least about 44px tall.
+            </li>
+            <li>
+                <strong>Contrast.</strong> Text colors were chosen to stay
+                readable in both modes. The Cancel button fix is an example.
+            </li>
+            <li>
+                <strong>Reduced motion.</strong> The Spin button's pulse and
+                the card hover lift are switched off for visitors who ask
+                their system to reduce motion.
+            </li>
+            <li>
+                <strong>Color scheme.</strong> The site follows the visitor's
+                light or dark preference automatically.
+            </li>
+        </ul>
+
+        <pre><code>#game-shell button:focus-visible {
+  outline: 3px solid #ffffff;
+  outline-offset: 3px;
+}</code></pre>
+
+        <pre><code>&lt;section id="letter-bank" class="game-panel" aria-labelledby="letters-heading"&gt;
+    &lt;h2 id="letters-heading"&gt;Choose a letter&lt;/h2&gt;
+    &lt;button class="incorrect" type="button" disabled
+            aria-label="B, incorrect guess"&gt;B&lt;/button&gt;</code></pre>
+    </section>
+
+    <section aria-labelledby="testing-heading">
+        <h2 id="testing-heading">9. Testing and Refinement with Developer Tools</h2>
+
+        <p>
+            Reading CSS is not enough to know how a page behaves, so we
+            tested in the browser's Developer Tools (F12).
+        </p>
+
+        <ul>
+            <li>
+                <strong>Viewports.</strong> The device toolbar
+                (Ctrl+Shift+M) lets us type exact widths. We checked 375,
+                700, 850, 1100, 1500, and 1900 pixels, and the breakpoints
+                themselves, for example 575 against 576 and 991 against 992.
+                We watched for horizontal scroll bars, cut-off images, and
+                unreachable buttons.
+            </li>
+            <li>
+                <strong>Modes.</strong> The Rendering panel can emulate
+                <code>prefers-color-scheme</code> and
+                <code>prefers-reduced-motion</code>, so each page was viewed
+                in light and dark mode and with motion reduced.
+            </li>
+            <li>
+                <strong>Keyboard.</strong> Pressing Tab through each page
+                confirmed that focus is visible, the order makes sense, and
+                disabled letters are skipped.
+            </li>
+            <li>
+                <strong>Conflicting CSS.</strong> The Styles pane shows every
+                rule that matches an element, with the losing declarations
+                crossed out. Several real problems were solved this way:
+                <ul>
+                    <li>
+                        Tag-helper elements ignoring isolated CSS, which
+                        <code>::deep</code> fixed.
+                    </li>
+                    <li>
+                        A general <code>#game-shell h2</code> rule defeating a
+                        more specific title rule, which a more specific
+                        selector fixed.
+                    </li>
+                    <li>
+                        A shorthand <code>padding</code> on every panel wiping
+                        out the header's extra bottom padding, which was
+                        fixed by raising the header rule's specificity.
+                    </li>
+                </ul>
+            </li>
+            <li>
+                <strong>Grid inspector.</strong> The small grid badge next to
+                <code>display: grid</code> in the Elements panel draws the
+                grid lines and area names on the page, which made it easy to
+                confirm each layout.
+            </li>
+        </ul>
+
+        <p>
+            The pattern is the same each time: change one thing, look at it
+            at several sizes and in both modes, and use the Styles pane to
+            understand any surprise before fixing it.
+        </p>
+    </section>
+
+    <section aria-labelledby="css-summary-heading">
+        <h2 id="css-summary-heading">Summary</h2>
+
+        <p>
+            CSS controls both the style and the layout of a page. Survey
+            Says combines Bootstrap's classes, site-wide variables in
+            <code>site.css</code>, and per-page CSS isolation files.
+            <code>color-scheme</code> and <code>light-dark()</code> give the
+            whole site light and dark modes from one set of variables.
+            Mobile-first media queries, CSS Grid for the page regions, and
+            Flexbox inside each region let the Spin and Spell dashboard
+            adapt from a phone to a widescreen display. Semantic HTML, visible focus,
+            feedback that does not depend on color, and reduced-motion
+            support keep that styling usable for everyone, and Developer
+            Tools let us verify all of it instead of guessing.
+        </p>
+    </section>
+</article>
