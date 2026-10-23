@@ -7,335 +7,378 @@
     ViewData["Title"] = "Edit Demographics";
 }
 
-<h1>Edit Demographics</h1>
+@* demographics-edit is the page wrapper: Edit.cshtml.css hangs its styles on it. *@
+<div class="demographics-edit">
 
-<p>
-    Survey Says asks demographic questions so it can compare how different
-    groups of people answer survey questions. Required fields help create
-    useful survey groups. Encouraged and very optional questions may be skipped.
-</p>
+    <header class="page-header rounded-3 mb-4">
+        <p class="eyebrow mb-1">Your profile</p>
+        <h1 class="mb-2">Edit Demographics</h1>
 
-<p>
-    See the
-    <a asp-controller="Home" asp-action="Privacy">Privacy page</a>
-    for details about how this information is collected, used, and stored.
-</p>
-
-<form asp-action="Edit" method="post">
-    <div asp-validation-summary="ModelOnly"
-         class="text-danger"
-         role="alert"></div>
-
-    <fieldset class="border rounded p-3 mb-3">
-        <legend>Core Information</legend>
-
-        <div class="mb-3">
-            <label for="BirthYear" class="form-label">Birth year</label>
-            <input type="number"
-                   id="BirthYear"
-                   name="BirthYear"
-                   value="@Model.BirthYear"
-                   class="form-control" />
-            <span asp-validation-for="BirthYear"
-                  class="text-danger"></span>
-        </div>
-
-        <div class="mb-3">
-            <label for="Country" class="form-label">Country</label>
-            <input type="text"
-                   id="Country"
-                   name="Country"
-                   value="@Model.Country"
-                   class="form-control" />
-            <span asp-validation-for="Country"
-                  class="text-danger"></span>
-        </div>
-
-                <div class="mb-3">
-            <label asp-for="EducationLevel" class="form-label"></label>
-            <select asp-for="EducationLevel"
-                    asp-items="Html.GetEnumSelectList<SurveySays.Models.ViewModels.EducationLevel>()"
-                    class="form-select">
-                <option value="">Choose an option</option>
-            </select>
-            <span asp-validation-for="EducationLevel"
-                  class="text-danger"></span>
-        </div>
-
-        <div class="mb-3">
-            <label asp-for="HairColor" class="form-label"></label>
-            <select asp-for="HairColor"
-                    asp-items="Html.GetEnumSelectList<SurveySays.Models.ViewModels.HairColor>()"
-                    class="form-select">
-                <option value="">Choose an option</option>
-            </select>
-            <span asp-validation-for="HairColor"
-                  class="text-danger"></span>
-        </div>
-    </fieldset>
-
-    <fieldset class="border rounded p-3 mb-3">
-        <legend>Current Location and Living</legend>
-
-        <div class="mb-3">
-            <label asp-for="Region" class="form-label"></label>
-            <input asp-for="Region" class="form-control" />
-            <span asp-validation-for="Region"
-                  class="text-danger"></span>
-        </div>
-
-        <div class="mb-3">
-            <label asp-for="CommunityType" class="form-label"></label>
-            <select asp-for="CommunityType"
-                    asp-items="Html.GetEnumSelectList<SurveySays.Models.ViewModels.CommunityType>()"
-                    class="form-select">
-                <option value="">Choose an option</option>
-            </select>
-            <span asp-validation-for="CommunityType"
-                  class="text-danger"></span>
-        </div>
-
-        <div class="mb-3">
-            <label asp-for="CountriesLivedIn" class="form-label"></label>
-            <input asp-for="CountriesLivedIn" class="form-control" />
-            <span asp-validation-for="CountriesLivedIn"
-                  class="text-danger"></span>
-        </div>
-
-        <div class="mb-3">
-            <label asp-for="IsPetPerson" class="form-label"></label>
-            <select asp-for="IsPetPerson" class="form-select">
-                <option value="">Choose an option</option>
-                <option value="true">Yes</option>
-                <option value="false">No</option>
-            </select>
-        </div>
-
-        <div class="mb-3">
-            <label asp-for="NumberOfSiblings" class="form-label"></label>
-            <input asp-for="NumberOfSiblings" class="form-control" />
-            <span asp-validation-for="NumberOfSiblings"
-                  class="text-danger"></span>
-        </div>
-
-        <div class="mb-3">
-            <label asp-for="BirthOrder" class="form-label"></label>
-            <select asp-for="BirthOrder"
-                    asp-items="Html.GetEnumSelectList<SurveySays.Models.ViewModels.BirthOrder>()"
-                    class="form-select">
-                <option value="">Choose an option</option>
-            </select>
-            <span asp-validation-for="BirthOrder"
-                  class="text-danger"></span>
-        </div>
-
-        <div class="mb-3">
-            <label asp-for="PrimaryTransportation" class="form-label"></label>
-            <select asp-for="PrimaryTransportation"
-                    asp-items="Html.GetEnumSelectList<SurveySays.Models.ViewModels.TransportationMethod>()"
-                    class="form-select">
-                <option value="">Choose an option</option>
-            </select>
-            <span asp-validation-for="PrimaryTransportation"
-                  class="text-danger"></span>
-        </div>
-    </fieldset>
-
-    <fieldset class="border rounded p-3 mb-3">
-        <legend>Education and Work Experience</legend>
-
-        <div class="mb-3">
-            <label asp-for="IsCurrentlyStudent" class="form-label"></label>
-            <select asp-for="IsCurrentlyStudent" class="form-select">
-                <option value="">Choose an option</option>
-                <option value="true">Yes</option>
-                <option value="false">No</option>
-            </select>
-        </div>
-
-        <div class="mb-3">
-            <label asp-for="FieldOfStudy" class="form-label"></label>
-            <input asp-for="FieldOfStudy" class="form-control" />
-        </div>
-
-        <div class="mb-3">
-            <label asp-for="HasHadPartTimeJob" class="form-label"></label>
-            <select asp-for="HasHadPartTimeJob" class="form-select">
-                <option value="">Choose an option</option>
-                <option value="true">Yes</option>
-                <option value="false">No</option>
-            </select>
-        </div>
-
-        <div class="mb-3">
-            <label asp-for="HasHadFullTimeJob" class="form-label"></label>
-            <select asp-for="HasHadFullTimeJob" class="form-select">
-                <option value="">Choose an option</option>
-                <option value="true">Yes</option>
-                <option value="false">No</option>
-            </select>
-        </div>
-
-        <div class="mb-3">
-            <label asp-for="YearsWorkedFullTime" class="form-label"></label>
-            <input asp-for="YearsWorkedFullTime" class="form-control" />
-            <span asp-validation-for="YearsWorkedFullTime"
-                  class="text-danger"></span>
-        </div>
-
-        <div class="mb-3">
-            <label asp-for="Retired" class="form-label"></label>
-            <select asp-for="Retired" class="form-select">
-                <option value="">Choose an option</option>
-                <option value="true">Yes</option>
-                <option value="false">No</option>
-            </select>
-        </div>
-    </fieldset>
-
-    <fieldset class="border rounded p-3 mb-3">
-        <legend>Technology and Personal Characteristics</legend>
-
-        <div class="mb-3">
-            <label asp-for="ComputerOperatingSystem" class="form-label"></label>
-            <select asp-for="ComputerOperatingSystem"
-                    asp-items="Html.GetEnumSelectList<SurveySays.Models.ViewModels.OperatingSystemType>()"
-                    class="form-select">
-                <option value="">Choose an option</option>
-            </select>
-            <span asp-validation-for="ComputerOperatingSystem"
-                  class="text-danger"></span>
-        </div>
-
-        <div class="mb-3">
-            <label asp-for="PhoneType" class="form-label"></label>
-            <select asp-for="PhoneType"
-                    asp-items="Html.GetEnumSelectList<SurveySays.Models.ViewModels.PhoneType>()"
-                    class="form-select">
-                <option value="">Choose an option</option>
-            </select>
-            <span asp-validation-for="PhoneType"
-                  class="text-danger"></span>
-        </div>
-
-        <div class="mb-3">
-            <label asp-for="Gamer" class="form-label"></label>
-            <select asp-for="Gamer" class="form-select">
-                <option value="">Choose an option</option>
-                <option value="true">Yes</option>
-                <option value="false">No</option>
-            </select>
-        </div>
-
-        <div class="mb-3">
-            <label asp-for="Handedness" class="form-label"></label>
-            <select asp-for="Handedness"
-                    asp-items="Html.GetEnumSelectList<SurveySays.Models.ViewModels.Handedness>()"
-                    class="form-select">
-                <option value="">Choose an option</option>
-            </select>
-            <span asp-validation-for="Handedness"
-                  class="text-danger"></span>
-        </div>
-    </fieldset>
-
-    <fieldset class="border rounded p-3 mb-3">
-        <legend>Personality and Habits</legend>
-
-        <div class="mb-3">
-            <label asp-for="MorningNightPreference" class="form-label"></label>
-            <select asp-for="MorningNightPreference"
-                    asp-items="Html.GetEnumSelectList<SurveySays.Models.ViewModels.MorningNightPreference>()"
-                    class="form-select">
-                <option value="">Choose an option</option>
-            </select>
-            <span asp-validation-for="MorningNightPreference"
-                  class="text-danger"></span>
-        </div>
-
-        <div class="mb-3">
-            <label asp-for="RiskTolerance" class="form-label"></label>
-            <select asp-for="RiskTolerance"
-                    asp-items="Html.GetEnumSelectList<SurveySays.Models.ViewModels.RiskTolerance>()"
-                    class="form-select">
-                <option value="">Choose an option</option>
-            </select>
-            <span asp-validation-for="RiskTolerance"
-                  class="text-danger"></span>
-        </div>
-
-        <div class="mb-3">
-            <label asp-for="PlanningStyle" class="form-label"></label>
-            <select asp-for="PlanningStyle"
-                    asp-items="Html.GetEnumSelectList<SurveySays.Models.ViewModels.PlanningStyle>()"
-                    class="form-select">
-                <option value="">Choose an option</option>
-            </select>
-            <span asp-validation-for="PlanningStyle"
-                  class="text-danger"></span>
-        </div>
-    </fieldset>
-
-    <fieldset class="border rounded p-3 mb-3">
-        <legend>Very Optional Information</legend>
-
-        <p>
-            These questions are personal and may be skipped.
+        <p class="text-body-secondary mb-0">
+            Survey Says asks demographic questions so it can compare how different
+            groups of people answer survey questions. Required fields help create
+            useful survey groups. Encouraged and very optional questions may be skipped.
         </p>
+    </header>
 
-        <div class="mb-3">
-            <label asp-for="FamilyFinancialSituation" class="form-label"></label>
-            <select asp-for="FamilyFinancialSituation"
-                    asp-items="Html.GetEnumSelectList<SurveySays.Models.ViewModels.FinancialSituation>()"
-                    class="form-select">
-                <option value="">Choose an option</option>
-            </select>
-            <span asp-validation-for="FamilyFinancialSituation"
-                  class="text-danger"></span>
+    <div class="alert alert-info" role="note">
+        See the
+        <a asp-controller="Home" asp-action="Privacy" class="alert-link">Privacy page</a>
+        for details about how this information is collected, used, and stored.
+    </div>
+
+    <form asp-action="Edit" method="post">
+        <div asp-validation-summary="ModelOnly"
+             class="text-danger"
+             role="alert"></div>
+
+        <fieldset class="card mb-4">
+            <legend class="card-header">Core Information</legend>
+            <div class="card-body">
+                <div class="row g-3">
+
+                    <div class="col-12 col-md-6">
+                        <label for="BirthYear" class="form-label">Birth year</label>
+                        <input type="number"
+                               id="BirthYear"
+                               name="BirthYear"
+                               value="@Model.BirthYear"
+                               class="form-control" />
+                        <span asp-validation-for="BirthYear"
+                              class="text-danger"></span>
+                    </div>
+
+                    <div class="col-12 col-md-6">
+                        <label for="Country" class="form-label">Country</label>
+                        <input type="text"
+                               id="Country"
+                               name="Country"
+                               value="@Model.Country"
+                               class="form-control" />
+                        <span asp-validation-for="Country"
+                              class="text-danger"></span>
+                    </div>
+
+                    <div class="col-12 col-md-6">
+                        <label asp-for="EducationLevel" class="form-label"></label>
+                        <select asp-for="EducationLevel"
+                                asp-items="Html.GetEnumSelectList<SurveySays.Models.ViewModels.EducationLevel>()"
+                                class="form-select">
+                            <option value="">Choose an option</option>
+                        </select>
+                        <span asp-validation-for="EducationLevel"
+                              class="text-danger"></span>
+                    </div>
+
+                    <div class="col-12 col-md-6">
+                        <label asp-for="HairColor" class="form-label"></label>
+                        <select asp-for="HairColor"
+                                asp-items="Html.GetEnumSelectList<SurveySays.Models.ViewModels.HairColor>()"
+                                class="form-select">
+                            <option value="">Choose an option</option>
+                        </select>
+                        <span asp-validation-for="HairColor"
+                              class="text-danger"></span>
+                    </div>
+
+                </div>
+            </div>
+        </fieldset>
+
+        <fieldset class="card mb-4">
+            <legend class="card-header">Current Location and Living</legend>
+            <div class="card-body">
+                <div class="row g-3">
+
+                    <div class="col-12 col-md-6">
+                        <label asp-for="Region" class="form-label"></label>
+                        <input asp-for="Region" class="form-control" />
+                        <span asp-validation-for="Region"
+                              class="text-danger"></span>
+                    </div>
+
+                    <div class="col-12 col-md-6">
+                        <label asp-for="CommunityType" class="form-label"></label>
+                        <select asp-for="CommunityType"
+                                asp-items="Html.GetEnumSelectList<SurveySays.Models.ViewModels.CommunityType>()"
+                                class="form-select">
+                            <option value="">Choose an option</option>
+                        </select>
+                        <span asp-validation-for="CommunityType"
+                              class="text-danger"></span>
+                    </div>
+
+                    <div class="col-12 col-md-6">
+                        <label asp-for="CountriesLivedIn" class="form-label"></label>
+                        <input asp-for="CountriesLivedIn" class="form-control" />
+                        <span asp-validation-for="CountriesLivedIn"
+                              class="text-danger"></span>
+                    </div>
+
+                    <div class="col-12 col-md-6">
+                        <label asp-for="IsPetPerson" class="form-label"></label>
+                        <select asp-for="IsPetPerson" class="form-select">
+                            <option value="">Choose an option</option>
+                            <option value="true">Yes</option>
+                            <option value="false">No</option>
+                        </select>
+                    </div>
+
+                    <div class="col-12 col-md-6">
+                        <label asp-for="NumberOfSiblings" class="form-label"></label>
+                        <input asp-for="NumberOfSiblings" class="form-control" />
+                        <span asp-validation-for="NumberOfSiblings"
+                              class="text-danger"></span>
+                    </div>
+
+                    <div class="col-12 col-md-6">
+                        <label asp-for="BirthOrder" class="form-label"></label>
+                        <select asp-for="BirthOrder"
+                                asp-items="Html.GetEnumSelectList<SurveySays.Models.ViewModels.BirthOrder>()"
+                                class="form-select">
+                            <option value="">Choose an option</option>
+                        </select>
+                        <span asp-validation-for="BirthOrder"
+                              class="text-danger"></span>
+                    </div>
+
+                    <div class="col-12 col-md-6">
+                        <label asp-for="PrimaryTransportation" class="form-label"></label>
+                        <select asp-for="PrimaryTransportation"
+                                asp-items="Html.GetEnumSelectList<SurveySays.Models.ViewModels.TransportationMethod>()"
+                                class="form-select">
+                            <option value="">Choose an option</option>
+                        </select>
+                        <span asp-validation-for="PrimaryTransportation"
+                              class="text-danger"></span>
+                    </div>
+
+                </div>
+            </div>
+        </fieldset>
+
+        <fieldset class="card mb-4">
+            <legend class="card-header">Education and Work Experience</legend>
+            <div class="card-body">
+                <div class="row g-3">
+
+                    <div class="col-12 col-md-6">
+                        <label asp-for="IsCurrentlyStudent" class="form-label"></label>
+                        <select asp-for="IsCurrentlyStudent" class="form-select">
+                            <option value="">Choose an option</option>
+                            <option value="true">Yes</option>
+                            <option value="false">No</option>
+                        </select>
+                    </div>
+
+                    <div class="col-12 col-md-6">
+                        <label asp-for="FieldOfStudy" class="form-label"></label>
+                        <input asp-for="FieldOfStudy" class="form-control" />
+                    </div>
+
+                    <div class="col-12 col-md-6">
+                        <label asp-for="HasHadPartTimeJob" class="form-label"></label>
+                        <select asp-for="HasHadPartTimeJob" class="form-select">
+                            <option value="">Choose an option</option>
+                            <option value="true">Yes</option>
+                            <option value="false">No</option>
+                        </select>
+                    </div>
+
+                    <div class="col-12 col-md-6">
+                        <label asp-for="HasHadFullTimeJob" class="form-label"></label>
+                        <select asp-for="HasHadFullTimeJob" class="form-select">
+                            <option value="">Choose an option</option>
+                            <option value="true">Yes</option>
+                            <option value="false">No</option>
+                        </select>
+                    </div>
+
+                    <div class="col-12 col-md-6">
+                        <label asp-for="YearsWorkedFullTime" class="form-label"></label>
+                        <input asp-for="YearsWorkedFullTime" class="form-control" />
+                        <span asp-validation-for="YearsWorkedFullTime"
+                              class="text-danger"></span>
+                    </div>
+
+                    <div class="col-12 col-md-6">
+                        <label asp-for="Retired" class="form-label"></label>
+                        <select asp-for="Retired" class="form-select">
+                            <option value="">Choose an option</option>
+                            <option value="true">Yes</option>
+                            <option value="false">No</option>
+                        </select>
+                    </div>
+
+                </div>
+            </div>
+        </fieldset>
+
+        <fieldset class="card mb-4">
+            <legend class="card-header">Technology and Personal Characteristics</legend>
+            <div class="card-body">
+                <div class="row g-3">
+
+                    <div class="col-12 col-md-6">
+                        <label asp-for="ComputerOperatingSystem" class="form-label"></label>
+                        <select asp-for="ComputerOperatingSystem"
+                                asp-items="Html.GetEnumSelectList<SurveySays.Models.ViewModels.OperatingSystemType>()"
+                                class="form-select">
+                            <option value="">Choose an option</option>
+                        </select>
+                        <span asp-validation-for="ComputerOperatingSystem"
+                              class="text-danger"></span>
+                    </div>
+
+                    <div class="col-12 col-md-6">
+                        <label asp-for="PhoneType" class="form-label"></label>
+                        <select asp-for="PhoneType"
+                                asp-items="Html.GetEnumSelectList<SurveySays.Models.ViewModels.PhoneType>()"
+                                class="form-select">
+                            <option value="">Choose an option</option>
+                        </select>
+                        <span asp-validation-for="PhoneType"
+                              class="text-danger"></span>
+                    </div>
+
+                    <div class="col-12 col-md-6">
+                        <label asp-for="Gamer" class="form-label"></label>
+                        <select asp-for="Gamer" class="form-select">
+                            <option value="">Choose an option</option>
+                            <option value="true">Yes</option>
+                            <option value="false">No</option>
+                        </select>
+                    </div>
+
+                    <div class="col-12 col-md-6">
+                        <label asp-for="Handedness" class="form-label"></label>
+                        <select asp-for="Handedness"
+                                asp-items="Html.GetEnumSelectList<SurveySays.Models.ViewModels.Handedness>()"
+                                class="form-select">
+                            <option value="">Choose an option</option>
+                        </select>
+                        <span asp-validation-for="Handedness"
+                              class="text-danger"></span>
+                    </div>
+
+                </div>
+            </div>
+        </fieldset>
+
+        <fieldset class="card mb-4">
+            <legend class="card-header">Personality and Habits</legend>
+            <div class="card-body">
+                <div class="row g-3">
+
+                    <div class="col-12 col-md-6">
+                        <label asp-for="MorningNightPreference" class="form-label"></label>
+                        <select asp-for="MorningNightPreference"
+                                asp-items="Html.GetEnumSelectList<SurveySays.Models.ViewModels.MorningNightPreference>()"
+                                class="form-select">
+                            <option value="">Choose an option</option>
+                        </select>
+                        <span asp-validation-for="MorningNightPreference"
+                              class="text-danger"></span>
+                    </div>
+
+                    <div class="col-12 col-md-6">
+                        <label asp-for="RiskTolerance" class="form-label"></label>
+                        <select asp-for="RiskTolerance"
+                                asp-items="Html.GetEnumSelectList<SurveySays.Models.ViewModels.RiskTolerance>()"
+                                class="form-select">
+                            <option value="">Choose an option</option>
+                        </select>
+                        <span asp-validation-for="RiskTolerance"
+                              class="text-danger"></span>
+                    </div>
+
+                    <div class="col-12 col-md-6">
+                        <label asp-for="PlanningStyle" class="form-label"></label>
+                        <select asp-for="PlanningStyle"
+                                asp-items="Html.GetEnumSelectList<SurveySays.Models.ViewModels.PlanningStyle>()"
+                                class="form-select">
+                            <option value="">Choose an option</option>
+                        </select>
+                        <span asp-validation-for="PlanningStyle"
+                              class="text-danger"></span>
+                    </div>
+
+                </div>
+            </div>
+        </fieldset>
+
+        <fieldset class="card mb-4">
+            <legend class="card-header">
+                Very Optional Information
+                <span class="badge text-bg-secondary ms-2">Optional</span>
+            </legend>
+            <div class="card-body">
+                <p class="text-body-secondary">
+                    These questions are personal and may be skipped.
+                </p>
+
+                <div class="row g-3">
+
+                    <div class="col-12 col-md-6">
+                        <label asp-for="FamilyFinancialSituation" class="form-label"></label>
+                        <select asp-for="FamilyFinancialSituation"
+                                asp-items="Html.GetEnumSelectList<SurveySays.Models.ViewModels.FinancialSituation>()"
+                                class="form-select">
+                            <option value="">Choose an option</option>
+                        </select>
+                        <span asp-validation-for="FamilyFinancialSituation"
+                              class="text-danger"></span>
+                    </div>
+
+                    <div class="col-12 col-md-6">
+                        <label asp-for="RelationshipStatus" class="form-label"></label>
+                        <select asp-for="RelationshipStatus"
+                                asp-items="Html.GetEnumSelectList<SurveySays.Models.ViewModels.RelationshipStatus>()"
+                                class="form-select">
+                            <option value="">Choose an option</option>
+                        </select>
+                        <span asp-validation-for="RelationshipStatus"
+                              class="text-danger"></span>
+                    </div>
+
+                    <div class="col-12 col-md-6">
+                        <label asp-for="Gender" class="form-label"></label>
+                        <select asp-for="Gender"
+                                asp-items="Html.GetEnumSelectList<SurveySays.Models.ViewModels.Gender>()"
+                                class="form-select">
+                            <option value="">Choose an option</option>
+                        </select>
+                        <span asp-validation-for="Gender"
+                              class="text-danger"></span>
+                    </div>
+
+                    <div class="col-12 col-md-6">
+                        <label asp-for="PoliticalLeaning" class="form-label"></label>
+                        <select asp-for="PoliticalLeaning"
+                                asp-items="Html.GetEnumSelectList<SurveySays.Models.ViewModels.PoliticalLeaning>()"
+                                class="form-select">
+                            <option value="">Choose an option</option>
+                        </select>
+                        <span asp-validation-for="PoliticalLeaning"
+                              class="text-danger"></span>
+                    </div>
+
+                </div>
+            </div>
+        </fieldset>
+
+        <div class="form-actions d-flex justify-content-between align-items-center gap-3 rounded-3 p-3">
+            <a asp-action="Index" class="btn btn-outline-secondary">
+                Cancel
+            </a>
+
+            <button type="submit" class="btn btn-primary">
+                Save demographic information
+            </button>
         </div>
+    </form>
 
-        <div class="mb-3">
-            <label asp-for="RelationshipStatus" class="form-label"></label>
-            <select asp-for="RelationshipStatus"
-                    asp-items="Html.GetEnumSelectList<SurveySays.Models.ViewModels.RelationshipStatus>()"
-                    class="form-select">
-                <option value="">Choose an option</option>
-            </select>
-            <span asp-validation-for="RelationshipStatus"
-                  class="text-danger"></span>
-        </div>
-
-        <div class="mb-3">
-            <label asp-for="Gender" class="form-label"></label>
-            <select asp-for="Gender"
-                    asp-items="Html.GetEnumSelectList<SurveySays.Models.ViewModels.Gender>()"
-                    class="form-select">
-                <option value="">Choose an option</option>
-            </select>
-            <span asp-validation-for="Gender"
-                  class="text-danger"></span>
-        </div>
-
-        <div class="mb-3">
-            <label asp-for="PoliticalLeaning" class="form-label"></label>
-            <select asp-for="PoliticalLeaning"
-                    asp-items="Html.GetEnumSelectList<SurveySays.Models.ViewModels.PoliticalLeaning>()"
-                    class="form-select">
-                <option value="">Choose an option</option>
-            </select>
-            <span asp-validation-for="PoliticalLeaning"
-                  class="text-danger"></span>
-        </div>
-    </fieldset>
-
-    <button type="submit" class="btn btn-primary">
-        Save demographic information
-    </button>
-
-    <a asp-action="Index" class="btn btn-secondary">
-        Cancel
-    </a>
-</form>
+</div>
 
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />

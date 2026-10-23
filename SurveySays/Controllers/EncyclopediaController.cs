@@ -63,5 +63,36 @@ namespace SurveySays.Controllers
         {
             return View();
         }
+
+        /// <summary>
+        /// Displays the Spin and Spell game dashboard as plain, unstyled
+        /// HTML (the starting point for the CSS assignment).
+        /// </summary>
+        /// <returns>The Spin and Spell starter view.</returns>
+        public IActionResult SpinOrSpellStarter()
+        {
+            return View();
+        }
+
+        /// <summary>
+        /// Displays the Spin and Spell dashboard styled with manual CSS
+        /// only (colors, fonts, spacing), without Grid or Flexbox layout.
+        /// </summary>
+        /// <returns>The style-only Spin and Spell view.</returns>
+        public IActionResult SpinOrSpellStyleOnly()
+        {
+            return View();
+        }
+
+        /// <summary>
+        /// Displays the completed Spin and Spell dashboard, using CSS Grid
+        /// and Flexbox to respond to phone, tablet, desktop, and widescreen
+        /// displays.
+        /// </summary>
+        /// <returns>The responsive Spin and Spell view.</returns>
+        public IActionResult SpinOrSpell()
+        {
+            return View();
+        }
     }
 }
