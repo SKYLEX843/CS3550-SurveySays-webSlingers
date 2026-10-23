@@ -4,7 +4,7 @@
 
 Survey Says is an ASP.NET Core MVC web application created for CS 3550 Web Software Development I at the University of Utah.
 
-The current version demonstrates MVC structure, HTTP request and response flow, form processing, model binding, ViewModels, client-side and server-side validation, accessibility, ASP.NET Core Identity, role-based authorization, Entity Framework Core, PostgreSQL persistence, Google sign-in, user-owned database records, question-management workflows, and production deployment to AWS EC2.
+The current version demonstrates MVC structure, HTTP request and response flow, form processing, model binding, ViewModels, client-side and server-side validation, accessibility, ASP.NET Core Identity, role-based authorization, Entity Framework Core, PostgreSQL persistence, Google sign-in, user-owned database records, question-management workflows, and production deployment to AWS EC2. Assignment 6 adds site-wide dark mode, a restyled Demographics edit page, a responsive Spin and Spell dashboard, and an encyclopedia article on CSS and responsive layout.
 
 ## Team
 
@@ -38,6 +38,8 @@ Assignment 4 added ASP.NET Core Identity, PostgreSQL-backed user accounts, roles
 
 Assignment 5 moves application-owned data into PostgreSQL through Entity Framework Core. Demographic information is now stored separately for each authenticated user rather than in shared static memory. Users with the `user` role can create and manage their own survey questions, while administrators can review questions, manage approval state, view system-wide information that is authorized for administrators, and use an Admin Dashboard. Newly created local and Google accounts are automatically assigned the `user` role.
 
+Assignment 6 focuses on CSS and responsive design. It adds site-wide light and dark modes, restyles the Demographics edit page with Bootstrap and CSS isolation, and builds the Spin and Spell game dashboard three ways: raw HTML, visual styling only, and a fully responsive CSS Grid and Flexbox layout. It also adds an encyclopedia article explaining CSS, dark mode, responsive layout, accessibility, and testing with browser developer tools.
+
 ## Current Pages
 
 - Home — public
@@ -56,6 +58,11 @@ Assignment 5 moves application-owned data into PostgreSQL through Entity Framewo
   - How a Web Request Reaches an ASP.NET Core Application
   - Overview of Publishing Steps
   - Authentication, Authorization, and ASP.NET Core Identity
+  - CSS, Layout, and Responsive Design
+- Spin and Spell (any authenticated user; reached from the CSS article or by URL)
+  - `/Encyclopedia/SpinOrSpellStarter` — raw HTML
+  - `/Encyclopedia/SpinOrSpellStyleOnly` — visual styling only
+  - `/Encyclopedia/SpinOrSpell` — responsive layout
 - Register / Login / Logout / Manage Account — ASP.NET Core Identity
 
 ## Technologies
@@ -67,6 +74,10 @@ Assignment 5 moves application-owned data into PostgreSQL through Entity Framewo
 - HTML
 - Bootstrap
 - CSS
+- CSS custom properties, `color-scheme`, and `light-dark()`
+- CSS Grid and Flexbox
+- CSS media queries
+- ASP.NET Core CSS isolation
 - JavaScript validation
 - Git and GitHub
 - ASP.NET Core Identity
@@ -946,6 +957,98 @@ Because this project currently uses `EnsureCreated` rather than applying migrati
 
 ---
 
+# Assignment 6 Features
+
+## Site-Wide Dark Mode
+
+`wwwroot/css/site.css` defines the site's colors once, as CSS variables on `:root`, and uses `color-scheme: light dark` with `light-dark()` so the browser picks the correct value for the visitor's system setting.
+
+Bootstrap 5.3's own `--bs-*` color variables are mapped to those site variables so Bootstrap components follow the same light or dark mode. The navigation bar, links, focus rings, and form controls are adjusted so they remain readable in both modes. `_Layout.cshtml.css` also uses the site variables for footer links and borders.
+
+## Demographics Edit Page
+
+The Demographics Edit page was restyled using both Bootstrap classes and personal CSS.
+
+Bootstrap provides the cards, grid (`row`, `col-12 col-md-6`), form classes, alert, badge, buttons, and flex utilities.
+
+`Views/Demographics/Edit.cshtml.css` is a CSS isolation file that adds personal improvements, including:
+
+- a fixed, low-contrast gradient background
+- a header with an accent bar and an "eyebrow" label
+- translucent, rounded, theme-aware cards with a hover lift
+- section titles styled as card headers
+- bold labels and taller, rounded inputs
+- a sticky Save/Cancel action bar
+- a readable Cancel button in dark mode
+- reduced-motion support
+
+Because tag helpers generate labels, inputs, selects, and links without the isolation scope attribute, `::deep` is used for those elements. The page works in both light and dark mode because every color comes from the site variables.
+
+## Spin and Spell Dashboard
+
+The provided Spin and Spell HTML is used unchanged on three pages:
+
+| Page | Purpose |
+| --- | --- |
+| `/Encyclopedia/SpinOrSpellStarter` | Raw HTML with no CSS |
+| `/Encyclopedia/SpinOrSpellStyleOnly` | Manual visual styling only: no Bootstrap classes, Grid, or Flexbox |
+| `/Encyclopedia/SpinOrSpell` | Visual styling plus a responsive Grid and Flexbox layout |
+
+### Style Only
+
+`SpinOrSpellStyleOnly.cshtml.css` gives the game a navy and gold game-show look. The header image is hidden and the marquee is drawn as a CSS background. It styles phrase tiles, letter buttons, the wheel, score cards, the leaderboard, the game log, and the ad panel.
+
+Letter feedback does not depend on color alone: a correct letter shows a check mark, and an incorrect letter shows a cross, a strikethrough, and a dashed border. Buttons have visible focus outlines, and the pulsing Spin button is disabled when the visitor prefers reduced motion.
+
+### Responsive Layout
+
+`SpinOrSpell.cshtml.css` is mobile first. The base rules produce a one-column phone layout, and `min-width` media queries add layouts as space becomes available:
+
+| Display | Rule | Columns |
+| --- | --- | --- |
+| Phone | Base rules | 1 |
+| Tablet | `min-width: 576px` | 2 |
+| Monitor | `min-width: 992px` | 3 |
+| Large monitor | `min-width: 1399px` | 4 |
+| Widescreen | `min-width: 1800px` | 5 |
+
+CSS Grid with named `grid-template-areas` arranges the ten major regions of the dashboard. Flexbox arranges the contents inside each panel, such as the letter buttons, phrase tiles, and score cards. The HTML never changes between layouts.
+
+At 850px wide, the base rules and the 576px rules apply, and the 992px, 1399px, and 1800px rules do not, so the dashboard uses two columns.
+
+### Images
+
+Spin and Spell images are in `wwwroot/images/SpinOrSpell/`:
+
+- `wheel.png`
+- `byte-bites.png`
+- `marquee-accent.png`
+
+## CSS and Layout Encyclopedia Article
+
+The page:
+
+```text
+/Encyclopedia/CssLayout
+```
+
+explains:
+
+- the purpose of CSS: style and layout
+- responsive layout
+- `id` and `class` attributes
+- dark mode with `color-scheme` and `light-dark()`
+- the dark and light edits to the Demographics page
+- how the Demographics edit page uses Bootstrap and personal CSS
+- personal styling of the Spin and Spell dashboard
+- how Grid and Flexbox make the dashboard respond to different display sizes
+- accessibility and user preferences
+- testing and refinement with browser developer tools
+
+The article links to the three Spin and Spell pages and to the Demographics edit page.
+
+---
+
 # Web Encyclopedia
 
 The encyclopedia pages explain important course concepts demonstrated by Survey Says.
@@ -1054,6 +1157,16 @@ The article explains:
 
 The access diagram and table reflect the current Assignment 5 roles and permissions.
 
+## CSS, Layout, and Responsive Design
+
+Path:
+
+```text
+/Encyclopedia/CssLayout
+```
+
+The article explains CSS style and layout, mobile-first responsive design, `id` and `class`, dark mode, the Demographics edit improvements, the Spin and Spell dashboard, Grid and Flexbox, accessibility, and testing with Developer Tools.
+
 ---
 
 # Privacy
@@ -1092,6 +1205,12 @@ Accessibility practices include:
 - descriptive image `alt` text
 - native buttons and controls
 - clear display text for missing optional information
+- visible keyboard focus
+- feedback that does not rely on color alone (check marks, crosses, strikethrough, dashed borders)
+- touch targets of about 44px
+- `prefers-reduced-motion` support
+- `prefers-color-scheme` support for light and dark mode
+- decorative images hidden from assistive technology
 
 ---
 
@@ -1160,10 +1279,13 @@ The shared Views directory contains reusable page components.
 Important examples include:
 
 - `_Layout.cshtml`
+- `_Layout.cshtml.css`
 - `_LoginPartial.cshtml`
 - `_ValidationScriptsPartial.cshtml`
 
 `_Layout.cshtml` provides the common page structure and navigation.
+
+`_Layout.cshtml.css` is the CSS isolation file for the layout.
 
 `_LoginPartial.cshtml` provides the Identity login/account controls.
 
@@ -1244,6 +1366,21 @@ Contains static files served directly to the browser, including:
 - Bootstrap resources
 - site images
 - encyclopedia diagrams
+
+## CSS Isolation Files
+
+Some Views have a matching `.cshtml.css` file in the same folder. ASP.NET Core adds a unique scope attribute to that View's elements and rewrites the selectors so the rules apply only to that View. The styles are bundled into `SurveySays.styles.css` at build time.
+
+Examples:
+
+- `Views/Demographics/Edit.cshtml.css`
+- `Views/Encyclopedia/SpinOrSpellStyleOnly.cshtml.css`
+- `Views/Encyclopedia/SpinOrSpell.cshtml.css`
+- `Views/Shared/_Layout.cshtml.css`
+
+## `wwwroot/images/SpinOrSpell/`
+
+Contains the wheel, marquee, and advertisement images used by the Spin and Spell pages.
 
 ## `wwwroot/images/Encyclopedia/`
 
@@ -1417,6 +1554,7 @@ The team worked together across the assignments on:
 - user-owned database data
 - question workflows
 - administrator workflows
+- CSS, dark mode, and responsive layout
 - testing and debugging
 - documentation
 
@@ -1436,7 +1574,7 @@ Each student separately configures and maintains their own production infrastruc
 
 # AI Usage
 
-AI tools, including ChatGPT, were used as development and learning aids.
+AI tools, including ChatGPT and Claude, were used as development and learning aids.
 
 AI assistance included:
 
@@ -1451,6 +1589,8 @@ AI assistance included:
 - reviewing question CRUD behavior
 - checking administrator workflows
 - explaining deployment commands
+- explaining CSS Grid, Flexbox, media queries, CSS isolation, and dark mode
+- reviewing responsive layouts at different viewport widths
 - reviewing documentation
 - helping identify mismatches between assignment requirements and application behavior
 
@@ -1462,7 +1602,7 @@ Both students are responsible for understanding the submitted code and being abl
 
 # Known Problems / Incomplete Requirements
 
-At the time of submission, no known major Assignment 5 workflow requirements are intentionally left incomplete.
+At the time of submission, no known major Assignment 6 requirements are intentionally left incomplete.
 
 The application has been tested with:
 
@@ -1478,8 +1618,13 @@ The application has been tested with:
 - submission for review
 - administrator question review
 - database reset and reseeding
+- light and dark mode on every page
+- the Demographics edit page at phone and desktop widths
+- the Spin and Spell responsive layout at 375, 700, 850, 1100, 1500, and 1900 pixels
 
-Package restore may report low-severity NuGet vulnerability warnings for transitive NuGet packages during development. These warnings do not prevent the application from building or running.
+Transitive NuGet packages that reported vulnerability warnings are pinned to patched versions in `SurveySays.csproj`.
+
+The Spin and Spell pages are static layouts. The game is not playable.
 
 ---
 
@@ -1503,5 +1648,7 @@ Before submission, the team verifies that:
 - user-owned data is separated correctly
 - question workflows work
 - administrator workflows work
+- the CSS and Layout article and the three Spin and Spell pages load
+- light and dark mode work
 - HTTPS works
 - the final repository is submitted to GradeScope
