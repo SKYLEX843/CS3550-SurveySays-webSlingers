@@ -1,0 +1,36 @@
+/* ==========================================================================
+   Views/Responses/Index.cshtml.css  -  CSS isolation file for this view only.
+   Colors come from the variables in wwwroot/css/site.css, so every rule
+   works in both light and dark mode.
+   ========================================================================== */
+
+/* Page header: themed surface with an accent bar. */
+.page-header {
+  padding: 1.25rem 1.5rem;
+  border-left: 0.4rem solid var(--accent-color);
+  background: color-mix(in srgb, var(--surface-color) 70%, transparent);
+}
+
+/* Question cards: rounded, themed, with a small lift on hover. */
+.card {
+  border-radius: 1rem;
+  border-color: var(--border-color);
+  background: var(--surface-color);
+  transition: transform 0.18s ease, box-shadow 0.18s ease;
+}
+
+.card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 0.75rem 1.75rem light-dark(rgb(20 29 39 / 14%), rgb(0 0 0 / 45%));
+}
+
+/* Respect people who ask their system to reduce motion. */
+@media (prefers-reduced-motion: reduce) {
+  .card {
+    transition: none;
+  }
+
+  .card:hover {
+    transform: none;
+  }
+}

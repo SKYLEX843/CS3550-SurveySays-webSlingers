@@ -69,6 +69,18 @@
                             </a>
                         </li>
 
+                        @if (User.Identity?.IsAuthenticated == true)
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link text-dark"
+                                   asp-area=""
+                                   asp-controller="Responses"
+                                   asp-action="Index">
+                                    Answer Questions
+                                </a>
+                            </li>
+                        }
+
                         @if (User.IsInRole(RoleNames.User))
                         {
                             <li class="nav-item">

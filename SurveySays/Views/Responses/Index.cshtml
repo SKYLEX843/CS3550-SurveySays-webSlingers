@@ -1,0 +1,90 @@
+@* Daniel Endara Guarderas
+   Prameswara Wardhana *@
+
+@model SurveySays.Models.ViewModels.ResponseIndexViewModel
+
+@{
+    ViewData["Title"] = "Answer Questions";
+}
+
+<div class="responses-page">
+    <header class="page-header rounded-3 mb-4">
+        <h1 class="h2">Answer Questions</h1>
+        <p class="mb-0 text-body-secondary">
+            Pick an approved question and answer it in your own words.
+            You can answer each question once.
+        </p>
+    </header>
+
+    @if (TempData["StatusMessage"] is string message)
+    {
+        <div class="alert alert-success" role="status">@message</div>
+    }
+
+    <section aria-labelledby="open-heading" class="mb-5">
+        <h2 id="open-heading" class="h4 mb-3">Questions waiting for your answer</h2>
+
+        @if (Model.Unanswered.Count == 0)
+        {
+            <div class="alert alert-info">
+                You have answered every approved question. Check back later
+                for new ones.
+            </div>
+        }
+        else
+        {
+            <div class="row row-cols-1 row-cols-md-2 g-3">
+                @foreach (var question in Model.Unanswered)
+                {
+                    <div class="col">
+                        <div class="card h-100">
+                            <div class="card-body d-flex flex-column justify-content-between gap-3">
+                                <p class="card-text fs-5 mb-0">@question.Prompt</p>
+                                <a class="btn btn-primary align-self-start"
+                                   asp-action="Create"
+                                   asp-route-id="@question.QuestionId"
+                                   aria-label="Answer the question: @question.Prompt">
+                                    Answer this question
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+        }
+    </section>
+
+    <section aria-labelledby="answered-heading">
+        <h2 id="answered-heading" class="h4 mb-3">Your answers</h2>
+
+        @if (Model.Answered.Count == 0)
+        {
+            <p class="text-body-secondary">You have not answered any questions yet.</p>
+        }
+        else
+        {
+            <div class="table-responsive">
+                <table class="table table-striped align-middle">
+                    <caption>The questions you have answered</caption>
+                    <thead>
+                        <tr>
+                            <th scope="col">Question</th>
+                            <th scope="col">Your answer</th>
+                            <th scope="col">Submitted</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var answer in Model.Answered)
+                        {
+                            <tr>
+                                <th scope="row" class="fw-normal">@answer.Prompt</th>
+                                <td>@answer.AnswerText</td>
+                                <td class="text-nowrap">@answer.CreatedAtUtc.ToString("yyyy-MM-dd HH:mm") UTC</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </section>
+</div>
