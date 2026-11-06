@@ -1,0 +1,236 @@
+{
+  "users": [
+    {
+      "email": "sample01@surveysays.org",
+      "role": "user"
+    },
+    {
+      "email": "sample02@surveysays.org",
+      "role": "user"
+    },
+    {
+      "email": "sample03@surveysays.org",
+      "role": "user"
+    },
+    {
+      "email": "sample04@surveysays.org",
+      "role": "user"
+    },
+    {
+      "email": "sample05@surveysays.org",
+      "role": "user"
+    },
+    {
+      "email": "sample06@surveysays.org",
+      "role": "user"
+    },
+    {
+      "email": "sample07@surveysays.org",
+      "role": "user"
+    },
+    {
+      "email": "sample08@surveysays.org",
+      "role": "user"
+    },
+    {
+      "email": "sample09@surveysays.org",
+      "role": "user"
+    },
+    {
+      "email": "sample10@surveysays.org",
+      "role": "user"
+    }
+  ],
+  "questions": [
+    {
+      "prompt": "What is your favorite season of the year?",
+      "authorEmail": "jim@surveysays.org",
+      "categories": [
+        "Fall",
+        "Summer",
+        "Winter",
+        "Spring"
+      ],
+      "responses": [
+        {
+          "userEmail": "jim@surveysays.org",
+          "answerText": "Fall",
+          "category": "Fall"
+        },
+        {
+          "userEmail": "jess@surveysays.org",
+          "answerText": "Autumn",
+          "category": null
+        },
+        {
+          "userEmail": "admin@surveysays.org",
+          "answerText": "summer",
+          "category": "Summer"
+        },
+        {
+          "userEmail": "rando@rando.com",
+          "answerText": "Winter",
+          "category": "Winter"
+        },
+        {
+          "userEmail": "sample01@surveysays.org",
+          "answerText": "I love spring!",
+          "category": null
+        },
+        {
+          "userEmail": "sample02@surveysays.org",
+          "answerText": "Falll",
+          "category": null
+        },
+        {
+          "userEmail": "sample03@surveysays.org",
+          "answerText": "Summertime",
+          "category": null
+        },
+        {
+          "userEmail": "sample04@surveysays.org",
+          "answerText": "snowy winter days",
+          "category": null
+        },
+        {
+          "userEmail": "sample05@surveysays.org",
+          "answerText": "Spring",
+          "category": "Spring"
+        },
+        {
+          "userEmail": "sample06@surveysays.org",
+          "answerText": "fall (the leaves!)",
+          "category": null
+        },
+        {
+          "userEmail": "sample07@surveysays.org",
+          "answerText": "Winter holidays",
+          "category": null
+        },
+        {
+          "userEmail": "sample08@surveysays.org",
+          "answerText": "summer",
+          "category": "Summer"
+        }
+      ]
+    },
+    {
+      "prompt": "How many languages do you speak fluently?",
+      "authorEmail": "jess@surveysays.org",
+      "categories": [],
+      "responses": [
+        {
+          "userEmail": "jim@surveysays.org",
+          "answerText": "1",
+          "category": null
+        },
+        {
+          "userEmail": "jess@surveysays.org",
+          "answerText": "One",
+          "category": null
+        },
+        {
+          "userEmail": "admin@surveysays.org",
+          "answerText": "just English",
+          "category": null
+        },
+        {
+          "userEmail": "rando@rando.com",
+          "answerText": "2",
+          "category": null
+        },
+        {
+          "userEmail": "sample01@surveysays.org",
+          "answerText": "two (English and Spanish)",
+          "category": null
+        },
+        {
+          "userEmail": "sample02@surveysays.org",
+          "answerText": "Three",
+          "category": null
+        },
+        {
+          "userEmail": "sample03@surveysays.org",
+          "answerText": "3",
+          "category": null
+        },
+        {
+          "userEmail": "sample04@surveysays.org",
+          "answerText": "I speak four",
+          "category": null
+        },
+        {
+          "userEmail": "sample05@surveysays.org",
+          "answerText": "Only one",
+          "category": null
+        },
+        {
+          "userEmail": "sample06@surveysays.org",
+          "answerText": "2",
+          "category": null
+        }
+      ]
+    },
+    {
+      "prompt": "What is the most important tool in the kitchen?",
+      "authorEmail": "jess@surveysays.org",
+      "categories": [
+        "Knife",
+        "Stove/Oven",
+        "Pan"
+      ],
+      "responses": [
+        {
+          "userEmail": "jim@surveysays.org",
+          "answerText": "Knife",
+          "category": "Knife"
+        },
+        {
+          "userEmail": "jess@surveysays.org",
+          "answerText": "Chef's knife",
+          "category": "Knife"
+        },
+        {
+          "userEmail": "admin@surveysays.org",
+          "answerText": "Knf",
+          "category": "Knife"
+        },
+        {
+          "userEmail": "rando@rando.com",
+          "answerText": "Oven",
+          "category": "Stove/Oven"
+        },
+        {
+          "userEmail": "sample01@surveysays.org",
+          "answerText": "Stove top",
+          "category": "Stove/Oven"
+        },
+        {
+          "userEmail": "sample02@surveysays.org",
+          "answerText": "Frying pan",
+          "category": "Pan"
+        },
+        {
+          "userEmail": "sample03@surveysays.org",
+          "answerText": "cutting board",
+          "category": null
+        },
+        {
+          "userEmail": "sample04@surveysays.org",
+          "answerText": "paring knife",
+          "category": null
+        },
+        {
+          "userEmail": "sample05@surveysays.org",
+          "answerText": "my cast iron skillet",
+          "category": null
+        },
+        {
+          "userEmail": "sample06@surveysays.org",
+          "answerText": "blender",
+          "category": null
+        }
+      ]
+    }
+  ]
+}
