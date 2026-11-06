@@ -1,0 +1,14 @@
+/* Views/Categorization/Index.cshtml.css - isolated styles for the dashboard. */
+
+.page-header {
+  padding: 1.25rem 1.5rem;
+  border-left: 0.4rem solid var(--accent-color);
+  background: color-mix(in srgb, var(--surface-color) 70%, transparent);
+}
+
+/* The table is generated with plain elements, so ::deep is not needed
+   for these, but table cells inherit the themed border color. */
+.summary-table th,
+.summary-table td {
+  border-color: var(--border-color);
+}

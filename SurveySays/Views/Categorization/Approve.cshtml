@@ -1,0 +1,74 @@
+@* Daniel Endara Guarderas
+   Prameswara Wardhana *@
+
+@model SurveySays.Models.ViewModels.ApproveViewModel
+
+@{
+    ViewData["Title"] = "Review AI Proposal";
+}
+
+<div class="approve-page">
+    <header class="page-header rounded-3 mb-4">
+        <p class="eyebrow mb-1">Proposal for</p>
+        <h1 class="h2">@Model.Prompt</h1>
+        <p class="mb-0 text-body-secondary">
+            @Model.TotalResponses response(s), @Model.NewCategoryCount new
+            categor@(Model.NewCategoryCount == 1 ? "y" : "ies").
+            Nothing is saved until you approve. This proposal expires after 20 minutes.
+        </p>
+    </header>
+
+    @if (Model.Warnings.Count > 0)
+    {
+        <div class="alert alert-warning" role="alert">
+            <p class="fw-bold mb-1">Notes about the AI's answer</p>
+            <ul class="mb-0">
+                @foreach (var warning in Model.Warnings)
+                {
+                    <li>@warning</li>
+                }
+            </ul>
+        </div>
+    }
+
+    <div class="row row-cols-1 row-cols-md-2 g-3 mb-4">
+        @foreach (var category in Model.Categories)
+        {
+            <div class="col">
+                <div class="card h-100">
+                    <div class="card-body">
+                        <h2 class="h5 card-title">
+                            @category.Name
+                            @if (category.IsExisting)
+                            {
+                                <span class="badge text-bg-secondary">Existing</span>
+                            }
+                            else
+                            {
+                                <span class="badge text-bg-success">New</span>
+                            }
+                        </h2>
+                        <ul class="mb-0">
+                            @foreach (var response in category.Responses)
+                            {
+                                <li>@response.AnswerText</li>
+                            }
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+
+    <div class="d-flex flex-wrap gap-2">
+        <form asp-action="Accept" method="post">
+            <input type="hidden" name="proposalId" value="@Model.ProposalId" />
+            <button type="submit" class="btn btn-success">Approve and save</button>
+        </form>
+
+        <form asp-action="Reject" method="post">
+            <input type="hidden" name="proposalId" value="@Model.ProposalId" />
+            <button type="submit" class="btn btn-outline-danger">Reject</button>
+        </form>
+    </div>
+</div>

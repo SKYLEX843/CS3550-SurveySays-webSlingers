@@ -1,0 +1,71 @@
+@* Daniel Endara Guarderas
+   Prameswara Wardhana *@
+
+@model List<SurveySays.Models.ViewModels.CategorizationQuestionSummaryViewModel>
+
+@{
+    ViewData["Title"] = "AI Categorization";
+}
+
+<div class="categorization-page">
+    <header class="page-header rounded-3 mb-4">
+        <h1 class="h2">AI Categorization</h1>
+        <p class="mb-0 text-body-secondary">
+            Group free-text responses into canonical categories. The AI only
+            makes a proposal; nothing is saved until you approve it.
+        </p>
+    </header>
+
+    @if (TempData["StatusMessage"] is string status)
+    {
+        <div class="alert alert-success" role="status">@status</div>
+    }
+
+    @if (TempData["ErrorMessage"] is string error)
+    {
+        <div class="alert alert-danger" role="alert">@error</div>
+    }
+
+    @if (Model.Count == 0)
+    {
+        <div class="alert alert-info">There are no approved questions yet.</div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table align-middle summary-table">
+                <caption class="visually-hidden">
+                    Approved questions with their response and category counts
+                </caption>
+                <thead>
+                    <tr>
+                        <th scope="col">Question</th>
+                        <th scope="col" class="text-end">Responses</th>
+                        <th scope="col" class="text-end">Categories</th>
+                        <th scope="col" class="text-end">Categorized</th>
+                        <th scope="col"><span class="visually-hidden">Action</span></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var row in Model)
+                    {
+                        <tr>
+                            <th scope="row" class="fw-normal">@row.Prompt</th>
+                            <td class="text-end">@row.ResponseCount</td>
+                            <td class="text-end">@row.CategoryCount</td>
+                            <td class="text-end">@row.CategorizedCount of @row.ResponseCount</td>
+                            <td class="text-end">
+                                <a class="btn btn-sm btn-primary"
+                                   asp-action="Categorize"
+                                   asp-route-id="@row.QuestionId"
+                                   aria-label="Categorize responses for: @row.Prompt">
+                                    Categorize
+                                </a>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>

@@ -1,0 +1,90 @@
+@* Daniel Endara Guarderas
+   Prameswara Wardhana *@
+
+@model SurveySays.Models.ViewModels.CategorizeViewModel
+
+@{
+    ViewData["Title"] = "Categorize Responses";
+}
+
+<div class="categorize-page">
+    <header class="page-header rounded-3 mb-4">
+        <p class="eyebrow mb-1">Question</p>
+        <h1 class="h2">@Model.Prompt</h1>
+    </header>
+
+    @if (TempData["StatusMessage"] is string status)
+    {
+        <div class="alert alert-success" role="status">@status</div>
+    }
+
+    @if (TempData["ErrorMessage"] is string error)
+    {
+        <div class="alert alert-danger" role="alert">@error</div>
+    }
+
+    <div class="row g-4">
+        <section class="col-12 col-lg-4" aria-labelledby="existing-heading">
+            <h2 id="existing-heading" class="h5">Existing categories</h2>
+
+            @if (Model.ExistingCategories.Count == 0)
+            {
+                <p class="text-body-secondary">None yet. The AI will propose some.</p>
+            }
+            else
+            {
+                <ul class="list-group">
+                    @foreach (var name in Model.ExistingCategories)
+                    {
+                        <li class="list-group-item">@name</li>
+                    }
+                </ul>
+            }
+        </section>
+
+        <section class="col-12 col-lg-8" aria-labelledby="uncat-heading">
+            <h2 id="uncat-heading" class="h5">
+                Uncategorized responses (@Model.UncategorizedResponses.Count)
+            </h2>
+
+            @if (Model.UncategorizedResponses.Count == 0)
+            {
+                <div class="alert alert-info">Every response has a category.</div>
+            }
+            else
+            {
+                @if (Model.UncategorizedResponses.Count > Model.MaxPerRequest)
+                {
+                    <p class="text-body-secondary">
+                        Each request sends up to @Model.MaxPerRequest responses.
+                        Run it again afterwards for the rest.
+                    </p>
+                }
+
+                <ul class="list-group mb-4">
+                    @foreach (var response in Model.UncategorizedResponses)
+                    {
+                        <li class="list-group-item">@response.AnswerText</li>
+                    }
+                </ul>
+
+                <div class="card">
+                    <div class="card-body">
+                        <form asp-action="Categorize" asp-route-id="@Model.QuestionId" method="post">
+                            <div class="mb-3">
+                                <label asp-for="AdminInstructions" class="form-label"></label>
+                                <textarea asp-for="AdminInstructions" class="form-control" rows="3"
+                                          maxlength="500"
+                                          placeholder="For example: use short names and merge spelling variants"></textarea>
+                                <span asp-validation-for="AdminInstructions" class="text-danger"></span>
+                            </div>
+
+                            <button type="submit" class="btn btn-primary">Send for Categorization</button>
+                            <a class="btn btn-outline-secondary" asp-action="Index">Back</a>
+                        </form>
+                    </div>
+                </div>
+            }
+        </section>
+    </div>
+</div>

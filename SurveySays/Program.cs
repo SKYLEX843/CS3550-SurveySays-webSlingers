@@ -5,6 +5,7 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using SurveySays.Data;
 using Microsoft.AspNetCore.HttpOverrides;
+using SurveySays.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -67,6 +68,18 @@ builder.Services.Configure<ForwardedHeadersOptions>(options =>
     options.KnownIPNetworks.Clear();
     options.KnownProxies.Clear();
 });
+
+// NEW (A7): Groq settings (ApiKey, Model, ...) come from the "Groq" section of
+// User Secrets in development and appsettings.Production.json on the server.
+builder.Services.Configure<GroqOptions>(
+    builder.Configuration.GetSection(GroqOptions.SectionName));
+
+// NEW (A7): a typed HttpClient. The factory manages the connections, and the
+// service receives its own HttpClient through constructor injection.
+builder.Services.AddHttpClient<IAiCategorizationService, GroqCategorizationService>();
+
+// NEW (A7): in-memory cache that holds AI proposals until an admin approves.
+builder.Services.AddMemoryCache();
 
 var app = builder.Build();
 

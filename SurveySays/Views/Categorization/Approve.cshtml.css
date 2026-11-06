@@ -1,0 +1,22 @@
+/* Views/Categorization/Approve.cshtml.css - isolated styles. */
+
+.page-header {
+  padding: 1.25rem 1.5rem;
+  border-left: 0.4rem solid var(--accent-color);
+  background: color-mix(in srgb, var(--surface-color) 70%, transparent);
+}
+
+.eyebrow {
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--accent-color);
+}
+
+/* One card per proposed category. */
+.card {
+  border-radius: 1rem;
+  border-color: var(--border-color);
+  background: var(--surface-color);
+}
