@@ -4,7 +4,7 @@
 
 Survey Says is an ASP.NET Core MVC web application created for CS 3550 Web Software Development I at the University of Utah.
 
-The current version demonstrates MVC structure, HTTP request and response flow, form processing, model binding, ViewModels, client-side and server-side validation, accessibility, ASP.NET Core Identity, role-based authorization, Entity Framework Core, PostgreSQL persistence, Google sign-in, user-owned database records, question-management workflows, and production deployment to AWS EC2. Assignment 6 adds site-wide dark mode, a restyled Demographics edit page, a responsive Spin and Spell dashboard, and an encyclopedia article on CSS and responsive layout.
+The current version demonstrates MVC structure, HTTP request and response flow, form processing, model binding, ViewModels, client-side and server-side validation, accessibility, ASP.NET Core Identity, role-based authorization, Entity Framework Core, PostgreSQL persistence, Google sign-in, user-owned database records, question-management workflows, and production deployment to AWS EC2. Assignment 6 adds site-wide dark mode, a restyled Demographics edit page, a responsive Spin and Spell dashboard, and an encyclopedia article on CSS and responsive layout. Assignment 7 adds survey responses, AI-assisted categorization of those responses with the Groq API, and an in-memory approval workflow for the AI's proposals.
 
 ## Team
 
@@ -40,6 +40,8 @@ Assignment 5 moves application-owned data into PostgreSQL through Entity Framewo
 
 Assignment 6 focuses on CSS and responsive design. It adds site-wide light and dark modes, restyles the Demographics edit page with Bootstrap and CSS isolation, and builds the Spin and Spell game dashboard three ways: raw HTML, visual styling only, and a fully responsive CSS Grid and Flexbox layout. It also adds an encyclopedia article explaining CSS, dark mode, responsive layout, accessibility, and testing with browser developer tools.
 
+Assignment 7 lets signed-in users answer approved questions in their own words and lets administrators group those free-text answers into canonical categories with the help of a remote AI service (Groq). The AI only proposes categories; nothing is saved to the database until an administrator approves the proposal.
+
 ## Current Pages
 
 - Home — public
@@ -47,11 +49,16 @@ Assignment 6 focuses on CSS and responsive design. It adds site-wide light and d
 - Privacy — public
 - My Demographics — any authenticated user can view and edit their own information
 - View another user's demographics — admin only
+- Answer Questions — any authenticated user (lists approved questions they have not answered yet)
+- Answer a Question — any authenticated user, once per question
 - My Questions — user role
 - Propose a Question — user role
 - Edit Question — user role for their own unapproved questions
 - Review Questions — admin only
 - Admin Dashboard — admin only
+- AI Categorization dashboard — admin only
+- Categorize Responses — admin only
+- Review AI Proposal (Approve) — admin only
 - Web Encyclopedia — any authenticated user
   - Form Processing
   - HTTP Cycle
@@ -85,6 +92,11 @@ Assignment 6 focuses on CSS and responsive design. It adds site-wide light and d
 - Npgsql Entity Framework Core provider
 - PostgreSQL
 - Google OAuth 2.0
+- Groq API (OpenAI-compatible chat completions)
+- `HttpClient` with typed clients and `IHttpClientFactory`
+- `System.Text.Json`
+- `IOptions<T>` configuration
+- `IMemoryCache`
 - AWS EC2
 - Ubuntu Linux
 - Nginx
@@ -139,19 +151,32 @@ dotnet user-secrets set "Authentication:Google:ClientId" "YOUR_CLIENT_ID"
 dotnet user-secrets set "Authentication:Google:ClientSecret" "YOUR_CLIENT_SECRET"
 ```
 
-7. Build the application:
+7. Configure the Groq API key and model using User Secrets (get a key from the Groq console; `YOUR_GROQ_MODEL_ID` is a model id from Groq's model list):
+
+```bash
+dotnet user-secrets set "Groq:ApiKey" "YOUR_GROQ_API_KEY"
+dotnet user-secrets set "Groq:Model" "YOUR_GROQ_MODEL_ID"
+```
+
+8. Build the application:
 
 ```bash
 dotnet build
 ```
 
-8. Run the application:
+9. Run the application:
 
 ```bash
 dotnet run
 ```
 
-9. Open the URL displayed in the terminal.
+10. Open the URL displayed in the terminal.
+
+If the database was created by an earlier assignment, drop it once so the Assignment 7 tables are created (`EnsureCreated` does not add tables to an existing database):
+
+```bash
+psql -U postgres -h localhost -c 'DROP DATABASE "SurveySays" WITH (FORCE);'
+```
 
 The application initializes the database through Entity Framework Core and seeds the required roles, users, and initial application data.
 
@@ -820,8 +845,9 @@ The database seed process creates the following accounts:
 | `jim@surveysays.org` | user |
 | `jess@surveysays.org` | user |
 | `rando@rando.com` | no role |
+| `sample01@surveysays.org` to `sample10@surveysays.org` | user (added in Assignment 7 from `SeedData/seed-responses.json`) |
 
-All four seeded accounts use:
+All seeded accounts use:
 
 ```text
 xyzzy123
@@ -873,6 +899,8 @@ Handling both paths is necessary because normal registration and external login 
 | Edit/delete unapproved questions | User role |
 | Edit/delete approved questions | Admin only |
 | Approve/unapprove questions | Admin only |
+| Answer approved questions (once each) | Any authenticated user |
+| Categorize responses with AI, approve or reject proposals | Admin only |
 
 The application distinguishes between:
 
@@ -897,6 +925,7 @@ Public navigation includes:
 Authenticated users can see:
 
 - Web Encyclopedia
+- Answer Questions (Assignment 7)
 
 Users in the `user` role can see:
 
@@ -912,6 +941,7 @@ dropdown containing:
 
 - Review Questions
 - Admin Dashboard
+- AI Categorization (Assignment 7)
 
 The demographics link is available from the authenticated user's Identity Profile page.
 
@@ -952,6 +982,8 @@ The seed process creates missing:
 - initial question data
 
 without intentionally creating duplicate seed records every time the application starts.
+
+Assignment 7 adds sample users, extra approved questions, categories, responses, and assignments loaded from `SeedData/seed-responses.json`. They are created only if the database contains no responses yet.
 
 Because this project currently uses `EnsureCreated` rather than applying migrations to an existing schema, the database must be recreated when necessary after incompatible entity/schema changes.
 
@@ -1046,6 +1078,92 @@ explains:
 - testing and refinement with browser developer tools
 
 The article links to the three Spin and Spell pages and to the Demographics edit page.
+
+---
+
+# Assignment 7 Features
+
+Assignment 7 lets signed-in users answer approved survey questions in their own words, and lets an administrator group those free-text answers into canonical categories with the help of a remote AI service (Groq). The AI only **proposes** categories; nothing is written to the database until an administrator approves.
+
+## New Pages
+
+- **Answer Questions** (`/Responses`, any signed-in user): lists approved questions the user has not answered, each linking to a page with a text box. A second list, "Your answers", shows what the user has already submitted (an extra feature beyond the assignment).
+- **AI Categorization** (`/Categorization`, admin only, under Administrator Tools):
+  - Dashboard listing approved questions with total responses, number of categories, and number of categorized responses.
+  - **Categorize** page: the question, its existing categories, its uncategorized responses, an optional box for extra AI instructions, and a "Send for Categorization" button.
+  - **Approve** page: the proposed categories, which responses go into each, whether each category is existing or new, and Approve / Reject buttons.
+
+## New Database Tables
+
+| Table | Purpose |
+|---|---|
+| `Response` | One user's answer to one question. A unique index on (UserId, QuestionId) allows one answer per user per question. |
+| `CanonicalCategory` | A category that belongs to one question. A unique index on (QuestionId, Name) prevents duplicate names within a question. |
+| `ResponseCategoryAssignment` | Links one response to one category. A unique index on ResponseId means a response has at most one approved category, while a category can hold many responses. |
+
+Categories and responses are separate tables so a category name is stored once. Renaming or merging a category changes one row instead of every response, and a typo in one response cannot create a second spelling of the same category. The rule that a response may only be assigned to a category of the *same* question cannot be expressed as a simple foreign key, so it is checked in code when a proposal is approved.
+
+## Seed Data
+
+`SeedData/seed-responses.json` is read by `DbInitializerAndSeeder` and creates ten sample users (`sample01@surveysays.org` through `sample10@surveysays.org`, password `xyzzy123`, role `user`), three approved questions, their categories, 32 responses, and 11 pre-existing category assignments. The administrator's "Reset database" button deletes the database and reseeds it from this file. The main accounts (`admin`, `jim`, `jess`, `rando`) keep their previous roles and passwords. `sample10@surveysays.org` has answered no questions, which is convenient for testing the Answer Questions pages.
+
+## Duplicate Answers
+
+A user can answer a question only once. This is enforced three ways: the Index page hides answered questions, the Create actions (GET and POST) check on the server whether the user already answered (so a hand-crafted HTTP request is also rejected), and a unique database index catches the rare case where two requests arrive at the same moment.
+
+## How a Categorization Request Works
+
+1. The administrator clicks "Send for Categorization".
+2. `CategorizationController` loads, from the database (not from the browser), the question, its existing category names, and only the uncategorized responses, capped at `Groq:MaxResponsesPerRequest` per request (default 40).
+3. `GroqCategorizationService` (a typed `HttpClient`) sends an HTTPS `POST` to Groq's `chat/completions` endpoint with an `Authorization: Bearer` header holding the API key, a system prompt, and the data as JSON. `response_format` is set to `json_object` and `max_completion_tokens` limits the length of the answer.
+4. The reply is parsed in two steps: first Groq's envelope (`choices[0].message.content`), then the JSON the model wrote inside that text, into C# objects.
+5. `CategorizationProposalBuilder` validates the result (see below) and produces a proposal.
+6. The proposal is stored in `IMemoryCache` under `categorization:{proposalId}` (a `Guid.NewGuid().ToString("N")`) for 20 minutes, together with the administrator's ID, and the browser is redirected to the Approve page.
+7. **Approve** revalidates everything against the database and saves all assignments in one `SaveChanges`, then removes the cache entry. **Reject** only removes the cache entry.
+
+## Why We Do Not Trust the AI's Output
+
+The model's answer is treated as untrusted input, like form data:
+
+- Response IDs that were not in the request are ignored, so the AI cannot touch another question's responses.
+- A response placed in several categories is kept only in the first one.
+- Category names are trimmed, must be 1-100 characters, and are matched case-insensitively to existing categories so no duplicates are created.
+- Invalid JSON, an empty answer, or an answer cut off by the token limit (`finish_reason == "length"`) produce a friendly error and change nothing.
+- On approval, the controller checks again that the question is still approved, every response belongs to the question and is still uncategorized, and every existing category still exists. If anything changed, nothing is saved.
+- The prompt tells the model that response text is data, not instructions, which limits prompt-injection attempts from user-submitted text.
+
+## Why IMemoryCache
+
+The proposal must not touch the database before approval, and a proposal is only useful for a short time. A memory cache with a 20-minute expiry holds it without schema changes or cleanup jobs. The trade-off is that proposals are lost if the application restarts or the entry expires; that is treated as a normal condition (the administrator is told the proposal expired and can ask again). Only the administrator who created a proposal can view or approve it.
+
+## Error Handling
+
+The service returns a result object instead of throwing for expected problems: missing configuration, HTTP 401/403 (bad key), HTTP 429 (rate limit, using the `Retry-After` header when present), other HTTP errors, timeouts, network failures, truncated answers, and malformed JSON. Each becomes a message on the dashboard or Categorize page.
+
+## Configuration
+
+The Groq settings live in the `Groq` configuration section: `ApiKey` and `Model` are required; `BaseUrl`, `MaxCompletionTokens`, `Temperature`, `MaxResponsesPerRequest`, and `TimeoutSeconds` have defaults. In development they come from User Secrets; in production from `appsettings.Production.json` on the server. Neither the key nor that file is committed to source control.
+
+```bash
+dotnet user-secrets set "Groq:ApiKey" "YOUR_GROQ_API_KEY"
+dotnet user-secrets set "Groq:Model" "YOUR_GROQ_MODEL_ID"
+```
+
+## Upgrading an Existing Database
+
+`EnsureCreatedAsync` does not add new tables to a database that already exists. To pick up the Assignment 7 tables, drop the database once (locally: `psql -U postgres -h localhost -c 'DROP DATABASE "SurveySays" WITH (FORCE);'`) and start the application, which recreates and reseeds it.
+
+## Assignment 7 Files
+
+- `Models/DbModels/Response.cs`, `CanonicalCategory.cs`, `ResponseCategoryAssignment.cs` - the new entities.
+- `Models/Categorization/CategorizationProposal.cs` - the in-memory proposal stored in the cache.
+- `Models/ViewModels/ResponseIndexViewModel.cs`, `ResponseCreateViewModel.cs`, `CategorizationViewModels.cs` - view models.
+- `Controllers/ResponsesController.cs` - answering questions.
+- `Controllers/CategorizationController.cs` - dashboard, Categorize, Approve, Accept, Reject.
+- `Services/GroqOptions.cs`, `IAiCategorizationService.cs`, `GroqCategorizationService.cs` - the remote AI call.
+- `Services/CategorizationProposalBuilder.cs` - validation of the AI's answer.
+- `Views/Responses/` and `Views/Categorization/` - pages, each with a CSS-isolation file.
+- `SeedData/seed-responses.json` - sample users, questions, categories, responses, and assignments.
 
 ---
 
@@ -1228,6 +1346,7 @@ Responsibilities include:
 - configuring PostgreSQL
 - configuring ASP.NET Core Identity
 - configuring Google authentication
+- configuring the Groq options, typed `HttpClient`, and `IMemoryCache`
 - configuring authentication and authorization middleware
 - configuring routing
 - starting database initialization and seeding
@@ -1255,6 +1374,8 @@ Important controllers include:
 - `QuestionsController`
 - `AdminQuestionsController`
 - `AdminController`
+- `ResponsesController` (Assignment 7)
+- `CategorizationController` (Assignment 7)
 
 ## `Views/`
 
@@ -1301,6 +1422,13 @@ Contains entities persisted through Entity Framework Core, including:
 
 - `Demographic`
 - `Question`
+- `Response`
+- `CanonicalCategory`
+- `ResponseCategoryAssignment`
+
+### `Models/Categorization/`
+
+Contains `CategorizationProposal`, the in-memory object that holds an AI proposal in the cache until an administrator approves or rejects it.
 
 ### `Models/ViewModels/`
 
@@ -1309,9 +1437,23 @@ Contains data structures specifically designed for Views and forms, including:
 - `DemographicViewModel`
 - `QuestionViewModel`
 - `QuestionReviewViewModel`
+- `ResponseIndexViewModel`, `ResponseCreateViewModel`, and the categorization view models
 - demographic enums and related presentation data
 
 This separation prevents the application's web forms from directly exposing or trusting every property of a database entity.
+
+## `Services/`
+
+Contains the AI integration (Assignment 7):
+
+- `GroqOptions` - settings bound from the `Groq` configuration section
+- `IAiCategorizationService` - the interface and request/result records
+- `GroqCategorizationService` - builds the HTTP request, sends the API key, handles errors, and parses JSON into C# objects
+- `CategorizationProposalBuilder` - validates the AI's untrusted answer
+
+## `SeedData/`
+
+Contains `seed-responses.json`, the sample users, questions, categories, responses, and assignments loaded by the seeder.
 
 ## `Data/ApplicationUser.cs`
 
@@ -1374,6 +1516,8 @@ Some Views have a matching `.cshtml.css` file in the same folder. ASP.NET Core a
 Examples:
 
 - `Views/Demographics/Edit.cshtml.css`
+- `Views/Responses/Index.cshtml.css` and `Create.cshtml.css`
+- `Views/Categorization/Index.cshtml.css`, `Categorize.cshtml.css`, and `Approve.cshtml.css`
 - `Views/Encyclopedia/SpinOrSpellStyleOnly.cshtml.css`
 - `Views/Encyclopedia/SpinOrSpell.cshtml.css`
 - `Views/Shared/_Layout.cshtml.css`
@@ -1497,6 +1641,7 @@ admin@surveysays.org
 jim@surveysays.org
 jess@surveysays.org
 rando@rando.com
+sample01@surveysays.org ... sample10@surveysays.org
 ```
 
 Password:
@@ -1523,6 +1668,12 @@ Expected behavior:
 - own demographics available
 - administrator tools unavailable
 - each user sees their own question list
+
+### Sample users (Assignment 7)
+
+- `sample10@surveysays.org` has answered no questions, so the Answer Questions page lists all three open questions
+- `sample09@surveysays.org` has also answered none
+- the others have answered some or all seeded questions
 
 ### Rando
 
@@ -1555,6 +1706,7 @@ The team worked together across the assignments on:
 - question workflows
 - administrator workflows
 - CSS, dark mode, and responsive layout
+- survey responses, AI categorization, and the Groq integration
 - testing and debugging
 - documentation
 
@@ -1568,6 +1720,7 @@ Each student separately configures and maintains their own production infrastruc
 - production PostgreSQL
 - production configuration
 - Google OAuth configuration
+- Groq API key and production configuration
 - HTTPS
 
 ---
@@ -1591,6 +1744,8 @@ AI assistance included:
 - explaining deployment commands
 - explaining CSS Grid, Flexbox, media queries, CSS isolation, and dark mode
 - reviewing responsive layouts at different viewport widths
+- designing the response and category tables, the Groq request, and the validation of the AI's output
+- explaining `HttpClient`, JSON parsing, rate limits, and `IMemoryCache`
 - reviewing documentation
 - helping identify mismatches between assignment requirements and application behavior
 
@@ -1602,7 +1757,7 @@ Both students are responsible for understanding the submitted code and being abl
 
 # Known Problems / Incomplete Requirements
 
-At the time of submission, no known major Assignment 6 requirements are intentionally left incomplete.
+At the time of submission, no known major Assignment 7 requirements are intentionally left incomplete.
 
 The application has been tested with:
 
@@ -1625,6 +1780,14 @@ The application has been tested with:
 Transitive NuGet packages that reported vulnerability warnings are pinned to patched versions in `SurveySays.csproj`.
 
 The Spin and Spell pages are static layouts. The game is not playable.
+
+Assignment 7 limitations:
+
+- Each categorization request sends at most `Groq:MaxResponsesPerRequest` (default 40) uncategorized responses. Larger sets are categorized by running the request again.
+- AI proposals live in `IMemoryCache`; they are lost when the application restarts or after 20 minutes. The administrator simply asks again.
+- The administrator can approve or reject a whole proposal but cannot yet change individual assignments before approving.
+- Groq's free plan has rate limits; when one is hit, a message is shown and nothing is changed.
+- Extra feature: the Answer Questions page also lists the user's own previous answers.
 
 ---
 
@@ -1649,6 +1812,8 @@ Before submission, the team verifies that:
 - question workflows work
 - administrator workflows work
 - the CSS and Layout article and the three Spin and Spell pages load
+- the production database was recreated so the Assignment 7 tables exist
+- the Groq key and model are configured in production and one categorization works
 - light and dark mode work
 - HTTPS works
 - the final repository is submitted to GradeScope
