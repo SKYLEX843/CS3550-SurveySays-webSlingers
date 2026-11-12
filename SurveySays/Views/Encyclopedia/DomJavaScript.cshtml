@@ -1,0 +1,142 @@
+@* Daniel Endara Guarderas
+   Prameswara Wardhana *@
+
+@{
+    ViewData["Title"] = "The DOM and JavaScript";
+}
+
+<article>
+    <header>
+        <h1>The DOM and JavaScript</h1>
+        <p>
+            The browser turns HTML into a tree of objects called the DOM. JavaScript reads and changes
+            that tree so a page can react without a full reload.
+        </p>
+    </header>
+
+    <section>
+        <h2>What Is the DOM?</h2>
+        <p>
+            The Document Object Model represents each element, attribute, and piece of text as a node.
+            The server sends HTML; the browser parses it into the DOM; scripts then work with the DOM,
+            not with the original text.
+        </p>
+        <figure class="my-4">
+            <svg viewBox="0 0 560 230" role="img" aria-labelledby="dom-tree-title dom-tree-desc"
+                 style="width:100%;height:auto;max-width:560px">
+                <title id="dom-tree-title">A small DOM tree</title>
+                <desc id="dom-tree-desc">
+                    The document contains html. html contains body. body contains a select element and a button.
+                    The select contains three option elements.
+                </desc>
+                <g fill="none" stroke="currentColor" stroke-width="2">
+                    <rect x="220" y="5" width="120" height="34" rx="6" />
+                    <rect x="220" y="60" width="120" height="34" rx="6" />
+                    <rect x="90" y="115" width="120" height="34" rx="6" />
+                    <rect x="350" y="115" width="120" height="34" rx="6" />
+                    <rect x="5" y="180" width="110" height="34" rx="6" />
+                    <rect x="125" y="180" width="110" height="34" rx="6" />
+                    <rect x="245" y="180" width="110" height="34" rx="6" />
+                    <path d="M280,39 V60 M280,94 V104 H150 V115 M280,104 H410 V115 M150,149 V160 H60 V180 M150,160 H180 V180 M150,160 H300 V180" />
+                </g>
+                <g fill="currentColor" font-size="14" text-anchor="middle">
+                    <text x="280" y="27">document</text>
+                    <text x="280" y="82">&lt;body&gt;</text>
+                    <text x="150" y="137">&lt;select&gt;</text>
+                    <text x="410" y="137">&lt;button&gt;</text>
+                    <text x="60" y="202">&lt;option&gt;</text>
+                    <text x="180" y="202">&lt;option&gt;</text>
+                    <text x="300" y="202">&lt;option&gt;</text>
+                </g>
+            </svg>
+            <figcaption class="text-muted">Figure 1. A parent contains children; JavaScript can walk or change any node.</figcaption>
+        </figure>
+    </section>
+
+    <section>
+        <h2>Selecting Elements</h2>
+        <pre><code>const rows = document.querySelectorAll("#userTable tbody tr");
+const filterBox = document.querySelector("#questionFilter");
+const list = Array.from(rows);   // NodeList to real array, so sort() works</code></pre>
+        <p>
+            <code>querySelector</code> returns the first match (or <code>null</code>);
+            <code>querySelectorAll</code> returns every match. Use CSS selectors in both.
+        </p>
+    </section>
+
+    <section>
+        <h2>Events</h2>
+        <p>
+            An event is something the browser reports: a click, typing, a change. A listener is a function
+            registered to run when it happens.
+        </p>
+        <pre><code>button.addEventListener("click", () =&gt; sortBy(column));
+filterBox.addEventListener("input", applyFilter);</code></pre>
+        <p>
+            Our ordering game uses <strong>event delegation</strong>: one click listener on the whole list
+            checks <code>event.target.closest("button")</code> to see which up or down button was pressed.
+            This keeps working even after items are moved.
+        </p>
+    </section>
+
+    <section>
+        <h2>Changing Elements</h2>
+        <table class="table table-bordered">
+            <caption>Three safe ways to change what the user sees</caption>
+            <thead><tr><th scope="col">Technique</th><th scope="col">Example</th><th scope="col">Use it for</th></tr></thead>
+            <tbody>
+                <tr><td><code>textContent</code></td><td><code>status.textContent = "Moved up";</code></td><td>Setting text safely (no HTML parsing)</td></tr>
+                <tr><td><code>hidden</code></td><td><code>message.hidden = true;</code></td><td>Showing or hiding an element</td></tr>
+                <tr><td><code>classList</code></td><td><code>row.classList.add("selected");</code></td><td>Switching CSS styles on and off</td></tr>
+            </tbody>
+        </table>
+        <p>
+            Prefer <code>textContent</code> over <code>innerHTML</code> for user-supplied text, because
+            <code>innerHTML</code> can run injected markup.
+        </p>
+    </section>
+
+    <section>
+        <h2>Creating and Removing Elements</h2>
+        <p>
+            On the admin question page, when the filter matches nothing the script builds a disabled option
+            and removes it as soon as there are matches again.
+        </p>
+        <pre><code>const dummy = document.createElement("option");
+dummy.textContent = "No approved questions match your filter.";
+dummy.disabled = true;
+dummy.dataset.dummy = "true";
+select.append(dummy);
+
+// later, when matches exist
+select.querySelector("[data-dummy]")?.remove();</code></pre>
+    </section>
+
+    <section>
+        <h2>Reordering and Filtering</h2>
+        <p>
+            <strong>Reordering:</strong> appending an element that is already in the page moves it. The user
+            table sort turns the rows into an array, sorts them, then appends each row back in the new order.
+        </p>
+        <pre><code>rows.sort((a, b) =&gt; Number(cellValue(a)) - Number(cellValue(b)));
+rows.forEach(row =&gt; tbody.append(row));</code></pre>
+        <p>
+            Numbers need <code>Number()</code>; otherwise "10" sorts before "9" as text. Text columns use
+            <code>localeCompare</code>.
+        </p>
+        <p>
+            <strong>Filtering:</strong> the filter box is not inside the form, so it is never submitted.
+            On every <code>input</code> event the script rebuilds the options that contain the typed text.
+            Options are rebuilt rather than hidden because Safari cannot hide <code>&lt;option&gt;</code> elements.
+        </p>
+    </section>
+
+    <section>
+        <h2>Accessibility Notes</h2>
+        <ul>
+            <li>Sort headings are real <code>&lt;button&gt;</code> elements and set <code>aria-sort</code>, so keyboard and screen-reader users can use them.</li>
+            <li>Moving a category updates an <code>aria-live</code> status and keeps focus on the moved button.</li>
+            <li>JavaScript only improves the page; the server still validates every submission, because the browser can never be trusted.</li>
+        </ul>
+    </section>
+</article>

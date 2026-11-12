@@ -1,0 +1,154 @@
+@* Daniel Endara Guarderas
+   Prameswara Wardhana *@
+
+@{
+    ViewData["Title"] = "Entity Framework Core Migrations";
+}
+
+<article>
+    <header>
+        <h1>Entity Framework Core Migrations</h1>
+        <p>
+            Migrations are version-controlled, step-by-step changes to the database schema,
+            generated from the C# model classes and applied in order.
+        </p>
+    </header>
+
+    <section>
+        <h2>Why Migrations Exist</h2>
+        <p>
+            Early in the project we used <code>EnsureCreatedAsync()</code>. It builds every table
+            the first time, but if the database already exists it does nothing. Adding
+            <code>GameAttempt</code> to the model would never have created the new table
+            on a database that already held user data. The only fix was
+            <code>DROP DATABASE</code>, which destroys real data.
+        </p>
+        <p>
+            Migrations solve this. Each model change becomes a small C# file that says how to
+            move the schema forward (<code>Up</code>) and back (<code>Down</code>), and the
+            database remembers which ones have already run.
+        </p>
+        <table class="table table-bordered">
+            <caption>EnsureCreated compared with Migrate</caption>
+            <thead>
+                <tr><th scope="col">Question</th><th scope="col">EnsureCreatedAsync</th><th scope="col">MigrateAsync</th></tr>
+            </thead>
+            <tbody>
+                <tr><th scope="row">Empty database</th><td>Creates all tables</td><td>Runs every migration in order</td></tr>
+                <tr><th scope="row">Existing database, new model change</th><td>Does nothing</td><td>Runs only the missing migrations</td></tr>
+                <tr><th scope="row">Tracks history</th><td>No</td><td>Yes, in <code>__EFMigrationsHistory</code></td></tr>
+                <tr><th scope="row">Keeps data</th><td>Only by dropping and reseeding</td><td>Yes</td></tr>
+            </tbody>
+        </table>
+    </section>
+
+    <section>
+        <h2>How It Fits Together</h2>
+        <figure class="my-4">
+            <svg viewBox="0 0 760 170" role="img" aria-labelledby="mig-flow-title mig-flow-desc"
+                 style="width:100%;height:auto;max-width:760px">
+                <title id="mig-flow-title">Migration workflow</title>
+                <desc id="mig-flow-desc">
+                    Edit the model class, run migrations add to generate a migration file,
+                    commit both, then MigrateAsync applies it at startup and records it in the history table.
+                </desc>
+                <defs>
+                    <marker id="mig-arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto">
+                        <path d="M0,0 L0,6 L9,3 z" fill="currentColor" />
+                    </marker>
+                </defs>
+                <g fill="none" stroke="currentColor" stroke-width="2">
+                    <rect x="5" y="40" width="150" height="70" rx="8" />
+                    <rect x="205" y="40" width="150" height="70" rx="8" />
+                    <rect x="405" y="40" width="150" height="70" rx="8" />
+                    <rect x="605" y="40" width="150" height="70" rx="8" />
+                    <path d="M155,75 H203" marker-end="url(#mig-arrow)" />
+                    <path d="M355,75 H403" marker-end="url(#mig-arrow)" />
+                    <path d="M555,75 H603" marker-end="url(#mig-arrow)" />
+                </g>
+                <g fill="currentColor" font-size="14" text-anchor="middle">
+                    <text x="80" y="70">1. Change model</text><text x="80" y="90">(GameAttempt.cs)</text>
+                    <text x="280" y="70">2. migrations add</text><text x="280" y="90">(Up / Down file)</text>
+                    <text x="480" y="70">3. Commit both</text><text x="480" y="90">model + migration</text>
+                    <text x="680" y="70">4. MigrateAsync</text><text x="680" y="90">runs at startup</text>
+                    <text x="380" y="150" font-size="13">Applied migration IDs are stored in the __EFMigrationsHistory table.</text>
+                </g>
+            </svg>
+            <figcaption class="text-muted">Figure 1. The migration workflow from model change to applied schema.</figcaption>
+        </figure>
+    </section>
+
+    <section>
+        <h2>Examples From This Project</h2>
+        <ul>
+            <li><strong>InitialSchema</strong> describes the complete schema as it was before the Ordering Game: identity tables, questions, categories, responses, and the rest.</li>
+            <li><strong>AddOrderingGame</strong> adds two columns to <code>Questions</code> (<code>IsOrderingGameActive</code>, <code>OrderingGameActivatedAtUtc</code>), creates the <code>GameAttempts</code> table with an <code>integer[]</code> column pair, and adds three indexes.</li>
+            <li>A unique index on (<code>PlayerId</code>, <code>QuestionId</code>) means the database itself refuses a second attempt, even if the controller check were bypassed.</li>
+            <li>A filtered unique index on <code>IsOrderingGameActive</code> means at most one question can be active.</li>
+        </ul>
+        <pre><code>public async Task&lt;IActionResult&gt; Activate(int id)
+...
+await context.Database.MigrateAsync();   // DbInitializerAndSeeder</code></pre>
+    </section>
+
+    <section>
+        <h2>Commands</h2>
+        <table class="table table-bordered">
+            <caption>Commands used most often</caption>
+            <thead><tr><th scope="col">Command</th><th scope="col">What it does</th></tr></thead>
+            <tbody>
+                <tr><td><code>dotnet ef migrations add AddOrderingGame --project SurveySays</code></td><td>Compares the model to the snapshot and writes a new migration</td></tr>
+                <tr><td><code>dotnet ef migrations list --project SurveySays</code></td><td>Lists migrations and whether they are applied</td></tr>
+                <tr><td><code>dotnet ef database update --project SurveySays</code></td><td>Applies pending migrations to the configured database</td></tr>
+                <tr><td><code>dotnet ef migrations remove --project SurveySays</code></td><td>Deletes the newest migration, only if it was never applied</td></tr>
+            </tbody>
+        </table>
+    </section>
+
+    <section>
+        <h2>Generated Files</h2>
+        <ul>
+            <li><code>20261112163836_InitialSchema.cs</code>: the <code>Up</code> and <code>Down</code> methods. The prefix is a timestamp, so migrations sort in order.</li>
+            <li><code>20261112163836_InitialSchema.Designer.cs</code>: a snapshot of the model at that moment, used by EF Core.</li>
+            <li><code>ApplicationDbContextModelSnapshot.cs</code>: the current model. The next <code>migrations add</code> compares against it to find what changed.</li>
+        </ul>
+        <pre><code>protected override void Up(MigrationBuilder migrationBuilder)
+{
+    migrationBuilder.AddColumn&lt;bool&gt;(
+        name: "IsOrderingGameActive",
+        table: "Questions",
+        type: "boolean",
+        nullable: false,
+        defaultValue: false);
+}</code></pre>
+    </section>
+
+    <section>
+        <h2>Adopting Migrations on an Existing Database</h2>
+        <p>
+            Our databases already had every <code>InitialSchema</code> table. Running
+            <code>InitialSchema</code> again would fail with "table already exists". So a one-time
+            script (<code>RegisterInitialSchema.sql</code>) inserts one row into
+            <code>__EFMigrationsHistory</code> saying that migration was already applied.
+            Afterward <code>MigrateAsync</code> runs only <code>AddOrderingGame</code>.
+        </p>
+        <pre><code>INSERT INTO "__EFMigrationsHistory" ("MigrationId", "ProductVersion")
+VALUES ('20261112163836_InitialSchema', '10.0.13');</code></pre>
+        <p>
+            The <code>MigrationId</code> must match the file name exactly, and the script must run
+            once per existing database, never on an empty one and never on every deployment.
+        </p>
+    </section>
+
+    <section>
+        <h2>Safe Habits</h2>
+        <ul>
+            <li>Back up the database (<code>pg_dump</code>) before applying anything to production.</li>
+            <li>Read the generated <code>Up</code> and <code>Down</code> before committing.</li>
+            <li>Never edit a migration that has already been applied. Make a new one.</li>
+            <li>Give migrations descriptive names such as <code>AddOrderingGame</code>.</li>
+            <li>Commit the model change and its migration together, so teammates stay in sync.</li>
+            <li>Only one partner generates a migration; the other pulls it. Two partners generating the same change produces conflicting files.</li>
+        </ul>
+    </section>
+</article>

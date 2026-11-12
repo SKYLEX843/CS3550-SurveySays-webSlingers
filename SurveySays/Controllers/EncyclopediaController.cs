@@ -4,8 +4,10 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
+
 namespace SurveySays.Controllers
 {
+
     /// <summary>
     /// Handles the Survey Says encyclopedia pages. Accessible to any
     /// authenticated user.
@@ -104,5 +106,8 @@ namespace SurveySays.Controllers
         {
             return View();
         }
+        public IActionResult Migrations() => View();
+
+        public IActionResult DomJavaScript() => View();
     }
 }
