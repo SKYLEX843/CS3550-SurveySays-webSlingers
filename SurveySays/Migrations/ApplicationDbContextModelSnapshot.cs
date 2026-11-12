@@ -356,6 +356,45 @@ namespace SurveySays.Migrations
                     b.ToTable("Demographics");
                 });
 
+            modelBuilder.Entity("SurveySays.Models.DbModels.GameAttempt", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("CompletedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.PrimitiveCollection<int[]>("CorrectCategoryIds")
+                        .IsRequired()
+                        .HasColumnType("integer[]");
+
+                    b.PrimitiveCollection<int[]>("OrderedCategoryIds")
+                        .IsRequired()
+                        .HasColumnType("integer[]");
+
+                    b.Property<string>("PlayerId")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<int>("QuestionId")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("Score")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("QuestionId");
+
+                    b.HasIndex("PlayerId", "QuestionId")
+                        .IsUnique();
+
+                    b.ToTable("GameAttempts");
+                });
+
             modelBuilder.Entity("SurveySays.Models.DbModels.GroceryItem", b =>
                 {
                     b.Property<int>("Id")
@@ -388,6 +427,12 @@ namespace SurveySays.Migrations
                     b.Property<DateTime>("CreatedAtUtc")
                         .HasColumnType("timestamp with time zone");
 
+                    b.Property<bool>("IsOrderingGameActive")
+                        .HasColumnType("boolean");
+
+                    b.Property<DateTime?>("OrderingGameActivatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
                     b.Property<string>("Prompt")
                         .IsRequired()
                         .HasColumnType("text");
@@ -416,6 +461,10 @@ namespace SurveySays.Migrations
                     b.HasKey("Id");
 
                     b.HasIndex("AuthorId");
+
+                    b.HasIndex("IsOrderingGameActive")
+                        .IsUnique()
+                        .HasFilter("\"IsOrderingGameActive\" = TRUE");
 
                     b.HasIndex("ReviewerId");
 
@@ -553,6 +602,25 @@ namespace SurveySays.Migrations
                         .IsRequired();
 
                     b.Navigation("User");
+                });
+
+            modelBuilder.Entity("SurveySays.Models.DbModels.GameAttempt", b =>
+                {
+                    b.HasOne("SurveySays.Data.ApplicationUser", "Player")
+                        .WithMany()
+                        .HasForeignKey("PlayerId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("SurveySays.Models.DbModels.Question", "Question")
+                        .WithMany()
+                        .HasForeignKey("QuestionId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Player");
+
+                    b.Navigation("Question");
                 });
 
             modelBuilder.Entity("SurveySays.Models.DbModels.Question", b =>

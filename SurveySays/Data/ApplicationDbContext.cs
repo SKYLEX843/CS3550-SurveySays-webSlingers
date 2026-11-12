@@ -21,6 +21,7 @@ public class ApplicationDbContext : IdentityDbContext<ApplicationUser>
     public DbSet<CanonicalCategory> CanonicalCategories => Set<CanonicalCategory>();
     public DbSet<ResponseCategoryAssignment> ResponseCategoryAssignments
         => Set<ResponseCategoryAssignment>();
+    public DbSet<GameAttempt> GameAttempts => Set<GameAttempt>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -39,5 +40,12 @@ public class ApplicationDbContext : IdentityDbContext<ApplicationUser>
             .WithMany(c => c.Assignments)
             .HasForeignKey(a => a.CanonicalCategoryId)
             .OnDelete(DeleteBehavior.Restrict);
+
+        // At most one question can be the active Ordering Game round. This
+        // partial unique index applies only to rows where the flag is true.
+        modelBuilder.Entity<Question>()
+            .HasIndex(q => q.IsOrderingGameActive)
+            .IsUnique()
+            .HasFilter("\"IsOrderingGameActive\" = TRUE");
     }
 }

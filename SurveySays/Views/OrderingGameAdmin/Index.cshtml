@@ -1,0 +1,148 @@
+@* Daniel Endara Guarderas
+   Prameswara Wardhana *@
+
+@model SurveySays.Models.ViewModels.OrderingGameAdminIndexViewModel
+
+@{
+    ViewData["Title"] = "Ordering Game Administration";
+    int maxBar = Math.Max(1, Model.ScoreDistribution.Max());
+}
+
+@section Scripts {
+    <script src="~/js/ordering-admin.js" asp-append-version="true"></script>
+}
+
+<div class="game-admin-page">
+    <header class="page-header rounded-3 mb-4">
+        <h1 class="h2">Ordering Game Administration</h1>
+        <p class="mb-0 text-body-secondary">
+            Choose which approved question is the current round, watch how
+            players score, and turn the round off.
+        </p>
+    </header>
+
+    @if (TempData["StatusMessage"] is string status)
+    {
+        <div class="alert alert-success" role="status">@status</div>
+    }
+
+    @if (TempData["ErrorMessage"] is string error)
+    {
+        <div class="alert alert-danger" role="alert">@error</div>
+    }
+
+    <section aria-labelledby="active-heading" class="mb-5">
+        <h2 id="active-heading" class="h4">Active round</h2>
+
+        @if (Model.ActiveQuestionId is null)
+        {
+            <div class="alert alert-secondary">
+                No round is active. Players see "no game is active" until you
+                choose a question below.
+            </div>
+        }
+        else
+        {
+            <div class="card stats-card mb-3">
+                <div class="card-body">
+                    <p class="eyebrow mb-1">Active question</p>
+                    <p class="h5">@Model.ActivePrompt</p>
+
+                    <dl class="row mb-3">
+                        <dt class="col-6 col-md-3">Players</dt>
+                        <dd class="col-6 col-md-3">@Model.PlayerCount</dd>
+                        <dt class="col-6 col-md-3">Average score</dt>
+                        <dd class="col-6 col-md-3">@Model.AverageScore.ToString("0.0") / @SurveySays.Services.OrderingGameService.CategoriesPerGame</dd>
+                    </dl>
+
+                    <h3 class="h6">How players scored</h3>
+                    <ul class="distribution">
+                        @for (int score = 0; score < Model.ScoreDistribution.Length; score++)
+                        {
+                            int count = Model.ScoreDistribution[score];
+                            <li>
+                                <span class="distribution-label">Score @score</span>
+                                <span class="distribution-bar" style="width: @(count * 100 / maxBar)%"></span>
+                                <span class="distribution-count">@count</span>
+                            </li>
+                        }
+                    </ul>
+
+                    <form asp-action="Deactivate" method="post"
+                          onsubmit="return confirm('Turn off this round? Players will no longer be able to play it.');">
+                        <button type="submit" class="btn btn-outline-danger">Deactivate this round</button>
+                    </form>
+                </div>
+            </div>
+
+            @if (Model.Players.Count > 0)
+            {
+                <div class="table-responsive">
+                    <table class="table align-middle">
+                        <caption class="visually-hidden">Players who completed the active question</caption>
+                        <thead>
+                            <tr>
+                                <th scope="col">Player</th>
+                                <th scope="col" class="text-end">Score</th>
+                                <th scope="col">Completed (UTC)</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var player in Model.Players)
+                            {
+                                <tr>
+                                    <th scope="row" class="fw-normal">@player.Player</th>
+                                    <td class="text-end">@player.Score</td>
+                                    <td>@player.CompletedAtUtc.ToString("MMM d, h:mm tt")</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        }
+    </section>
+
+    <section aria-labelledby="choose-heading">
+        <h2 id="choose-heading" class="h4">Choose the next question</h2>
+        <p class="text-body-secondary">
+            Only approved questions that have never been used and have at
+            least five categories with responses are listed.
+        </p>
+
+        @if (Model.EligibleQuestions.Count == 0)
+        {
+            <div class="alert alert-info">
+                No questions are ready. Categorize more responses on the
+                <a asp-controller="Categorization" asp-action="Index">AI Categorization</a>
+                page.
+            </div>
+        }
+        else
+        {
+            @* The filter box is deliberately outside the form: it has no name
+               and is never submitted. JavaScript only uses it to narrow the list. *@
+            <div class="mb-3">
+                <label for="question-filter" class="form-label">Filter questions</label>
+                <input id="question-filter" type="search" class="form-control" autocomplete="off"
+                       placeholder="Type part of a question" />
+            </div>
+
+            <div class="card choose-card">
+                <div class="card-body">
+                    <form asp-action="Review" method="get">
+                        <label for="question-select" class="form-label">Eligible questions</label>
+                        <select id="question-select" name="id" class="form-select" size="8" required>
+                            @foreach (var question in Model.EligibleQuestions)
+                            {
+                                <option value="@question.Id">@question.Prompt</option>
+                            }
+                        </select>
+
+                        <button id="review-button" type="submit" class="btn btn-primary mt-3">Review</button>
+                    </form>
+                </div>
+            </div>
+        }
+    </section>
+</div>

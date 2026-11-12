@@ -64,5 +64,18 @@ namespace SurveySays.Models.DbModels
         public DateTime UpdatedAtUtc { get; set; }
 
         public DateTime? ReviewedAtUtc { get; set; }
+
+        /// <summary>
+        /// True while this question is the current Ordering Game round.
+        /// Only one question is active at a time.
+        /// </summary>
+        public bool IsOrderingGameActive { get; set; }
+
+        /// <summary>
+        /// When this question was first made the Ordering Game round. A
+        /// question with a value here has already been used and cannot be
+        /// chosen again.
+        /// </summary>
+        public DateTime? OrderingGameActivatedAtUtc { get; set; }
     }
 }

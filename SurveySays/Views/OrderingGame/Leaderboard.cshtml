@@ -1,0 +1,63 @@
+@* Daniel Endara Guarderas
+   Prameswara Wardhana *@
+
+@model List<SurveySays.Models.ViewModels.LeaderboardRowViewModel>
+
+@{
+    ViewData["Title"] = "Leaderboard";
+}
+
+<div class="leaderboard-page">
+    <header class="page-header rounded-3 mb-4">
+        <h1 class="h2">All-Time Leaderboard</h1>
+        <p class="mb-0 text-body-secondary">
+            Players ranked by their total Ordering Game score. Each question
+            can score up to @SurveySays.Services.OrderingGameService.CategoriesPerGame points.
+        </p>
+    </header>
+
+    @if (Model.Count == 0)
+    {
+        <div class="alert alert-info">
+            Nobody has played yet. <a asp-action="Index">Play the Ordering Game</a>
+            to be the first on the board.
+        </div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table align-middle leaderboard-table">
+                <caption class="visually-hidden">Top Ordering Game players by total score</caption>
+                <thead>
+                    <tr>
+                        <th scope="col">Rank</th>
+                        <th scope="col">Player</th>
+                        <th scope="col" class="text-end">Total score</th>
+                        <th scope="col" class="text-end">Games</th>
+                        <th scope="col" class="text-end">Perfect games</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var row in Model)
+                    {
+                        <tr class="@(row.IsCurrentUser ? "current-player" : "")">
+                            <th scope="row">@row.Rank</th>
+                            <td>
+                                @row.Player
+                                @if (row.IsCurrentUser)
+                                {
+                                    <span class="badge text-bg-primary">You</span>
+                                }
+                            </td>
+                            <td class="text-end">@row.TotalScore</td>
+                            <td class="text-end">@row.GamesPlayed</td>
+                            <td class="text-end">@row.PerfectGames</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+
+    <p><a asp-action="Index">Back to the game</a></p>
+</div>

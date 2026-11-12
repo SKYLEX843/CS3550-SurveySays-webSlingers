@@ -9,7 +9,7 @@ using SurveySays.Models.DbModels;
 namespace SurveySays.Data
 {
     /// <summary>
-    /// Ensures the database exists and contains the roles, seed users,
+    /// Applies migrations and ensures the database contains the roles, seed users,
     /// initial questions, and sample survey responses this classroom
     /// application expects, without duplicating them if the app has already
     /// been started (and seeded) before. Safe to run on every startup.
@@ -76,8 +76,9 @@ namespace SurveySays.Data
             var userManager = serviceProvider.GetRequiredService<UserManager<ApplicationUser>>();
             var roleManager = serviceProvider.GetRequiredService<RoleManager<IdentityRole>>();
 
-            // Ensure the database and tables exist before seeding roles,
-            // users, and starter questions.
+            // Apply any pending EF Core migrations. On a brand-new database this
+            // creates every table; on an existing one it applies only the
+            // migrations that have not been applied yet, so data is kept.
             await context.Database.MigrateAsync();
 
             // ----- Roles -----
@@ -225,19 +226,14 @@ namespace SurveySays.Data
         /// <summary>
         /// Loads SeedData/seed-responses.json and fills in extra sample
         /// users, canonical categories, user responses, and the category
-        /// assignments that already exist. Only runs while the Responses
-        /// table is empty, so restarting the app never duplicates data.
+        /// assignments that already exist. Each question is seeded only if it
+        /// has no responses yet, so restarting the app never duplicates data.
         /// </summary>
         private static async Task SeedSampleResponsesAsync(
             IServiceProvider serviceProvider,
             ApplicationDbContext context,
             UserManager<ApplicationUser> userManager)
         {
-            if (await context.Responses.AnyAsync())
-            {
-                return;
-            }
-
             var env = serviceProvider.GetRequiredService<IWebHostEnvironment>();
             var logger = serviceProvider
                 .GetRequiredService<ILoggerFactory>()
@@ -302,6 +298,15 @@ namespace SurveySays.Data
                     logger.LogWarning(
                         "Skipping sample responses for unapproved question {Prompt}.",
                         seedQuestion.Prompt);
+                    continue;
+                }
+
+                // Seed each question's responses only once: if the question already
+                // has any responses (seeded earlier or answered by real users),
+                // leave it alone. New seed questions are still added to an
+                // existing database.
+                if (await context.Responses.AnyAsync(r => r.QuestionId == question.Id))
+                {
                     continue;
                 }
 

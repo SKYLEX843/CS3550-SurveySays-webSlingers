@@ -39,6 +39,18 @@
     {
       "email": "sample10@surveysays.org",
       "role": "user"
+    },
+    {
+      "email": "sample11@surveysays.org",
+      "role": "user"
+    },
+    {
+      "email": "sample12@surveysays.org",
+      "role": "user"
+    },
+    {
+      "email": "sample13@surveysays.org",
+      "role": "user"
     }
   ],
   "questions": [
@@ -229,6 +241,95 @@
           "userEmail": "sample06@surveysays.org",
           "answerText": "blender",
           "category": null
+        }
+      ]
+    },
+    {
+      "prompt": "What is your favorite food?",
+      "authorEmail": "jim@surveysays.org",
+      "categories": [
+        "Pizza",
+        "Tacos",
+        "Burgers",
+        "Pasta",
+        "Sandwiches",
+        "Sushi"
+      ],
+      "responses": [
+        {
+          "userEmail": "admin@surveysays.org",
+          "answerText": "Pizza",
+          "category": "Pizza"
+        },
+        {
+          "userEmail": "jim@surveysays.org",
+          "answerText": "pizza!",
+          "category": "Pizza"
+        },
+        {
+          "userEmail": "jess@surveysays.org",
+          "answerText": "Pepperoni pizza",
+          "category": "Pizza"
+        },
+        {
+          "userEmail": "rando@rando.com",
+          "answerText": "Margherita pizza",
+          "category": "Pizza"
+        },
+        {
+          "userEmail": "sample01@surveysays.org",
+          "answerText": "Pizza, always",
+          "category": "Pizza"
+        },
+        {
+          "userEmail": "sample02@surveysays.org",
+          "answerText": "Tacos",
+          "category": "Tacos"
+        },
+        {
+          "userEmail": "sample03@surveysays.org",
+          "answerText": "Street tacos",
+          "category": "Tacos"
+        },
+        {
+          "userEmail": "sample04@surveysays.org",
+          "answerText": "Birria tacos",
+          "category": "Tacos"
+        },
+        {
+          "userEmail": "sample05@surveysays.org",
+          "answerText": "Fish tacos",
+          "category": "Tacos"
+        },
+        {
+          "userEmail": "sample06@surveysays.org",
+          "answerText": "Cheeseburger",
+          "category": "Burgers"
+        },
+        {
+          "userEmail": "sample07@surveysays.org",
+          "answerText": "A really good burger",
+          "category": "Burgers"
+        },
+        {
+          "userEmail": "sample08@surveysays.org",
+          "answerText": "Smash burgers",
+          "category": "Burgers"
+        },
+        {
+          "userEmail": "sample11@surveysays.org",
+          "answerText": "Spaghetti",
+          "category": "Pasta"
+        },
+        {
+          "userEmail": "sample12@surveysays.org",
+          "answerText": "Fettuccine alfredo",
+          "category": "Pasta"
+        },
+        {
+          "userEmail": "sample13@surveysays.org",
+          "answerText": "Grilled cheese",
+          "category": "Sandwiches"
         }
       ]
     }

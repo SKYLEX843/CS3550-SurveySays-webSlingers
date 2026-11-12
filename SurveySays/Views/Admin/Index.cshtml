@@ -1,7 +1,11 @@
-@model List<SurveySays.Models.ViewModels.AdminUserListItemViewModel>
+@model List<SurveySays.Models.ViewModels.AdminUserRowViewModel>
 
 @{
     ViewData["Title"] = "Admin Dashboard";
+}
+
+@section Scripts {
+    <script src="~/js/user-table-sort.js" asp-append-version="true"></script>
 }
 
 <h1>Admin Dashboard</h1>
@@ -12,32 +16,54 @@
 }
 
 <h2>Users</h2>
-<table class="table">
-    <thead>
-        <tr>
-            <th>Email</th>
-            <th>Role(s)</th>
-        </tr>
-    </thead>
-    <tbody>
-        @foreach (var user in Model)
-        {
+<p class="text-body-secondary">Select a column heading to sort. Select it again to reverse the order.</p>
+
+<div class="table-responsive">
+    <table class="table" id="user-table">
+        <caption class="visually-hidden">All users with their roles, survey answers, and Ordering Game totals</caption>
+        <thead>
             <tr>
-                <td>@user.Email</td>
-                <td>@user.Roles</td>
+                <th scope="col" aria-sort="none">
+                    <button type="button" class="btn btn-link p-0 fw-bold text-decoration-none" data-type="text">Email</button>
+                </th>
+                <th scope="col" aria-sort="none">
+                    <button type="button" class="btn btn-link p-0 fw-bold text-decoration-none" data-type="text">Role(s)</button>
+                </th>
+                <th scope="col" class="text-end" aria-sort="none">
+                    <button type="button" class="btn btn-link p-0 fw-bold text-decoration-none" data-type="number">Answers</button>
+                </th>
+                <th scope="col" class="text-end" aria-sort="none">
+                    <button type="button" class="btn btn-link p-0 fw-bold text-decoration-none" data-type="number">Games</button>
+                </th>
+                <th scope="col" class="text-end" aria-sort="none">
+                    <button type="button" class="btn btn-link p-0 fw-bold text-decoration-none" data-type="number">Total score</button>
+                </th>
             </tr>
-        }
-    </tbody>
-</table>
+        </thead>
+        <tbody>
+            @foreach (var user in Model)
+            {
+                <tr>
+                    <td>@user.Email</td>
+                    <td>@user.Roles</td>
+                    <td class="text-end">@user.ResponseCount</td>
+                    <td class="text-end">@user.GamesPlayed</td>
+                    <td class="text-end">@user.TotalScore</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
 
 <hr />
 
 <h2>Danger Zone</h2>
 <p>
     This permanently deletes every user, demographic record, grocery item,
-    question, survey response, and category, then reseeds the database with
-    the default admin/jim/jess/rando accounts, extra sample users, sample
-    questions, and sample responses (some already categorized).
+    question, survey response, category, and Ordering Game result, then
+    reseeds the database with the default admin/jim/jess/rando accounts,
+    extra sample users, sample questions, and sample responses (some already
+    categorized).
 </p>
 
 <form asp-action="ResetDatabase"

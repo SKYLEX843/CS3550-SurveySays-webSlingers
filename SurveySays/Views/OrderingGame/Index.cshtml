@@ -1,0 +1,139 @@
+@* Daniel Endara Guarderas
+   Prameswara Wardhana *@
+
+@model SurveySays.Models.ViewModels.OrderingGameIndexViewModel
+@using SurveySays.Models.ViewModels
+
+@{
+    ViewData["Title"] = "Ordering Game";
+}
+
+@section Scripts {
+    @if (Model.State == OrderingGameState.Play)
+    {
+        <script src="~/js/ordering-game.js" asp-append-version="true"></script>
+    }
+}
+
+<div class="game-page">
+    <header class="page-header rounded-3 mb-4">
+        <h1 class="h2">Ordering Game</h1>
+        <p class="mb-0 text-body-secondary">
+            Predict how the class answered. Put the five most popular answer
+            categories in the order you think they finished.
+        </p>
+    </header>
+
+    @if (TempData["StatusMessage"] is string status)
+    {
+        <div class="alert alert-success" role="status">@status</div>
+    }
+
+    @if (TempData["ErrorMessage"] is string error)
+    {
+        <div class="alert alert-danger" role="alert">@error</div>
+    }
+
+    @if (Model.State == OrderingGameState.Unavailable)
+    {
+        <div class="alert alert-info">
+            <p class="fw-bold mb-1">No game is active right now.</p>
+            <p class="mb-0">
+                An administrator has not started a round yet. Check back soon,
+                or see how everyone is doing on the
+                <a asp-action="Leaderboard">leaderboard</a>.
+            </p>
+        </div>
+    }
+    else if (Model.State == OrderingGameState.Play)
+    {
+        <section aria-labelledby="question-heading">
+            <p class="eyebrow mb-1">The question</p>
+            <h2 id="question-heading" class="h3 mb-3">@Model.Prompt</h2>
+
+            <p>
+                Use the <strong>Move up</strong> and <strong>Move down</strong>
+                buttons so that <strong>position 1 is the most popular</strong>
+                answer. You can only play each question once.
+            </p>
+
+            <div class="card board-card">
+                <div class="card-body">
+                    <form asp-action="Submit" method="post" id="ordering-form">
+                        <input type="hidden" name="QuestionId" value="@Model.QuestionId" />
+
+                        <ol id="ordering-list" class="ordering-list">
+                            @foreach (var category in Model.Categories)
+                            {
+                                <li class="ordering-item" data-name="@category.Name">
+                                    <input type="hidden" name="OrderedCategoryIds" value="@category.Id" />
+                                    <span class="rank-badge" aria-hidden="true"></span>
+                                    <span class="ordering-name">@category.Name</span>
+                                    <span class="ordering-buttons">
+                                        <button type="button"
+                                                class="btn btn-outline-secondary move-up"
+                                                data-direction="up"
+                                                aria-label="Move @category.Name up">
+                                            &#9650; <span class="button-text">Up</span>
+                                        </button>
+                                        <button type="button"
+                                                class="btn btn-outline-secondary move-down"
+                                                data-direction="down"
+                                                aria-label="Move @category.Name down">
+                                            &#9660; <span class="button-text">Down</span>
+                                        </button>
+                                    </span>
+                                </li>
+                            }
+                        </ol>
+
+                        <p id="ordering-status" class="visually-hidden" role="status" aria-live="polite"></p>
+
+                        <button type="submit" class="btn btn-primary">Lock in my order</button>
+                    </form>
+                </div>
+            </div>
+        </section>
+    }
+    else
+    {
+        <section aria-labelledby="result-heading">
+            <p class="eyebrow mb-1">The question</p>
+            <h2 id="result-heading" class="h3 mb-3">@Model.Prompt</h2>
+
+            <p class="score-line">
+                Your score: <strong>@Model.Score out of @SurveySays.Services.OrderingGameService.CategoriesPerGame</strong>
+            </p>
+
+            <div class="table-responsive">
+                <table class="table align-middle result-table">
+                    <caption class="visually-hidden">Your ranking compared with the correct ranking</caption>
+                    <thead>
+                        <tr>
+                            <th scope="col">Position</th>
+                            <th scope="col">Your choice</th>
+                            <th scope="col">Correct answer</th>
+                            <th scope="col">Result</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var row in Model.Results)
+                        {
+                            <tr class="@(row.IsCorrect ? "row-correct" : "row-wrong")">
+                                <th scope="row">@row.Position</th>
+                                <td>@row.YourChoice</td>
+                                <td>@row.CorrectChoice</td>
+                                <td>@(row.IsCorrect ? "✓ Correct" : "✗ Not here")</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+
+            <p class="text-body-secondary">
+                You played on @(Model.CompletedAtUtc?.ToString("MMM d, yyyy h:mm tt")) UTC.
+                See where you rank on the <a asp-action="Leaderboard">leaderboard</a>.
+            </p>
+        </section>
+    }
+</div>

@@ -81,6 +81,9 @@ builder.Services.AddHttpClient<IAiCategorizationService, GroqCategorizationServi
 // NEW (A7): in-memory cache that holds AI proposals until an admin approves.
 builder.Services.AddMemoryCache();
 
+// NEW (A8): Ordering Game rules (top-five ranking, validation, scoring).
+builder.Services.AddScoped<OrderingGameService>();
+
 var app = builder.Build();
 
 // NEW: apply the forwarded host, protocol, and client information before

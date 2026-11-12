@@ -1,0 +1,21 @@
+/* Views/OrderingGame/Leaderboard.cshtml.css - isolated styles. */
+
+.page-header {
+  padding: 1.25rem 1.5rem;
+  border-left: 0.4rem solid var(--accent-color);
+  background: color-mix(in srgb, var(--surface-color) 70%, transparent);
+}
+
+.leaderboard-table th,
+.leaderboard-table td {
+  border-color: var(--border-color);
+}
+
+/* The signed-in player's row is highlighted with a bar and a badge. */
+.current-player th {
+  border-left: 0.35rem solid var(--accent-color);
+}
+
+.current-player {
+  font-weight: 600;
+}

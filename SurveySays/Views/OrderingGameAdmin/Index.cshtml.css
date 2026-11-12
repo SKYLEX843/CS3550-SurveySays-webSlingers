@@ -1,0 +1,56 @@
+/* Views/OrderingGameAdmin/Index.cshtml.css - isolated styles for the admin page. */
+
+.page-header {
+  padding: 1.25rem 1.5rem;
+  border-left: 0.4rem solid var(--accent-color);
+  background: color-mix(in srgb, var(--surface-color) 70%, transparent);
+}
+
+.eyebrow {
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--accent-color);
+}
+
+.stats-card,
+.choose-card {
+  border-radius: 1rem;
+  border-color: var(--border-color);
+  background: var(--surface-color);
+}
+
+/* A tiny bar chart: each row is a label, a bar, and a number. */
+.distribution {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 1.25rem;
+  display: grid;
+  gap: 0.35rem;
+}
+
+.distribution li {
+  display: grid;
+  grid-template-columns: 5rem 1fr 2rem;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.distribution-bar {
+  display: block;
+  min-width: 0.25rem;
+  height: 0.9rem;
+  border-radius: 0.45rem;
+  background: var(--accent-color);
+}
+
+.distribution-count {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+/* The select and filter are plain elements; ::deep reaches the generated ones. */
+.game-admin-page ::deep .form-select {
+  border-color: var(--border-color);
+}

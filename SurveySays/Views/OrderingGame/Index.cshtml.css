@@ -1,0 +1,102 @@
+/* ==========================================================================
+   Views/OrderingGame/Index.cshtml.css - CSS isolation for the game page.
+   Colors come from the variables in wwwroot/css/site.css (light and dark).
+   <form asp-action> and <a asp-action> are tag-helper output without the
+   scope attribute, so the game panel is wrapped in plain elements instead.
+   ========================================================================== */
+
+.page-header {
+  padding: 1.25rem 1.5rem;
+  border-left: 0.4rem solid var(--accent-color);
+  background: color-mix(in srgb, var(--surface-color) 70%, transparent);
+}
+
+.eyebrow {
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--accent-color);
+}
+
+.board-card {
+  border-radius: 1rem;
+  border-color: var(--border-color);
+  background: var(--surface-color);
+}
+
+/* The sortable list: one rounded row per category. */
+.ordering-list {
+  list-style: none;
+  margin: 0 0 1.25rem;
+  padding: 0;
+  display: grid;
+  gap: 0.6rem;
+}
+
+.ordering-item {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.6rem 0.75rem;
+  border: 1px solid var(--border-color);
+  border-radius: 0.75rem;
+  background: color-mix(in srgb, var(--surface-color) 85%, var(--accent-color) 15%);
+}
+
+/* The number is filled in by JavaScript so it always matches the position. */
+.rank-badge {
+  flex: 0 0 auto;
+  display: inline-grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 50%;
+  font-weight: 700;
+  color: #fff;
+  background: var(--accent-color);
+}
+
+.ordering-name {
+  flex: 1 1 auto;
+  font-weight: 600;
+}
+
+.ordering-buttons {
+  display: flex;
+  gap: 0.4rem;
+}
+
+/* Touch-friendly buttons. */
+.ordering-buttons .btn {
+  min-height: 2.75rem;
+  min-width: 2.75rem;
+}
+
+/* On phones show only the arrows to save space. */
+.button-text {
+  display: none;
+}
+
+@media (min-width: 576px) {
+  .button-text {
+    display: inline;
+  }
+}
+
+.score-line {
+  font-size: 1.5rem;
+}
+
+/* Correct and wrong rows differ by text and a left bar, not color alone. */
+.row-correct > * {
+  border-left: 0;
+}
+
+.row-correct th {
+  border-left: 0.35rem solid var(--bs-success, #198754);
+}
+
+.row-wrong th {
+  border-left: 0.35rem dashed var(--bs-danger, #dc3545);
+}

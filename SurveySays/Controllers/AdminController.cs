@@ -35,19 +35,40 @@ public class AdminController : Controller
             .OrderBy(u => u.Email)
             .ToListAsync();
 
-        var items = new List<AdminUserListItemViewModel>();
+        // Two small GROUP BY queries give each user's number of survey
+        // answers and Ordering Game totals, so the table has numeric
+        // columns to sort on in the browser.
+        var responseCounts = (await db.Responses
+                .AsNoTracking()
+                .GroupBy(r => r.UserId)
+                .Select(g => new { UserId = g.Key, Count = g.Count() })
+                .ToListAsync())
+            .ToDictionary(x => x.UserId, x => x.Count);
+
+        var gameTotals = (await db.GameAttempts
+                .AsNoTracking()
+                .GroupBy(a => a.PlayerId)
+                .Select(g => new { PlayerId = g.Key, Games = g.Count(), Score = g.Sum(a => a.Score) })
+                .ToListAsync())
+            .ToDictionary(x => x.PlayerId);
+
+        var items = new List<AdminUserRowViewModel>();
 
         foreach (var user in users)
         {
             var roles = await userManager.GetRolesAsync(user);
+            gameTotals.TryGetValue(user.Id, out var games);
 
-            items.Add(new AdminUserListItemViewModel
+            items.Add(new AdminUserRowViewModel
             {
                 Id = user.Id,
                 Email = user.Email ?? "(no email)",
                 Roles = roles.Count > 0
                     ? string.Join(", ", roles)
-                    : "(none)"
+                    : "(none)",
+                ResponseCount = responseCounts.GetValueOrDefault(user.Id),
+                GamesPlayed = games?.Games ?? 0,
+                TotalScore = games?.Score ?? 0,
             });
         }
 
