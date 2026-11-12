@@ -4,7 +4,7 @@
 
 Survey Says is an ASP.NET Core MVC web application created for CS 3550 Web Software Development I at the University of Utah.
 
-The current version demonstrates MVC structure, HTTP request and response flow, form processing, model binding, ViewModels, client-side and server-side validation, accessibility, ASP.NET Core Identity, role-based authorization, Entity Framework Core, PostgreSQL persistence, Google sign-in, user-owned database records, question-management workflows, and production deployment to AWS EC2. Assignment 6 adds site-wide dark mode, a restyled Demographics edit page, a responsive Spin and Spell dashboard, and an encyclopedia article on CSS and responsive layout. Assignment 7 adds survey responses, AI-assisted categorization of those responses with the Groq API, and an in-memory approval workflow for the AI's proposals.
+The current version demonstrates MVC structure, HTTP request and response flow, form processing, model binding, ViewModels, client-side and server-side validation, accessibility, ASP.NET Core Identity, role-based authorization, Entity Framework Core, PostgreSQL persistence, Google sign-in, user-owned database records, question-management workflows, and production deployment to AWS EC2. Assignment 6 adds site-wide dark mode, a restyled Demographics edit page, a responsive Spin and Spell dashboard, and an encyclopedia article on CSS and responsive layout. Assignment 7 adds survey responses, AI-assisted categorization of those responses with the Groq API, and an in-memory approval workflow for the AI's proposals. Assignment 8 adds an Ordering Game with an admin area, a `GameAttempt` table, JavaScript for sorting and filtering on the admin pages, EF Core migrations, and two new encyclopedia articles (Migrations, and the DOM and JavaScript).
 
 ## Team
 
@@ -42,6 +42,8 @@ Assignment 6 focuses on CSS and responsive design. It adds site-wide light and d
 
 Assignment 7 lets signed-in users answer approved questions in their own words and lets administrators group those free-text answers into canonical categories with the help of a remote AI service (Groq). The AI only proposes categories; nothing is saved to the database until an administrator approves the proposal.
 
+Assignment 8 adds the Ordering Game: an administrator activates one approved question, and each signed-in user ranks that question's five most common answer categories once. The server scores the attempt, saves it in the new `GameAttempt` table, and a leaderboard totals scores. The project also moves from `EnsureCreated` to EF Core migrations, and the admin pages gain JavaScript for sorting a table and filtering a `<select>`.
+
 ## Current Pages
 
 - Home — public
@@ -59,6 +61,9 @@ Assignment 7 lets signed-in users answer approved questions in their own words a
 - AI Categorization dashboard — admin only
 - Categorize Responses — admin only
 - Review AI Proposal (Approve) — admin only
+- Ordering Game — any authenticated user (active board, completed result, or unavailable message)
+- Ordering Game Leaderboard — any authenticated user
+- Ordering Game Admin (dashboard, Review, Activate, Inactivate) — admin only
 - Web Encyclopedia — any authenticated user
   - Form Processing
   - HTTP Cycle
@@ -66,6 +71,8 @@ Assignment 7 lets signed-in users answer approved questions in their own words a
   - Overview of Publishing Steps
   - Authentication, Authorization, and ASP.NET Core Identity
   - CSS, Layout, and Responsive Design
+  - Entity Framework Core Migrations
+  - The DOM and JavaScript
 - Spin and Spell (any authenticated user; reached from the CSS article or by URL)
   - `/Encyclopedia/SpinOrSpellStarter` — raw HTML
   - `/Encyclopedia/SpinOrSpellStyleOnly` — visual styling only
@@ -86,6 +93,9 @@ Assignment 7 lets signed-in users answer approved questions in their own words a
 - CSS media queries
 - ASP.NET Core CSS isolation
 - JavaScript validation
+- JavaScript and the DOM (`querySelector`, events, `createElement`)
+- EF Core migrations
+- PostgreSQL array columns (`integer[]`)
 - Git and GitHub
 - ASP.NET Core Identity
 - Entity Framework Core
@@ -172,13 +182,17 @@ dotnet run
 
 10. Open the URL displayed in the terminal.
 
-If the database was created by an earlier assignment, drop it once so the Assignment 7 tables are created (`EnsureCreated` does not add tables to an existing database):
+The application applies EF Core migrations at startup (`MigrateAsync`) and seeds the required roles, users, and initial application data.
+
+- **New (empty) database:** nothing else to do. All migrations run in order.
+- **Database created by an earlier assignment (with `EnsureCreated`):** first back it up, then run the one-time script **once**:
 
 ```bash
-psql -U postgres -h localhost -c 'DROP DATABASE "SurveySays" WITH (FORCE);'
+pg_dump -h localhost -U postgres -d SurveySays -F c -f surveysays-backup.backup
+psql -h localhost -U postgres -d SurveySays -f SurveySays/Migrations/OneTimeSetup/RegisterInitialSchema.sql
 ```
 
-The application initializes the database through Entity Framework Core and seeds the required roles, users, and initial application data.
+The script records `InitialSchema` in `__EFMigrationsHistory` without re-creating tables. The next start applies `AddOrderingGame`. Never run the script on an empty database or on every deployment.
 
 ---
 
@@ -511,7 +525,7 @@ Once the EC2 instance, DNS, HTTPS, Nginx, PostgreSQL, and systemd service have a
 
 The infrastructure does not need to be rebuilt every time application code changes.
 
-When the Entity Framework Core database model changes while the project is using `EnsureCreated`, the database may also need to be recreated so that the schema matches the current C# entity model.
+Since Assignment 8, database changes are applied by EF Core migrations when the application starts, so production data is kept. Back up the database before deploying a release that contains a new migration. The one-time `RegisterInitialSchema.sql` script is run once per existing database, never on every deployment.
 
 ---
 
@@ -845,7 +859,7 @@ The database seed process creates the following accounts:
 | `jim@surveysays.org` | user |
 | `jess@surveysays.org` | user |
 | `rando@rando.com` | no role |
-| `sample01@surveysays.org` to `sample10@surveysays.org` | user (added in Assignment 7 from `SeedData/seed-responses.json`) |
+| `sample01@surveysays.org` to `sample13@surveysays.org` | user (added in Assignments 7 and 8 from `SeedData/seed-responses.json`) |
 
 All seeded accounts use:
 
@@ -901,6 +915,8 @@ Handling both paths is necessary because normal registration and external login 
 | Approve/unapprove questions | Admin only |
 | Answer approved questions (once each) | Any authenticated user |
 | Categorize responses with AI, approve or reject proposals | Admin only |
+| Play the Ordering Game, view the Leaderboard | Any authenticated user |
+| Activate or inactivate the game question, Review, game statistics | Admin only |
 
 The application distinguishes between:
 
@@ -926,6 +942,7 @@ Authenticated users can see:
 
 - Web Encyclopedia
 - Answer Questions (Assignment 7)
+- Ordering Game (Assignment 8; the page links to the Leaderboard)
 
 Users in the `user` role can see:
 
@@ -942,6 +959,7 @@ dropdown containing:
 - Review Questions
 - Admin Dashboard
 - AI Categorization (Assignment 7)
+- Ordering Game Admin (Assignment 8)
 
 The demographics link is available from the authenticated user's Identity Profile page.
 
@@ -949,7 +967,7 @@ The demographics link is available from the authenticated user's Identity Profil
 
 The Admin Dashboard is restricted to administrators.
 
-It displays users and their assigned roles.
+It displays users with their assigned roles, number of responses, games played, and total game score. Clicking a column heading sorts the table with JavaScript (`user-table-sort.js`).
 
 It also provides a database-reset operation intended for testing.
 
@@ -968,11 +986,13 @@ The application signs out the current administrator after the reset so the brows
 
 `DbInitializerAndSeeder.cs` is responsible for initializing the application database and seed data.
 
-The project currently uses:
+Since Assignment 8 the project applies migrations:
 
 ```csharp
-await context.Database.EnsureCreatedAsync();
+await context.Database.MigrateAsync();
 ```
+
+(`EnsureCreatedAsync` was used through Assignment 7.)
 
 The seed process creates missing:
 
@@ -983,9 +1003,9 @@ The seed process creates missing:
 
 without intentionally creating duplicate seed records every time the application starts.
 
-Assignment 7 adds sample users, extra approved questions, categories, responses, and assignments loaded from `SeedData/seed-responses.json`. They are created only if the database contains no responses yet.
+Assignment 7 adds sample users, extra approved questions, categories, responses, and assignments loaded from `SeedData/seed-responses.json`. Seeding is checked per question, so new seed questions are added to an existing database without duplicating old ones.
 
-Because this project currently uses `EnsureCreated` rather than applying migrations to an existing schema, the database must be recreated when necessary after incompatible entity/schema changes.
+Schema changes are made with new migrations instead of recreating the database.
 
 ---
 
@@ -1151,7 +1171,7 @@ dotnet user-secrets set "Groq:Model" "YOUR_GROQ_MODEL_ID"
 
 ## Upgrading an Existing Database
 
-`EnsureCreatedAsync` does not add new tables to a database that already exists. To pick up the Assignment 7 tables, drop the database once (locally: `psql -U postgres -h localhost -c 'DROP DATABASE "SurveySays" WITH (FORCE);'`) and start the application, which recreates and reseeds it.
+*(Superseded by Assignment 8: databases are now upgraded with migrations; see the Assignment 8 section.)* `EnsureCreatedAsync` does not add new tables to a database that already exists. To pick up the Assignment 7 tables, drop the database once (locally: `psql -U postgres -h localhost -c 'DROP DATABASE "SurveySays" WITH (FORCE);'`) and start the application, which recreates and reseeds it.
 
 ## Assignment 7 Files
 
@@ -1164,6 +1184,82 @@ dotnet user-secrets set "Groq:Model" "YOUR_GROQ_MODEL_ID"
 - `Services/CategorizationProposalBuilder.cs` - validation of the AI's answer.
 - `Views/Responses/` and `Views/Categorization/` - pages, each with a CSS-isolation file.
 - `SeedData/seed-responses.json` - sample users, questions, categories, responses, and assignments.
+
+---
+
+# Assignment 8 Features
+
+## Assignment 8: Ordering Game, JavaScript, and EF Core Migrations
+
+Assignment 8 adds a game in which each signed-in user ranks the five most common answer categories of one question, an admin area to choose which question is active, JavaScript that improves the admin pages, and EF Core migrations replacing `EnsureCreated`. The previous work is tagged `v7-AIAPI`.
+
+### The Ordering Game
+
+- **Play** (`/OrderingGame`, any signed-in user): shows one of three things: the active board, the user's completed result, or a message that no game is available.
+- **Board:** five categories in a shuffled order that is never already solved. The user moves them up or down and presses Submit. Category counts are never sent to the browser.
+- **Scoring:** the correct order is the five categories with the most assigned responses (ties broken by category name, then id). Score is the number of categories placed in the correct position (0 to 5).
+- **Submit** (`POST /OrderingGame/Submit`): the server checks that the user is signed in, that the question is still active, that the user has not already played, and that exactly five distinct IDs from the correct set were sent. It computes the correct order itself, scores, and saves one `GameAttempt`. The browser is never trusted.
+- **Result:** shows the user's order, the correct order, each row marked correct or incorrect with text and a symbol (not color alone), and the score.
+- **Leaderboard** (`/OrderingGame/Leaderboard`): top players by total score, with ties sharing a rank. Players are shown by the part of their email before `@`.
+
+### Ordering Game Admin
+
+Under Administrator Tools, **Ordering Game Admin** (`/OrderingGameAdmin`, admin only):
+
+- Shows the active question with the number of players, the average score, and a 0-to-5 score distribution, plus an **Inactivate** button.
+- Lists eligible questions in a `<select>` with a JavaScript filter box. A question is eligible if it is approved, has never been activated, and has at least five categories with responses.
+- **Review** shows the question, its top-five categories with counts, and an **Activate** button. Activating inactivates any current question inside one transaction. A filtered unique index guarantees at most one active question.
+
+### New Database Table: `GameAttempt`
+
+| Column | Type | Notes |
+| --- | --- | --- |
+| `Id` | int | Primary key |
+| `PlayerId` | string | Foreign key to `AspNetUsers` |
+| `QuestionId` | int | Foreign key to `Questions` |
+| `OrderedCategoryIds` | `integer[]` | The player's order |
+| `CorrectCategoryIds` | `integer[]` | Snapshot of the correct order when played |
+| `Score` | int | 0 to 5 |
+| `CompletedAtUtc` | timestamp | When the attempt was saved |
+
+A unique index on (`PlayerId`, `QuestionId`) allows one attempt per player per question. `Question` gained `IsOrderingGameActive` and `OrderingGameActivatedAtUtc`. Names, text, and ownership are not duplicated into the attempt; they are read through the foreign keys.
+
+### Migrations
+
+- Added `InitialSchema` (the full schema through Assignment 7) and `AddOrderingGame` (two `Questions` columns, `GameAttempts`, three indexes).
+- `DbInitializerAndSeeder` now calls `MigrateAsync()` instead of `EnsureCreatedAsync()`.
+- **Existing databases:** `Migrations/OneTimeSetup/RegisterInitialSchema.sql` records `InitialSchema` in `__EFMigrationsHistory` so it is not run against tables that already exist. Run it **once** per existing database (development and production), after a backup, and never on an empty database or on every deployment.
+- Only one partner generated `InitialSchema`; the other pulls it. Future model changes get a new, descriptively named migration committed with the model change.
+- The seeder now seeds per question, so the new "What is your favorite food?" question and users `sample11` to `sample13` are added to existing databases without duplicating anything.
+
+### JavaScript
+
+- `wwwroot/js/ordering-game.js`: moves categories up and down, renumbers them, and announces changes in an `aria-live` region.
+- `wwwroot/js/ordering-admin.js`: filters the question `<select>` by rebuilding its options. When nothing matches it inserts a disabled "No approved questions match your filter." option, and removes it when matches return.
+- `wwwroot/js/user-table-sort.js`: sorts the admin dashboard users table by clicking a column heading (text with `localeCompare`, numbers with `Number`) and sets `aria-sort`.
+
+The admin dashboard users table now also shows each user's response count, games played, and total score.
+
+### New Encyclopedia Pages
+
+- **Entity Framework Core Migrations**
+- **The DOM and JavaScript**
+
+### Assignment 8 Files
+
+- `Models/DbModels/GameAttempt.cs`, `Models/ViewModels/OrderingGameViewModels.cs`
+- `Controllers/OrderingGameController.cs`, `Controllers/OrderingGameAdminController.cs`
+- `Service/OrderingGameService.cs`
+- `Views/OrderingGame/` and `Views/OrderingGameAdmin/` (with CSS isolation files)
+- `Migrations/` and `Migrations/OneTimeSetup/RegisterInitialSchema.sql`
+- `wwwroot/js/ordering-game.js`, `ordering-admin.js`, `user-table-sort.js`
+- `Views/Encyclopedia/Migrations.cshtml`, `DomJavaScript.cshtml`
+
+### Assignment 8 Known Limitations
+
+- A question can be the active game only once; there is no way to reuse or reset it.
+- Ties in category counts are broken alphabetically by name.
+- Game results cannot be edited or deleted by an administrator.
 
 ---
 
@@ -1285,6 +1381,26 @@ Path:
 
 The article explains CSS style and layout, mobile-first responsive design, `id` and `class`, dark mode, the Demographics edit improvements, the Spin and Spell dashboard, Grid and Flexbox, accessibility, and testing with Developer Tools.
 
+## Entity Framework Core Migrations
+
+Path:
+
+```text
+/Encyclopedia/Migrations
+```
+
+The article explains why migrations exist, `EnsureCreated` compared with `MigrateAsync`, the migration workflow (with a diagram), examples from `InitialSchema` and `AddOrderingGame`, the main `dotnet ef` commands, the generated files, adopting migrations on an existing database, and safe habits.
+
+## The DOM and JavaScript
+
+Path:
+
+```text
+/Encyclopedia/DomJavaScript
+```
+
+The article explains the DOM (with a tree diagram), selecting elements, events and event delegation, changing elements with `textContent`, `hidden`, and `classList`, creating and removing elements, reordering and filtering, and accessibility, using examples from the project's scripts.
+
 ---
 
 # Privacy
@@ -1376,6 +1492,8 @@ Important controllers include:
 - `AdminController`
 - `ResponsesController` (Assignment 7)
 - `CategorizationController` (Assignment 7)
+- `OrderingGameController` (Assignment 8)
+- `OrderingGameAdminController` (Assignment 8)
 
 ## `Views/`
 
@@ -1425,6 +1543,7 @@ Contains entities persisted through Entity Framework Core, including:
 - `Response`
 - `CanonicalCategory`
 - `ResponseCategoryAssignment`
+- `GameAttempt` (Assignment 8)
 
 ### `Models/Categorization/`
 
@@ -1438,18 +1557,25 @@ Contains data structures specifically designed for Views and forms, including:
 - `QuestionViewModel`
 - `QuestionReviewViewModel`
 - `ResponseIndexViewModel`, `ResponseCreateViewModel`, and the categorization view models
+- `OrderingGameViewModels.cs` (game, leaderboard, admin, and admin user-table view models)
 - demographic enums and related presentation data
 
 This separation prevents the application's web forms from directly exposing or trusting every property of a database entity.
 
-## `Services/`
+## `Service/`
 
-Contains the AI integration (Assignment 7):
+Contains the AI integration (Assignment 7) and the game logic (Assignment 8):
+
+- `OrderingGameService` - top five categories of a question, submission validation, scoring, and board shuffling
 
 - `GroqOptions` - settings bound from the `Groq` configuration section
 - `IAiCategorizationService` - the interface and request/result records
 - `GroqCategorizationService` - builds the HTTP request, sends the API key, handles errors, and parses JSON into C# objects
 - `CategorizationProposalBuilder` - validates the AI's untrusted answer
+
+## `Migrations/`
+
+Contains the EF Core migrations (`InitialSchema`, `AddOrderingGame`), their designer files, `ApplicationDbContextModelSnapshot.cs`, and `OneTimeSetup/RegisterInitialSchema.sql`.
 
 ## `SeedData/`
 
@@ -1504,7 +1630,7 @@ Assignment-specific changes are kept focused on required application behavior, s
 Contains static files served directly to the browser, including:
 
 - CSS
-- JavaScript
+- JavaScript (`js/ordering-game.js`, `js/ordering-admin.js`, `js/user-table-sort.js`)
 - Bootstrap resources
 - site images
 - encyclopedia diagrams
@@ -1518,6 +1644,7 @@ Examples:
 - `Views/Demographics/Edit.cshtml.css`
 - `Views/Responses/Index.cshtml.css` and `Create.cshtml.css`
 - `Views/Categorization/Index.cshtml.css`, `Categorize.cshtml.css`, and `Approve.cshtml.css`
+- `Views/OrderingGame/` and `Views/OrderingGameAdmin/` page styles
 - `Views/Encyclopedia/SpinOrSpellStyleOnly.cshtml.css`
 - `Views/Encyclopedia/SpinOrSpell.cshtml.css`
 - `Views/Shared/_Layout.cshtml.css`
@@ -1641,7 +1768,7 @@ admin@surveysays.org
 jim@surveysays.org
 jess@surveysays.org
 rando@rando.com
-sample01@surveysays.org ... sample10@surveysays.org
+sample01@surveysays.org ... sample13@surveysays.org
 ```
 
 Password:
@@ -1675,6 +1802,13 @@ Expected behavior:
 - `sample09@surveysays.org` has also answered none
 - the others have answered some or all seeded questions
 
+### Ordering Game (Assignment 8)
+
+- Log in as admin, open Administrator Tools, then Ordering Game Admin, filter the list, Review "What is your favorite food?", and Activate it.
+- Log in as any user (for example `sample10`), open Ordering Game, reorder the five categories, and Submit. The result page shows the score, and the user cannot play that question again.
+- `sample11` to `sample13` and others can play too; the Leaderboard totals scores.
+- Rando can open the game (authenticated) but not the admin pages.
+
 ### Rando
 
 - authenticated
@@ -1707,6 +1841,7 @@ The team worked together across the assignments on:
 - administrator workflows
 - CSS, dark mode, and responsive layout
 - survey responses, AI categorization, and the Groq integration
+- the Ordering Game, the `GameAttempt` table, EF Core migrations, and JavaScript on the admin pages
 - testing and debugging
 - documentation
 
@@ -1746,6 +1881,9 @@ AI assistance included:
 - reviewing responsive layouts at different viewport widths
 - designing the response and category tables, the Groq request, and the validation of the AI's output
 - explaining `HttpClient`, JSON parsing, rate limits, and `IMemoryCache`
+- designing the Ordering Game, the `GameAttempt` table, its unique indexes, and server-side scoring
+- explaining EF Core migrations and adopting them on an existing database
+- explaining the DOM, events, and the JavaScript used for sorting, filtering, and reordering
 - reviewing documentation
 - helping identify mismatches between assignment requirements and application behavior
 
@@ -1757,7 +1895,7 @@ Both students are responsible for understanding the submitted code and being abl
 
 # Known Problems / Incomplete Requirements
 
-At the time of submission, no known major Assignment 7 requirements are intentionally left incomplete.
+At the time of submission, no known major Assignment 8 requirements are intentionally left incomplete.
 
 The application has been tested with:
 
@@ -1789,6 +1927,8 @@ Assignment 7 limitations:
 - Groq's free plan has rate limits; when one is hit, a message is shown and nothing is changed.
 - Extra feature: the Answer Questions page also lists the user's own previous answers.
 
+Assignment 8 limitations: see the "Assignment 8 Known Limitations" list in the Assignment 8 section (a question can be the active game only once, ties are broken alphabetically, and administrators cannot edit or delete results).
+
 ---
 
 # Production Deployment Reminder
@@ -1812,7 +1952,8 @@ Before submission, the team verifies that:
 - question workflows work
 - administrator workflows work
 - the CSS and Layout article and the three Spin and Spell pages load
-- the production database was recreated so the Assignment 7 tables exist
+- the production database was backed up, `RegisterInitialSchema.sql` was run once, and `AddOrderingGame` was applied by the new release
+- the Ordering Game can be activated by an admin and played once by a user in production
 - the Groq key and model are configured in production and one categorization works
 - light and dark mode work
 - HTTPS works
