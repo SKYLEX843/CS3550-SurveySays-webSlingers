@@ -12,15 +12,15 @@ using SurveySays.Data;
 namespace SurveySays.Migrations
 {
     [DbContext(typeof(ApplicationDbContext))]
-    [Migration("20261001194304_AddQuestionsTable")]
-    partial class AddQuestionsTable
+    [Migration("20261112163836_InitialSchema")]
+    partial class InitialSchema
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "10.0.12")
+                .HasAnnotation("ProductVersion", "10.0.13")
                 .HasAnnotation("Relational:MaxIdentifierLength", 63);
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
@@ -225,6 +225,33 @@ namespace SurveySays.Migrations
                     b.ToTable("AspNetUsers", (string)null);
                 });
 
+            modelBuilder.Entity("SurveySays.Models.DbModels.CanonicalCategory", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<int>("QuestionId")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("QuestionId", "Name")
+                        .IsUnique();
+
+                    b.ToTable("CanonicalCategories");
+                });
+
             modelBuilder.Entity("SurveySays.Models.DbModels.Demographic", b =>
                 {
                     b.Property<int>("Id")
@@ -398,6 +425,66 @@ namespace SurveySays.Migrations
                     b.ToTable("Questions");
                 });
 
+            modelBuilder.Entity("SurveySays.Models.DbModels.Response", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("AnswerText")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("QuestionId")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("UserId")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("QuestionId");
+
+                    b.HasIndex("UserId", "QuestionId")
+                        .IsUnique();
+
+                    b.ToTable("Responses");
+                });
+
+            modelBuilder.Entity("SurveySays.Models.DbModels.ResponseCategoryAssignment", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("AssignedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("CanonicalCategoryId")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("ResponseId")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CanonicalCategoryId");
+
+                    b.HasIndex("ResponseId")
+                        .IsUnique();
+
+                    b.ToTable("ResponseCategoryAssignments");
+                });
+
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<string>", b =>
                 {
                     b.HasOne("Microsoft.AspNetCore.Identity.IdentityRole", null)
@@ -449,6 +536,17 @@ namespace SurveySays.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("SurveySays.Models.DbModels.CanonicalCategory", b =>
+                {
+                    b.HasOne("SurveySays.Models.DbModels.Question", "Question")
+                        .WithMany()
+                        .HasForeignKey("QuestionId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Question");
+                });
+
             modelBuilder.Entity("SurveySays.Models.DbModels.Demographic", b =>
                 {
                     b.HasOne("SurveySays.Data.ApplicationUser", "User")
@@ -477,9 +575,57 @@ namespace SurveySays.Migrations
                     b.Navigation("Reviewer");
                 });
 
+            modelBuilder.Entity("SurveySays.Models.DbModels.Response", b =>
+                {
+                    b.HasOne("SurveySays.Models.DbModels.Question", "Question")
+                        .WithMany()
+                        .HasForeignKey("QuestionId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("SurveySays.Data.ApplicationUser", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Question");
+
+                    b.Navigation("User");
+                });
+
+            modelBuilder.Entity("SurveySays.Models.DbModels.ResponseCategoryAssignment", b =>
+                {
+                    b.HasOne("SurveySays.Models.DbModels.CanonicalCategory", "CanonicalCategory")
+                        .WithMany("Assignments")
+                        .HasForeignKey("CanonicalCategoryId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("SurveySays.Models.DbModels.Response", "Response")
+                        .WithOne("Assignment")
+                        .HasForeignKey("SurveySays.Models.DbModels.ResponseCategoryAssignment", "ResponseId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("CanonicalCategory");
+
+                    b.Navigation("Response");
+                });
+
             modelBuilder.Entity("SurveySays.Data.ApplicationUser", b =>
                 {
                     b.Navigation("Demographic");
+                });
+
+            modelBuilder.Entity("SurveySays.Models.DbModels.CanonicalCategory", b =>
+                {
+                    b.Navigation("Assignments");
+                });
+
+            modelBuilder.Entity("SurveySays.Models.DbModels.Response", b =>
+                {
+                    b.Navigation("Assignment");
                 });
 #pragma warning restore 612, 618
         }

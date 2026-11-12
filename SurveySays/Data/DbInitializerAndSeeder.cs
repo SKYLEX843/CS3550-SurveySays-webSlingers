@@ -78,7 +78,7 @@ namespace SurveySays.Data
 
             // Ensure the database and tables exist before seeding roles,
             // users, and starter questions.
-            await context.Database.EnsureCreatedAsync();
+            await context.Database.MigrateAsync();
 
             // ----- Roles -----
             foreach (string roleName in RolesToSeed)
