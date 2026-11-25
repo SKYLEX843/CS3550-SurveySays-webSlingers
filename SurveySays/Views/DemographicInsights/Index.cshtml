@@ -1,0 +1,237 @@
+@* Daniel Endara Guarderas
+   Prameswara Wardhana
+   Assignment 9 - Demographic Insights dashboard. *@
+
+@{
+    ViewData["Title"] = "Demographic Insights";
+}
+
+<header class="mb-4">
+    <h1>Demographic Insights</h1>
+    <p class="lead">
+        Explore anonymous survey results across demographic groups.
+        Select a population and an approved question to compare
+        categorized responses.
+    </p>
+</header>
+
+<div class="demographic-insights">
+    <section class="card mb-4" aria-labelledby="filtersHeading">
+        <div class="card-body">
+            <h2 class="h4" id="filtersHeading">Explore Demographics</h2>
+
+            <p>
+                Choose a demographic grouping and optionally narrow the
+                population using country, age, and education filters.
+            </p>
+
+            <div class="row g-3">
+                <div class="col-12 col-sm-6 col-lg-3">
+                    <label for="groupingSelect" class="form-label">
+                        Group users by
+                    </label>
+
+                    <select id="groupingSelect" class="form-select">
+                        <option value="country">Country</option>
+                        <option value="age">Age Range</option>
+                        <option value="education">Education Level</option>
+                    </select>
+                </div>
+
+                <div class="col-12 col-sm-6 col-lg-3">
+                    <label for="countrySelect" class="form-label">
+                        Filter by country
+                    </label>
+
+                    <select id="countrySelect" class="form-select">
+                        <option value="">All countries</option>
+                    </select>
+                </div>
+
+                <div class="col-12 col-sm-6 col-lg-3">
+                    <label for="ageRangeSelect" class="form-label">
+                        Filter by age range
+                    </label>
+
+                    <select id="ageRangeSelect" class="form-select">
+                        <option value="">All ages</option>
+                        <option value="Under 18">Under 18</option>
+                        <option value="18-24">18–24</option>
+                        <option value="25-34">25–34</option>
+                        <option value="35-44">35–44</option>
+                        <option value="45-54">45–54</option>
+                        <option value="55+">55+</option>
+                    </select>
+                </div>
+
+                <div class="col-12 col-sm-6 col-lg-3">
+                    <label for="educationSelect" class="form-label">
+                        Filter by education level
+                    </label>
+
+                    <select id="educationSelect" class="form-select">
+                        <option value="">All education levels</option>
+                        <option value="HighSchool">High school</option>
+                        <option value="SomeCollege">Some college</option>
+                        <option value="AssociateDegree">Associate degree</option>
+                        <option value="BachelorsDegree">Bachelor's degree</option>
+                        <option value="GraduateDegree">Graduate degree</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="mt-3">
+                <button id="updateDemographicsButton"
+                        type="button"
+                        class="btn btn-primary">
+                    Update Demographics
+                </button>
+
+                <button id="resetFiltersButton"
+                        type="button"
+                        class="btn btn-outline-secondary">
+                    Reset Filters
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <section class="mb-4" aria-labelledby="populationHeading">
+        <h2 class="h4" id="populationHeading">
+            Selected Population
+        </h2>
+
+        <p id="populationDescription" aria-live="polite">
+            All users with demographic information.
+        </p>
+
+        <div id="demographicStatus"
+             class="alert alert-info"
+             role="status"
+             aria-live="polite">
+            Demographic information will load here.
+        </div>
+
+        <div id="demographicLoading"
+             class="text-center my-3"
+             hidden>
+            <div class="spinner-border text-primary"
+                 role="status">
+                <span class="visually-hidden">
+                    Loading demographic information...
+                </span>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-body">
+                <h3 class="h5">Demographic Distribution</h3>
+
+                <p>
+                    Click a chart bar to select a group, or use the filters above.
+                </p>
+
+                <div class="chart-container">
+                    <canvas id="demographicChart"
+                            role="img"
+                            aria-label="Chart showing the demographic distribution of users.">
+                        Demographic distribution chart.
+                    </canvas>
+                </div>
+
+                <div id="demographicSummary"
+                     class="mt-3"
+                     aria-live="polite">
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="mb-4" aria-labelledby="answersHeading">
+        <h2 class="h4" id="answersHeading">
+            Survey Answer Distribution
+        </h2>
+
+        <p>
+            Select an approved survey question to see how the
+            current population answered.
+        </p>
+
+        <div class="mb-3">
+            <label for="questionSelect" class="form-label">
+                Survey question
+            </label>
+
+            <select id="questionSelect" class="form-select">
+                <option value="">Select a question</option>
+            </select>
+        </div>
+
+        <button id="updateAnswersButton"
+                type="button"
+                class="btn btn-primary mb-3">
+            Update Answer Chart
+        </button>
+
+        <div id="answerStatus"
+             class="alert alert-info"
+             role="status"
+             aria-live="polite">
+            Select a survey question to display categorized answers.
+        </div>
+
+        <div id="answerLoading"
+             class="text-center my-3"
+             hidden>
+            <div class="spinner-border text-primary"
+                 role="status">
+                <span class="visually-hidden">
+                    Loading survey answers...
+                </span>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-body">
+                <h3 class="h5">Categorized Responses</h3>
+
+                <div class="chart-container">
+                    <canvas id="answerChart"
+                            role="img"
+                            aria-label="Chart showing categorized survey response counts.">
+                        Survey answer distribution chart.
+                    </canvas>
+                </div>
+
+                <div id="answerSummary"
+                     class="mt-3"
+                     aria-live="polite">
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="card mb-4" aria-labelledby="privacyHeading">
+        <div class="card-body">
+            <h2 class="h5" id="privacyHeading">
+                Privacy and Data Protection
+            </h2>
+
+            <p class="mb-0">
+                Demographic Insights displays aggregate information only.
+                Individual users, personal records, and original survey
+                answers are not exposed. Results involving groups that
+                are too small will be suppressed to protect privacy.
+            </p>
+        </div>
+    </section>
+</div>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.1/dist/chart.umd.min.js">
+    </script>
+
+    <script src="~/js/demographic-insights.js"
+            asp-append-version="true">
+    </script>
+}

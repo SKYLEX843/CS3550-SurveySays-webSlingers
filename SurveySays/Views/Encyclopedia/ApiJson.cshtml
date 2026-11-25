@@ -1,0 +1,313 @@
+@* Daniel Endara Guarderas
+   Prameswara Wardhana
+*@
+
+@{
+    ViewData["Title"] = "ASP.NET Core APIs and JSON";
+}
+
+<article>
+    <header>
+        <h1>ASP.NET Core APIs and JSON</h1>
+        <p>
+            An Application Programming Interface (API) allows programs
+            to request information from another application. ASP.NET Core
+            can return JSON data instead of a complete HTML page, allowing
+            JavaScript to update a webpage without reloading it.
+        </p>
+    </header>
+
+    <section>
+        <h2>What Is a Web API?</h2>
+        <p>
+            A web API provides endpoints that other programs can request
+            using HTTP. Each endpoint has a URL and can return information
+            in a structured format.
+        </p>
+        <p>
+            In a traditional MVC application, a controller usually returns
+            a Razor view containing HTML. An API endpoint instead returns
+            data that JavaScript can process.
+        </p>
+
+        <table class="table table-bordered">
+            <caption>Traditional MVC pages compared with JSON APIs</caption>
+            <thead>
+                <tr>
+                    <th scope="col">Feature</th>
+                    <th scope="col">MVC Page</th>
+                    <th scope="col">JSON API</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>Response</td>
+                    <td>HTML webpage</td>
+                    <td>Structured JSON data</td>
+                </tr>
+                <tr>
+                    <td>Typical consumer</td>
+                    <td>Web browser</td>
+                    <td>JavaScript or another application</td>
+                </tr>
+                <tr>
+                    <td>Purpose</td>
+                    <td>Display a complete page</td>
+                    <td>Provide information for processing</td>
+                </tr>
+                <tr>
+                    <td>Page reload</td>
+                    <td>Usually required for navigation</td>
+                    <td>Not required when using fetch()</td>
+                </tr>
+            </tbody>
+        </table>
+    </section>
+
+    <section>
+        <h2>Understanding JSON</h2>
+        <p>
+            JavaScript Object Notation (JSON) is a text format for
+            representing structured data. JSON supports objects,
+            arrays, strings, numbers, booleans, and null values.
+        </p>
+
+        <pre><code>{
+    "question": "What is your favorite season?",
+    "labels": ["Spring", "Summer", "Fall", "Winter"],
+    "counts": [12, 18, 15, 10]
+}</code></pre>
+
+        <p>
+            The example contains a question, a list of category labels,
+            and a corresponding list of counts. JavaScript can read
+            those values and use them to display a chart.
+        </p>
+    </section>
+
+    <section>
+        <h2>API Controllers in ASP.NET Core</h2>
+        <p>
+            ASP.NET Core controllers can define endpoints using
+            attributes. The <code>ApiController</code> attribute provides
+            API-specific behavior, while <code>Route</code> defines
+            the URL used to reach the controller.
+        </p>
+
+        <pre><code>[ApiController]
+[Route("api/v1/example")]
+public class ExampleController : ControllerBase
+{
+    [HttpGet]
+    public IActionResult Get()
+    {
+        return Ok(new
+        {
+            message = "Hello from the API"
+        });
+    }
+}</code></pre>
+
+        <p>
+            A GET request to <code>/api/v1/example</code> returns
+            a successful HTTP response containing JSON.
+            The <code>Ok()</code> method creates an HTTP 200 response,
+            and ASP.NET Core serializes the object into JSON.
+        </p>
+        <p>
+            API controllers commonly inherit from
+            <code>ControllerBase</code> because they do not need
+            the Razor view functionality provided by
+            <code>Controller</code>.
+        </p>
+    </section>
+
+    <section>
+        <h2>HTTP Methods and Status Codes</h2>
+        <p>
+            An API uses HTTP methods to describe the requested
+            operation. For Assignment 9, the demographic API
+            is read-only, so GET requests are appropriate.
+        </p>
+
+        <table class="table table-bordered">
+            <caption>Common HTTP methods and response codes</caption>
+            <thead>
+                <tr>
+                    <th scope="col">Method or Code</th>
+                    <th scope="col">Meaning</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><code>GET</code></td>
+                    <td>Retrieve information</td>
+                </tr>
+                <tr>
+                    <td><code>POST</code></td>
+                    <td>Submit information for processing</td>
+                </tr>
+                <tr>
+                    <td><code>200 OK</code></td>
+                    <td>The request succeeded</td>
+                </tr>
+                <tr>
+                    <td><code>400 Bad Request</code></td>
+                    <td>The request contains invalid information</td>
+                </tr>
+                <tr>
+                    <td><code>401 Unauthorized</code></td>
+                    <td>Authentication is required</td>
+                </tr>
+                <tr>
+                    <td><code>403 Forbidden</code></td>
+                    <td>The authenticated user lacks permission</td>
+                </tr>
+            </tbody>
+        </table>
+    </section>
+
+    <section>
+        <h2>Requesting API Data</h2>
+        <p>
+            JavaScript uses <code>fetch()</code> to send HTTP
+            requests. The returned response can be converted
+            into a JavaScript object using
+            <code>response.json()</code>.
+        </p>
+
+        <pre><code>async function loadData() {
+    const response = await fetch("/api/v1/example");
+
+    if (!response.ok) {
+        throw new Error("Unable to load data.");
+    }
+
+    const data = await response.json();
+
+    console.log(data.message);
+}</code></pre>
+
+        <p>
+            The <code>async</code> keyword allows the function
+            to use <code>await</code>. JavaScript waits for
+            the response without requiring a full webpage reload.
+            Checking <code>response.ok</code> helps detect
+            unsuccessful HTTP responses.
+        </p>
+    </section>
+
+    <section>
+        <h2>How the Request Works</h2>
+        <p>
+            Assignment 9 connects an ASP.NET Core API with
+            a JavaScript frontend. The server retrieves and
+            aggregates information, returns JSON, and allows
+            the browser to visualize the result.
+        </p>
+
+        <figure class="my-4">
+            <pre><code>Administrator selects filters
+              |
+              v
+       JavaScript fetch()
+              |
+              v
+       ASP.NET Core API
+              |
+              v
+       Entity Framework Core
+              |
+              v
+       PostgreSQL database
+              |
+              v
+       Aggregated JSON data
+              |
+              v
+        JavaScript receives
+              |
+              v
+       Chart.js updates chart</code></pre>
+
+            <figcaption class="text-muted">
+                Figure 1. The API request and response workflow
+                used for demographic charting.
+            </figcaption>
+        </figure>
+    </section>
+
+    <section>
+        <h2>Authorization and Privacy</h2>
+        <p>
+            Demographic information can be sensitive. API endpoints
+            must enforce authorization on the server rather than
+            relying on JavaScript or hidden navigation links.
+        </p>
+
+        <pre><code>[Authorize(Roles = "admin")]
+[ApiController]
+[Route("api/v1/example")]
+public class ExampleController : ControllerBase
+{
+    // Only administrators can access these endpoints.
+}</code></pre>
+
+        <p>
+            The <code>Authorize</code> attribute restricts access
+            to users with the required role. A user cannot bypass
+            this protection simply by typing the API URL directly.
+        </p>
+        <p>
+            Demographic APIs should return aggregated counts rather
+            than personal records. Small groups must also be
+            suppressed when their results could reveal information
+            about individual users.
+        </p>
+        <p>
+            Privacy checks belong on the server because browser-side
+            restrictions can be bypassed.
+        </p>
+    </section>
+
+    <section>
+        <h2>How Survey Says Uses APIs</h2>
+        <p>
+            Assignment 9 introduces a Demographic Insights feature
+            for administrators. Instead of requesting a new HTML page
+            whenever filters change, JavaScript requests aggregate
+            demographic and categorized survey-response data.
+        </p>
+        <p>
+            The API returns JSON that the browser can display using
+            Chart.js. Administrators can compare distributions across
+            selected demographic groups while the server protects
+            individual user information.
+        </p>
+    </section>
+
+    <section>
+        <h2>Accessibility and Safe Design</h2>
+        <ul>
+            <li>
+                Provide readable labels and descriptions for
+                charts and their controls.
+            </li>
+            <li>
+                Display loading and error messages when requesting data.
+            </li>
+            <li>
+                Never expose individual demographic records
+                through aggregate API endpoints.
+            </li>
+            <li>
+                Validate filter values and enforce authorization
+                on the server.
+            </li>
+            <li>
+                Provide an accessible text alternative to visual
+                chart information.
+            </li>
+        </ul>
+    </section>
+</article>

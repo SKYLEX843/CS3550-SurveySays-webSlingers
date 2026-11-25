@@ -1,0 +1,47 @@
+/* Daniel Endara Guarderas
+   Prameswara Wardhana
+
+   Assignment 9 - Demographic Insights
+   Responsive styling for demographic controls and charts.
+*/
+
+/* Keep the chart cards consistent with the site theme. */
+.demographic-insights .card {
+    border-radius: 0.75rem;
+}
+
+/* Provide clear and consistent filter labels. */
+.demographic-insights .form-label {
+    font-weight: 600;
+}
+
+/* Control chart dimensions on desktop displays. */
+.chart-container {
+    position: relative;
+    width: 100%;
+    height: 320px;
+}
+
+/* Indicate that demographic chart bars are interactive. */
+#demographicChart {
+    cursor: pointer;
+}
+
+/* Keep aggregate summaries readable. */
+#demographicSummary,
+#answerSummary {
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+}
+
+/* Adjust chart dimensions and controls for mobile displays. */
+@media (max-width: 576px) {
+    .chart-container {
+        height: 240px;
+    }
+
+    .demographic-insights .btn {
+        width: 100%;
+        margin-bottom: 0.5rem;
+    }
+}

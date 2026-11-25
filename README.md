@@ -4,7 +4,7 @@
 
 Survey Says is an ASP.NET Core MVC web application created for CS 3550 Web Software Development I at the University of Utah.
 
-The current version demonstrates MVC structure, HTTP request and response flow, form processing, model binding, ViewModels, client-side and server-side validation, accessibility, ASP.NET Core Identity, role-based authorization, Entity Framework Core, PostgreSQL persistence, Google sign-in, user-owned database records, question-management workflows, and production deployment to AWS EC2. Assignment 6 adds site-wide dark mode, a restyled Demographics edit page, a responsive Spin and Spell dashboard, and an encyclopedia article on CSS and responsive layout. Assignment 7 adds survey responses, AI-assisted categorization of those responses with the Groq API, and an in-memory approval workflow for the AI's proposals. Assignment 8 adds an Ordering Game with an admin area, a `GameAttempt` table, JavaScript for sorting and filtering on the admin pages, EF Core migrations, and two new encyclopedia articles (Migrations, and the DOM and JavaScript).
+The current version demonstrates MVC structure, HTTP request and response flow, form processing, model binding, ViewModels, client-side and server-side validation, accessibility, ASP.NET Core Identity, role-based authorization, Entity Framework Core, PostgreSQL persistence, Google sign-in, user-owned database records, question-management workflows, and production deployment to AWS EC2. Assignment 6 adds site-wide dark mode, a restyled Demographics edit page, a responsive Spin and Spell dashboard, and an encyclopedia article on CSS and responsive layout. Assignment 7 adds survey responses, AI-assisted categorization of those responses with the Groq API, and an in-memory approval workflow for the AI's proposals. Assignment 8 adds an Ordering Game with an admin area, a `GameAttempt` table, JavaScript for sorting and filtering on the admin pages, EF Core migrations, and two new encyclopedia articles (Migrations, and the DOM and JavaScript). Assignment 9 adds an administrator-only Demographic Insights dashboard, read-only versioned JSON endpoints, interactive Chart.js visualizations, combined demographic filters, small-group suppression, development-only Swagger documentation, and two new encyclopedia articles.
 
 ## Team
 
@@ -26,7 +26,7 @@ Each student deploys Survey Says individually using their own AWS EC2 instance, 
 
 ## Description
 
-Survey Says is an ASP.NET Core MVC application designed to support demographic information, survey questions, and future survey-response features.
+Survey Says is an ASP.NET Core MVC application designed to support demographic information, survey questions, survey responses, answer categorization, the Ordering Game, and aggregate demographic analysis.
 
 Assignment 1 created the initial ASP.NET Core MVC walking skeleton, navigation, informational pages, HTTP request-flow material, accessible HTML structure, and shared project organization.
 
@@ -43,6 +43,8 @@ Assignment 6 focuses on CSS and responsive design. It adds site-wide light and d
 Assignment 7 lets signed-in users answer approved questions in their own words and lets administrators group those free-text answers into canonical categories with the help of a remote AI service (Groq). The AI only proposes categories; nothing is saved to the database until an administrator approves the proposal.
 
 Assignment 8 adds the Ordering Game: an administrator activates one approved question, and each signed-in user ranks that question's five most common answer categories once. The server scores the attempt, saves it in the new `GameAttempt` table, and a leaderboard totals scores. The project also moves from `EnsureCreated` to EF Core migrations, and the admin pages gain JavaScript for sorting a table and filtering a `<select>`.
+
+Assignment 9 lets administrators explore aggregate demographic counts and categorized survey responses by country, age range, and education level. The dashboard uses JavaScript and the Fetch API to update charts without reloading the page.
 
 ## Current Pages
 
@@ -64,6 +66,8 @@ Assignment 8 adds the Ordering Game: an administrator activates one approved que
 - Ordering Game — any authenticated user (active board, completed result, or unavailable message)
 - Ordering Game Leaderboard — any authenticated user
 - Ordering Game Admin (dashboard, Review, Activate, Inactivate) — admin only
+- Demographic Insights — admin only
+- Swagger UI (`/swagger/index.html`) — development environment only; API requests still require the admin role
 - Web Encyclopedia — any authenticated user
   - Form Processing
   - HTTP Cycle
@@ -73,6 +77,8 @@ Assignment 8 adds the Ordering Game: an administrator activates one approved que
   - CSS, Layout, and Responsive Design
   - Entity Framework Core Migrations
   - The DOM and JavaScript
+  - ASP.NET Core APIs and JSON
+  - JavaScript, Fetch API, and Chart.js
 - Spin and Spell (any authenticated user; reached from the CSS article or by URL)
   - `/Encyclopedia/SpinOrSpellStarter` — raw HTML
   - `/Encyclopedia/SpinOrSpellStyleOnly` — visual styling only
@@ -94,6 +100,10 @@ Assignment 8 adds the Ordering Game: an administrator activates one approved que
 - ASP.NET Core CSS isolation
 - JavaScript validation
 - JavaScript and the DOM (`querySelector`, events, `createElement`)
+- Fetch API, `async` and `await`, and JSON
+- Chart.js 4.5.1
+- ASP.NET Core Web API and versioned HTTP endpoints
+- Swagger / OpenAPI (Swashbuckle.AspNetCore 11.0.1)
 - EF Core migrations
 - PostgreSQL array columns (`integer[]`)
 - Git and GitHub
@@ -189,7 +199,7 @@ The application applies EF Core migrations at startup (`MigrateAsync`) and seeds
 
 ```bash
 pg_dump -h localhost -U postgres -d SurveySays -F c -f surveysays-backup.backup
-psql -h localhost -U postgres -d SurveySays -f SurveySays/Migrations/OneTimeSetup/RegisterInitialSchema.sql
+psql -h localhost -U postgres -d SurveySays -f Migrations/OneTimeSetup/RegisterInitialSchema.sql
 ```
 
 The script records `InitialSchema` in `__EFMigrationsHistory` without re-creating tables. The next start applies `AddOrderingGame`. Never run the script on an empty database or on every deployment.
@@ -917,6 +927,8 @@ Handling both paths is necessary because normal registration and external login 
 | Categorize responses with AI, approve or reject proposals | Admin only |
 | Play the Ordering Game, view the Leaderboard | Any authenticated user |
 | Activate or inactivate the game question, Review, game statistics | Admin only |
+| Demographic Insights dashboard and aggregate API endpoints | Admin only |
+| Swagger UI | Development environment only |
 
 The application distinguishes between:
 
@@ -960,6 +972,7 @@ dropdown containing:
 - Admin Dashboard
 - AI Categorization (Assignment 7)
 - Ordering Game Admin (Assignment 8)
+- Demographic Insights (Assignment 9)
 
 The demographics link is available from the authenticated user's Identity Profile page.
 
@@ -1180,8 +1193,8 @@ dotnet user-secrets set "Groq:Model" "YOUR_GROQ_MODEL_ID"
 - `Models/ViewModels/ResponseIndexViewModel.cs`, `ResponseCreateViewModel.cs`, `CategorizationViewModels.cs` - view models.
 - `Controllers/ResponsesController.cs` - answering questions.
 - `Controllers/CategorizationController.cs` - dashboard, Categorize, Approve, Accept, Reject.
-- `Services/GroqOptions.cs`, `IAiCategorizationService.cs`, `GroqCategorizationService.cs` - the remote AI call.
-- `Services/CategorizationProposalBuilder.cs` - validation of the AI's answer.
+- `Service/GroqOptions.cs`, `IAiCategorizationService.cs`, `GroqCategorizationService.cs` - the remote AI call.
+- `Service/CategorizationProposalBuilder.cs` - validation of the AI's answer.
 - `Views/Responses/` and `Views/Categorization/` - pages, each with a CSS-isolation file.
 - `SeedData/seed-responses.json` - sample users, questions, categories, responses, and assignments.
 
@@ -1260,6 +1273,124 @@ The admin dashboard users table now also shows each user's response count, games
 - A question can be the active game only once; there is no way to reuse or reset it.
 - Ties in category counts are broken alphabetically by name.
 - Game results cannot be edited or deleted by an administrator.
+
+---
+
+# Assignment 9 Features
+
+## Demographic Insights
+
+Assignment 9 introduces an administrator-only dashboard at `/DemographicInsights`, accessible from Administrator Tools. It displays aggregate demographic information and categorized answers to approved survey questions.
+
+### Exploring a Population
+
+The administrator can group users by country, age range, or education level. Country, age range, and education filters can be combined to narrow the selected population. The initial demographic chart includes users with demographic records and no selected filters. Users without demographic records are not included in these calculations.
+
+Age is estimated by subtracting the recorded birth year from the current UTC year. The age groups are Under 18, 18–24, 25–34, 35–44, 45–54, and 55+. Education options correspond to the existing `EducationLevel` enum.
+
+Clicking a demographic chart bar selects the corresponding filter. Changing a dropdown or clicking a demographic bar updates the selected population and refreshes the charts. Reset Filters restores the unfiltered population. The administrator can also use the Update Demographics button.
+
+### Categorized Survey Answers
+
+The question selector lists approved questions with at least one categorized response. Selecting a question retrieves the approved category assignments for users in the selected population. The answer chart displays category labels and response counts, not original free-text answers. The answer chart is for viewing results; clicking its bars does not change the demographic filters.
+
+### Versioned JSON API
+
+`DemographicExplorerApiController` is separate from the MVC controller that serves the dashboard. All three endpoints are read-only GET requests under `/api/v1/demographic-explorer` and require the administrator role.
+
+| Endpoint | Query parameters | Purpose |
+| --- | --- | --- |
+| `/questions` | None | Lists approved questions with categorized responses, including question IDs and prompts. |
+| `/demographics` | `grouping`, `country`, `ageRange`, `educationLevel` | Returns demographic group labels and counts for the selected population. |
+| `/question-answers` | `questionId`, `country`, `ageRange`, `educationLevel` | Returns categorized response labels and counts for the selected question and population. |
+
+For example, an authenticated administrator can request:
+
+```text
+/api/v1/demographic-explorer/demographics?grouping=country
+```
+
+An example response from the local test database is:
+
+```json
+{
+    "suppressed": false,
+    "message": "",
+    "labels": ["Indonesia", "United States"],
+    "counts": [7, 6]
+}
+```
+
+The aggregate endpoints return `labels`, `counts`, `suppressed`, and `message`. Invalid grouping, age, or education parameters are rejected. An unavailable question returns HTTP 404. Unauthenticated API requests return HTTP 401, and authenticated users without the administrator role receive HTTP 403.
+
+### Privacy and Authorization
+
+Both the MVC dashboard and the API controller enforce administrator authorization on the server. Hiding the navigation link is not the security boundary.
+
+The minimum population and visible group size is five. Groups of one to four users are suppressed; categorized response groups with fewer than five assignments are omitted. The existing unique response and assignment constraints allow category counts to represent distinct respondents for a question. Five was chosen to balance useful aggregate results against the risk of exposing very small groups. It is a basic suppression rule, not a formal anonymity guarantee: overlapping queries may still allow inference about small groups.
+
+The API does not return individual user IDs, names, demographic records, or original answers. User identifiers used to match responses to demographic records remain on the server. Empty populations and suppressed results return empty chart arrays with appropriate messages.
+
+### JavaScript, Fetch API, and Chart.js
+
+`wwwroot/js/demographic-insights.js` handles the selected grouping, population filters, question selection, API requests, chart creation, and chart updates. It uses asynchronous Fetch API requests to retrieve JSON and update the existing page without a full-page reload. Chart.js draws the demographic and answer bar charts with labels, legends, and tooltips. Text summaries accompany the charts, and status messages communicate loading, empty results, privacy suppression, and errors.
+
+`Views/DemographicInsights/Index.cshtml` contains the dashboard controls and chart containers. The matching CSS isolation file provides responsive chart dimensions and mobile button layout. Bootstrap supplies the responsive form and card layout. No database schema changes are introduced by Assignment 9; the dashboard reads existing demographics, questions, responses, categories, and category assignments.
+
+### Swagger
+
+`Swashbuckle.AspNetCore` version `11.0.1` provides interactive OpenAPI documentation. The package version is pinned in `SurveySays.csproj`. `Program.cs` registers API discovery and Swagger generation, and enables Swagger and Swagger UI only in the development environment.
+
+With the application running in Development, open `/swagger/index.html`. Expand an endpoint, choose Try it out, enter parameters, and select Execute to inspect the HTTP status and JSON response. Log in as an administrator before testing protected API endpoints. Swagger is not linked in the normal navigation and should not be exposed by a Production deployment.
+
+### New Encyclopedia Pages
+
+- **ASP.NET Core APIs and JSON** (`/Encyclopedia/ApiJson`)
+- **JavaScript, Fetch API, and Chart.js** (`/Encyclopedia/JavaScriptChartJs`)
+
+### Assignment 9 Files
+
+- `Controllers/DemographicExplorerApiController.cs` — aggregate JSON endpoints, validation, filtering, and suppression.
+- `Controllers/DemographicInsightsController.cs` — administrator-only dashboard MVC action.
+- `Views/DemographicInsights/Index.cshtml` and `Index.cshtml.css` — dashboard and responsive styles.
+- `wwwroot/js/demographic-insights.js` — asynchronous requests, filter state, chart interactions, and rendering.
+- `Views/Encyclopedia/ApiJson.cshtml` and `JavaScriptChartJs.cshtml` — encyclopedia articles.
+- `Controllers/EncyclopediaController.cs` — article actions.
+- `Views/Shared/_Layout.cshtml` — dashboard and article navigation links.
+- `Program.cs` and `SurveySays.csproj` — Swagger registration and dependency.
+
+### Assignment 9 Testing
+
+Local testing used thirteen synthetic demographic records: seven Indonesian users aged 25–34 and six United States users aged 18–24, all with some college education. The local favorite-food question had five categorized Burgers responses across the unfiltered population. These test records were added to the development database; they are not guaranteed to exist in a newly seeded database or either production database.
+
+| Test | Observed result |
+| --- | --- |
+| .NET build | Succeeded in Codespaces, including after pinning Swashbuckle.AspNetCore to 11.0.1; no errors or warnings displayed. |
+| JavaScript syntax | All five project scripts passed `node --check`. |
+| Initial demographic chart | Indonesia 7, United States 6. |
+| Country selection | Both country bars select the corresponding population. |
+| Age selection | 18–24: 6; 25–34: 7; both bars select the corresponding age filter. |
+| Education selection | Some college: 13; clicking the bar selects that education level. |
+| Combined filters | Indonesia, 25–34, some college: 7 users. |
+| Empty demographic population | Indonesia, 18–24, some college: empty chart and message. |
+| Answer chart | Burgers: 5 for the unfiltered test population. |
+| Automatic answer refresh and category suppression | United States filter clears the answer chart and displays an insufficient-responses message. |
+| Swagger | All three GET endpoints visible in Development. |
+| Invalid grouping | HTTP 400 with an invalid-grouping message. |
+| Valid demographic API request | HTTP 200 with aggregate labels and counts only. |
+| Anonymous access | Dashboard redirects to login; demographic API returns HTTP 401. |
+| Regular user access | Dashboard displays Access Denied; demographic API returns HTTP 403. |
+| Mobile layout | Dashboard and both charts fit an iPhone 16 simulated viewport (393 × 852). |
+| Dark appearance | Dashboard charts and controls readable in the tested browser configuration. |
+| Encyclopedia | Both pages loaded; visible text, code examples, and table rendered on mobile. |
+
+### Assignment 9 Known Limitations and Pending Verification
+
+- Demographic statistics include only users who have demographic records; age is approximate because only birth year is stored.
+- The five-user threshold reduces disclosure risk but does not prevent every inference from overlapping aggregates.
+- Chart.js is loaded from a CDN, so chart rendering depends on that resource being available.
+- Remaining verification is assigned to the teammate: population and category boundaries (one to four versus five), invalid age and education parameters, nonexistent or unapproved question IDs, anonymous and non-admin access to the remaining API endpoints, missing demographic records and empty databases, rapid filter and question changes, native light mode, and production deployment. Regression checks of the earlier question, categorization, and Ordering Game workflows are also pending for this release.
+- Browser console messages from apparent extension scripts were observed; their source was not conclusively isolated. The tested dashboard and charts rendered successfully.
 
 ---
 
@@ -1403,6 +1534,28 @@ The article explains the DOM (with a tree diagram), selecting elements, events a
 
 ---
 
+## ASP.NET Core APIs and JSON
+
+Path:
+
+```text
+/Encyclopedia/ApiJson
+```
+
+The article explains web APIs, JSON, HTTP methods and status codes, MVC pages compared with API responses, versioned endpoints, authorization, aggregate information, and Swagger.
+
+## JavaScript, Fetch API, and Chart.js
+
+Path:
+
+```text
+/Encyclopedia/JavaScriptChartJs
+```
+
+The article explains asynchronous requests, promises, `async` and `await`, JSON parsing, updating the DOM without reloading the page, Chart.js, chart interaction, and handling errors and empty results.
+
+---
+
 # Privacy
 
 The Privacy page explains how demographic information is handled by the current application.
@@ -1414,6 +1567,8 @@ Normal authenticated users can access their own demographic information.
 Administrators may view another user's demographic information through authorized administrator functionality.
 
 The application still distinguishes required demographic information from optional information so users understand which fields they may leave unanswered.
+
+Assignment 9 adds a separate aggregate-only demographic API with a minimum group size of five. The dashboard does not expose individual records. Existing authorized administrator functionality for viewing individual demographic records remains separate.
 
 ---
 
@@ -1463,6 +1618,7 @@ Responsibilities include:
 - configuring ASP.NET Core Identity
 - configuring Google authentication
 - configuring the Groq options, typed `HttpClient`, and `IMemoryCache`
+- registering API discovery and enabling Swagger only in Development
 - configuring authentication and authorization middleware
 - configuring routing
 - starting database initialization and seeding
@@ -1470,7 +1626,7 @@ Responsibilities include:
 
 ## `Controllers/`
 
-The Controllers directory contains MVC controllers.
+The Controllers directory contains MVC controllers and the Assignment 9 JSON API controller.
 
 Controllers:
 
@@ -1494,6 +1650,8 @@ Important controllers include:
 - `CategorizationController` (Assignment 7)
 - `OrderingGameController` (Assignment 8)
 - `OrderingGameAdminController` (Assignment 8)
+- `DemographicInsightsController` (Assignment 9)
+- `DemographicExplorerApiController` (Assignment 9)
 
 ## `Views/`
 
@@ -1630,7 +1788,7 @@ Assignment-specific changes are kept focused on required application behavior, s
 Contains static files served directly to the browser, including:
 
 - CSS
-- JavaScript (`js/ordering-game.js`, `js/ordering-admin.js`, `js/user-table-sort.js`)
+- JavaScript (`js/ordering-game.js`, `js/ordering-admin.js`, `js/user-table-sort.js`, `js/demographic-insights.js`)
 - Bootstrap resources
 - site images
 - encyclopedia diagrams
@@ -1648,6 +1806,7 @@ Examples:
 - `Views/Encyclopedia/SpinOrSpellStyleOnly.cshtml.css`
 - `Views/Encyclopedia/SpinOrSpell.cshtml.css`
 - `Views/Shared/_Layout.cshtml.css`
+- `Views/DemographicInsights/Index.cshtml.css`
 
 ## `wwwroot/images/SpinOrSpell/`
 
@@ -1787,6 +1946,7 @@ Expected behavior:
 - can review all questions
 - can approve/reject questions
 - can view another user's demographics
+- can open Demographic Insights and execute its aggregate API requests
 
 ### Jim and Jess
 
@@ -1798,6 +1958,8 @@ Expected behavior:
 
 ### Sample users (Assignment 7)
 
+The following describes the original seed data, before additional local testing records are added.
+
 - `sample10@surveysays.org` has answered no questions, so the Answer Questions page lists all three open questions
 - `sample09@surveysays.org` has also answered none
 - the others have answered some or all seeded questions
@@ -1808,6 +1970,15 @@ Expected behavior:
 - Log in as any user (for example `sample10`), open Ordering Game, reorder the five categories, and Submit. The result page shows the score, and the user cannot play that question again.
 - `sample11` to `sample13` and others can play too; the Leaderboard totals scores.
 - Rando can open the game (authenticated) but not the admin pages.
+
+### Demographic Insights (Assignment 9)
+
+- Log in as admin and open Administrator Tools, then Demographic Insights.
+- Select country, age, and education filters individually and in combination; click demographic bars and reset filters.
+- Select an approved question and confirm the answer chart updates. Populations and categories below the threshold must not display their suppressed counts.
+- In Development, use Swagger to inspect valid and invalid API responses.
+- Log out or use a regular user account to confirm the administrator-only dashboard and API are protected.
+- Use browser Developer Tools to check the mobile layout. See the Assignment 9 testing table for observed results and pending checks.
 
 ### Rando
 
@@ -1842,6 +2013,7 @@ The team worked together across the assignments on:
 - CSS, dark mode, and responsive layout
 - survey responses, AI categorization, and the Groq integration
 - the Ordering Game, the `GameAttempt` table, EF Core migrations, and JavaScript on the admin pages
+- Assignment 9 demographic exploration, JSON API, chart interactions, and encyclopedia material
 - testing and debugging
 - documentation
 
@@ -1884,10 +2056,11 @@ AI assistance included:
 - designing the Ordering Game, the `GameAttempt` table, its unique indexes, and server-side scoring
 - explaining EF Core migrations and adopting them on an existing database
 - explaining the DOM, events, and the JavaScript used for sorting, filtering, and reordering
+- Assignment 9: assistance with API and dashboard implementation, including generated replacement controller, Razor, JavaScript, and CSS code, debugging, and test planning
 - reviewing documentation
 - helping identify mismatches between assignment requirements and application behavior
 
-AI-generated suggestions were reviewed, tested, and adjusted by the team before being included in the project.
+AI-generated suggestions were reviewed and tested during development. Assignment 9 assistance included generated implementation code, not only conceptual explanations. The team must review this use against the instructor’s Assignment 9 AI restrictions before submission.
 
 Both students are responsible for understanding the submitted code and being able to explain how it works during the course code review.
 
@@ -1895,7 +2068,7 @@ Both students are responsible for understanding the submitted code and being abl
 
 # Known Problems / Incomplete Requirements
 
-At the time of submission, no known major Assignment 8 requirements are intentionally left incomplete.
+No known major Assignment 8 requirements were intentionally left incomplete. For Assignment 9, see the testing and known limitations sections above; production verification remains pending.
 
 The application has been tested with:
 
@@ -1911,7 +2084,7 @@ The application has been tested with:
 - submission for review
 - administrator question review
 - database reset and reseeding
-- light and dark mode on every page
+- light and dark mode on pages tested in earlier assignments (native light mode for Assignment 9 remains pending)
 - the Demographics edit page at phone and desktop widths
 - the Spin and Spell responsive layout at 375, 700, 850, 1100, 1500, and 1900 pixels
 
@@ -1952,9 +2125,12 @@ Before submission, the team verifies that:
 - question workflows work
 - administrator workflows work
 - the CSS and Layout article and the three Spin and Spell pages load
-- the production database was backed up, `RegisterInitialSchema.sql` was run once, and `AddOrderingGame` was applied by the new release
+- the production database is backed up as appropriate and the existing Assignment 8 migrations are applied; `RegisterInitialSchema.sql` is used only once for an older database that still requires migration registration
 - the Ordering Game can be activated by an admin and played once by a user in production
 - the Groq key and model are configured in production and one categorization works
 - light and dark mode work
 - HTTPS works
-- the final repository is submitted to GradeScope
+- the Demographic Insights dashboard and aggregate API work on both production deployments
+- production Swagger is unavailable
+- the two Assignment 9 encyclopedia pages load
+- the final repository is submitted to Gradescope
