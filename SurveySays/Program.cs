@@ -12,6 +12,10 @@ var builder = WebApplication.CreateBuilder(args);
 // Add services to the container.
 builder.Services.AddControllersWithViews();
 
+// NEW (A9): Register API discovery and Swagger documentation.
+builder.Services.AddEndpointsApiExplorer();
+builder.Services.AddSwaggerGen();
+
 // NEW: Razor Pages — required because the scaffolded Identity UI (Login,
 // Register, etc.) is built with Razor Pages, even though the rest of this
 // app is MVC.
@@ -107,6 +111,13 @@ app.UseRouting();
 // out WHO the user is; authorization then checks WHAT that user can do.
 app.UseAuthentication();
 app.UseAuthorization();
+
+// NEW (A9): Enable Swagger only in the development environment.
+if (app.Environment.IsDevelopment())
+{
+    app.UseSwagger();
+    app.UseSwaggerUI();
+}
 
 app.MapStaticAssets();
 

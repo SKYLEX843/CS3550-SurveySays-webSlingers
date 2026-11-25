@@ -1,0 +1,457 @@
+@* Daniel Endara Guarderas
+   Prameswara Wardhana *@
+
+@{
+    ViewData["Title"] = "JavaScript, Fetch API, and Chart.js";
+}
+
+<article>
+    <header>
+        <h1>JavaScript, Fetch API, and Chart.js</h1>
+        <p>
+            JavaScript allows webpages to request information, respond to user
+            interactions, and update content without reloading. The Fetch API
+            retrieves data from a server, while Chart.js turns that data into
+            interactive visualizations.
+        </p>
+    </header>
+
+    <section>
+        <h2>Why Use JavaScript for Charting?</h2>
+        <p>
+            Traditional ASP.NET Core MVC applications commonly return complete
+            HTML pages. When users change a filter or select another question,
+            requesting an entire webpage is not always necessary.
+        </p>
+        <p>
+            JavaScript can request only the information needed for an update.
+            After receiving JSON data, it can change the existing page using
+            the Document Object Model (DOM).
+        </p>
+        <p>
+            In Survey Says, Assignment 9 introduces demographic charts that
+            administrators can update by selecting different population groups
+            and survey questions.
+        </p>
+    </section>
+
+    <section>
+        <h2>Understanding the Fetch API</h2>
+        <p>
+            The Fetch API provides a JavaScript interface for making HTTP
+            requests. Calling <code>fetch()</code> returns a Promise that
+            represents the eventual HTTP response.
+        </p>
+
+        <pre><code>fetch("/api/v1/example")
+    .then(response =&gt; response.json())
+    .then(data =&gt; {
+        console.log(data);
+    })
+    .catch(error =&gt; {
+        console.error(error);
+    });</code></pre>
+
+        <p>
+            The first <code>then()</code> converts the response body from
+            JSON into a JavaScript value. The second processes the data.
+            The <code>catch()</code> handles rejected Promises, including
+            network failures.
+        </p>
+        <p>
+            A successful network request does not necessarily mean the server
+            returned HTTP 200. Applications should also check
+            <code>response.ok</code> before processing the result.
+        </p>
+    </section>
+
+    <section>
+        <h2>Async and Await</h2>
+        <p>
+            JavaScript supports asynchronous programming using
+            <code>async</code> and <code>await</code>. The syntax allows
+            asynchronous operations to be written in a more readable,
+            sequential style.
+        </p>
+
+        <pre><code>async function loadChartData() {
+    try {
+        const response = await fetch("/api/v1/example");
+
+        if (!response.ok) {
+            throw new Error("Unable to retrieve chart data.");
+        }
+
+        const data = await response.json();
+
+        console.log(data);
+    } catch (error) {
+        console.error(error);
+    }
+}</code></pre>
+
+        <p>
+            An <code>async</code> function returns a Promise.
+            The <code>await</code> keyword pauses that function until
+            the Promise settles, without blocking the browser's main thread
+            while the request is pending.
+        </p>
+        <p>
+            A <code>try</code> and <code>catch</code> block allows the
+            application to handle failures instead of leaving users
+            without an explanation.
+        </p>
+    </section>
+
+    <section>
+        <h2>What Is Chart.js?</h2>
+        <p>
+            Chart.js is a JavaScript library for displaying data using
+            charts. It supports several visualization types, including
+            bar charts, line charts, pie charts, and doughnut charts.
+        </p>
+        <p>
+            Chart.js draws charts using an HTML
+            <code>&lt;canvas&gt;</code> element. JavaScript provides
+            the chart type, labels, datasets, and display options.
+        </p>
+
+        <table class="table table-bordered">
+            <caption>Common Chart.js chart types and their purposes</caption>
+            <thead>
+                <tr>
+                    <th scope="col">Chart Type</th>
+                    <th scope="col">Purpose</th>
+                    <th scope="col">Survey Says Example</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>Bar</td>
+                    <td>Compare values across categories</td>
+                    <td>Compare the number of responses in each category</td>
+                </tr>
+                <tr>
+                    <td>Line</td>
+                    <td>Show changes across an ordered sequence</td>
+                    <td>Display response trends over time</td>
+                </tr>
+                <tr>
+                    <td>Pie</td>
+                    <td>Show how categories contribute to a total</td>
+                    <td>Display the proportion of users in each group</td>
+                </tr>
+                <tr>
+                    <td>Doughnut</td>
+                    <td>Show proportions using a circular chart</td>
+                    <td>Display the distribution of survey answers</td>
+                </tr>
+            </tbody>
+        </table>
+    </section>
+
+    <section>
+        <h2>Creating a Chart</h2>
+        <p>
+            A Chart.js visualization requires a canvas element and
+            a configuration object containing the chart type,
+            data, and optional settings.
+        </p>
+
+        <pre><code>&lt;canvas id="responseChart"&gt;&lt;/canvas&gt;</code></pre>
+
+        <p>
+            After loading the Chart.js library, JavaScript can select
+            the canvas and create a chart.
+        </p>
+
+        <pre><code>const canvas = document.querySelector("#responseChart");
+
+const chart = new Chart(canvas, {
+    type: "bar",
+    data: {
+        labels: ["Spring", "Summer", "Fall", "Winter"],
+        datasets: [{
+            label: "Number of responses",
+            data: [12, 18, 15, 10]
+        }]
+    },
+    options: {
+        responsive: true,
+        plugins: {
+            legend: {
+                display: true
+            }
+        }
+    }
+});</code></pre>
+
+        <p>
+            The <code>type</code> property determines the visualization.
+            The <code>labels</code> array identifies each category, while
+            the dataset contains the corresponding numerical values.
+        </p>
+        <p>
+            The <code>responsive</code> option allows the chart to adjust
+            to its container when the available space changes.
+        </p>
+    </section>
+
+    <section>
+        <h2>Displaying JSON Data in a Chart</h2>
+        <p>
+            An ASP.NET Core API can return data in a format that JavaScript
+            can use directly with Chart.js.
+        </p>
+
+        <pre><code>{
+    "labels": ["Spring", "Summer", "Fall", "Winter"],
+    "counts": [12, 18, 15, 10]
+}</code></pre>
+
+        <p>
+            JavaScript reads the returned values and assigns them to
+            the chart configuration.
+        </p>
+
+        <pre><code>async function updateChart() {
+    const response = await fetch("/api/v1/example");
+
+    if (!response.ok) {
+        throw new Error("Unable to load responses.");
+    }
+
+    const data = await response.json();
+
+    chart.data.labels = data.labels;
+    chart.data.datasets[0].data = data.counts;
+
+    chart.update();
+}</code></pre>
+
+        <p>
+            The <code>chart.update()</code> method redraws the chart
+            after its data changes. The surrounding webpage does not
+            need to reload.
+        </p>
+    </section>
+
+    <section>
+        <h2>Responding to User Interactions</h2>
+        <p>
+            JavaScript event listeners allow charts to respond to
+            selections made by users. For example, an administrator
+            might choose a demographic group from a dropdown menu
+            and request updated results.
+        </p>
+
+        <pre><code>const groupSelect = document.querySelector("#groupSelect");
+const updateButton = document.querySelector("#updateButton");
+
+updateButton.addEventListener("click", async () =&gt; {
+    const selectedGroup = groupSelect.value;
+
+    console.log("Selected group:", selectedGroup);
+
+    await updateChart();
+});</code></pre>
+
+        <p>
+            The <code>addEventListener()</code> method registers a
+            function that runs when the button is clicked.
+            The selected value can be included in the API request
+            to retrieve information for the chosen population.
+        </p>
+        <p>
+            The example illustrates the event-handling process.
+            A complete filtering implementation must also send
+            the selected group to the server.
+        </p>
+    </section>
+
+    <section>
+        <h2>How the Pieces Work Together</h2>
+        <p>
+            Assignment 9 combines JavaScript, JSON APIs, and Chart.js
+            to create an interactive demographic dashboard.
+        </p>
+
+        <figure class="my-4">
+            <pre><code>Administrator opens Demographic Insights
+                  |
+                  v
+       Selects demographic filters
+                  |
+                  v
+         JavaScript event listener
+                  |
+                  v
+         Fetch API sends request
+                  |
+                  v
+         ASP.NET Core API endpoint
+                  |
+                  v
+         Server retrieves data
+                  |
+                  v
+         Server checks privacy rules
+                  |
+                  v
+         Server returns aggregate JSON
+                  |
+                  v
+         JavaScript processes JSON
+                  |
+                  v
+         Chart.js updates visualization</code></pre>
+
+            <figcaption class="text-muted">
+                Figure 1. The request and chart update process
+                used by the Demographic Insights feature.
+            </figcaption>
+        </figure>
+    </section>
+
+    <section>
+        <h2>Loading States and Error Handling</h2>
+        <p>
+            API requests can fail or take time to complete.
+            A responsive interface should tell users when
+            information is loading and when an error occurs.
+        </p>
+
+        <pre><code>const status = document.querySelector("#chartStatus");
+
+async function loadData() {
+    status.textContent = "Loading chart data...";
+
+    try {
+        const response = await fetch("/api/v1/example");
+
+        if (!response.ok) {
+            throw new Error("The request was unsuccessful.");
+        }
+
+        const data = await response.json();
+
+        status.textContent = "Chart data loaded.";
+        return data;
+    } catch (error) {
+        status.textContent = "Unable to load chart data.";
+        console.error(error);
+    }
+}</code></pre>
+
+        <p>
+            A visible status message helps users understand the
+            current state of the application. An accessible live
+            region can also announce status changes to users
+            who rely on screen readers.
+        </p>
+    </section>
+
+    <section>
+        <h2>Accessibility Considerations</h2>
+        <p>
+            Charts communicate information visually, but not every
+            user can interpret a graphical display. Important
+            information should remain available through readable
+            text or an accessible table.
+        </p>
+
+        <ul>
+            <li>
+                Provide clear labels for demographic filters
+                and chart controls.
+            </li>
+            <li>
+                Ensure buttons and dropdown menus can be used
+                with a keyboard.
+            </li>
+            <li>
+                Provide text summaries or tables containing
+                the information shown in charts.
+            </li>
+            <li>
+                Use an <code>aria-live</code> region for loading,
+                error, and status messages.
+            </li>
+            <li>
+                Avoid relying on color alone to distinguish
+                chart categories.
+            </li>
+            <li>
+                Ensure charts remain readable on different
+                screen sizes.
+            </li>
+        </ul>
+    </section>
+
+    <section>
+        <h2>Privacy and Server-Side Validation</h2>
+        <p>
+            The Demographic Insights feature uses information
+            about real users. Providing aggregated statistics
+            helps protect individual records, but very small
+            groups can still reveal sensitive information.
+        </p>
+        <p>
+            The server must validate demographic filters,
+            enforce administrator authorization, and suppress
+            results when the selected population is too small.
+        </p>
+        <p>
+            JavaScript should display the server's privacy
+            message instead of attempting to calculate or
+            reveal restricted results in the browser.
+        </p>
+    </section>
+
+    <section>
+        <h2>Choosing the Right Visualization</h2>
+        <p>
+            Different charts communicate different kinds of
+            information. Bar charts are useful for comparing
+            categorical counts, while doughnut charts can help
+            illustrate proportions within a complete population.
+        </p>
+        <p>
+            For Survey Says, a bar chart is a practical choice
+            when comparing the number of users belonging to
+            different demographic groups or the number of
+            responses assigned to different categories.
+        </p>
+        <p>
+            Choosing a chart should depend on what the
+            administrator needs to compare, how many categories
+            are displayed, and how clearly the information
+            can be interpreted.
+        </p>
+    </section>
+
+    <section>
+        <h2>How Survey Says Uses Chart.js</h2>
+        <p>
+            Assignment 9 introduces a Demographic Insights page
+            where administrators can select demographic populations
+            and examine aggregate survey-response distributions.
+        </p>
+        <p>
+            JavaScript sends requests to protected ASP.NET Core
+            API endpoints using <code>fetch()</code>. The server
+            retrieves the relevant data and returns JSON containing
+            the categories and their counts.
+        </p>
+        <p>
+            Chart.js uses the returned information to display
+            visualizations. When the administrator changes a
+            selection, JavaScript updates the charts without
+            requesting a completely new webpage.
+        </p>
+        <p>
+            Server-side authorization and privacy checks ensure
+            that only permitted aggregate information is returned.
+        </p>
+    </section>
+</article>

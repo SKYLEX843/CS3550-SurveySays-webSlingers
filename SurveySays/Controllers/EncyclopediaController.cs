@@ -106,8 +106,29 @@ namespace SurveySays.Controllers
         {
             return View();
         }
+
         public IActionResult Migrations() => View();
 
         public IActionResult DomJavaScript() => View();
+
+        /// <summary>
+        /// Displays the encyclopedia article explaining ASP.NET Core
+        /// APIs, JSON responses, HTTP requests, and authorization.
+        /// </summary>
+        /// <returns>The ASP.NET Core APIs and JSON view.</returns>
+        public IActionResult ApiJson()
+        {
+            return View();
+        }
+
+        /// <summary>
+        /// Displays the encyclopedia article explaining JavaScript,
+        /// the Fetch API, asynchronous requests, and Chart.js.
+        /// </summary>
+        /// <returns>The JavaScript and Chart.js encyclopedia view.</returns>
+        public IActionResult JavaScriptChartJs()
+        {
+            return View();
+        }
     }
 }
