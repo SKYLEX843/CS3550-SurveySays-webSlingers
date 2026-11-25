@@ -20,6 +20,7 @@ namespace SurveySays.Controllers
     [Route("api/v1/demographic-explorer")]
     public class DemographicExplorerApiController : ControllerBase
     {
+        private const int MinimumGroupSize = 5;
         private readonly ApplicationDbContext db;
 
         /// <summary>
@@ -176,7 +177,7 @@ namespace SurveySays.Controllers
 
             // Do not reveal counts for populations
             // containing fewer than five users.
-            const int minimumGroupSize = 5;
+
 
             if (demographics.Count == 0)
             {
@@ -189,7 +190,7 @@ namespace SurveySays.Controllers
                 });
             }
 
-            if (demographics.Count < minimumGroupSize)
+            if (demographics.Count < MinimumGroupSize)
             {
                 return Ok(new
                 {
@@ -227,7 +228,7 @@ namespace SurveySays.Controllers
                     count = g.Count()
                 })
                 // Suppress individual categories smaller than five.
-                .Where(g => g.count >= minimumGroupSize)
+                .Where(g => g.count >= MinimumGroupSize)
                 .OrderBy(g => g.label)
                 .ToList();
 
@@ -304,7 +305,6 @@ namespace SurveySays.Controllers
                 });
             }
 
-            const int minimumGroupSize = 5;
             int currentYear = DateTime.UtcNow.Year;
 
             // Find users belonging to the selected population.
@@ -376,7 +376,7 @@ namespace SurveySays.Controllers
                 });
             }
 
-            if (demographics.Count < minimumGroupSize)
+            if (demographics.Count < MinimumGroupSize)
             {
                 return Ok(new
                 {
@@ -422,7 +422,7 @@ namespace SurveySays.Controllers
 
             // Suppress categories representing fewer than five users.
             var visibleCategories = categories
-                .Where(c => c.count >= minimumGroupSize)
+                .Where(c => c.count >= MinimumGroupSize)
                 .ToList();
 
             if (visibleCategories.Count == 0)
