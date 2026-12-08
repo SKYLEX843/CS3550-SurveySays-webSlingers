@@ -1,0 +1,110 @@
+/* Daniel Endara Guarderas
+   Prameswara Wardhana */
+
+/* NEW (A10): Views/Feud/Index.cshtml.css - isolated styles for the Feud page.
+   Colors come only from the light-dark() variables in site.css, so the page
+   follows light and dark mode. Slot states differ by text and border style,
+   never by color alone. */
+
+.page-header {
+  padding: 1.25rem 1.5rem;
+  border-left: 0.4rem solid var(--accent-color);
+  background: color-mix(in srgb, var(--surface-color) 70%, transparent);
+}
+
+.eyebrow {
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--accent-color);
+}
+
+.score-line {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 2rem;
+  font-size: 1.25rem;
+}
+
+.strike-marks {
+  margin-left: 0.35rem;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+}
+
+/* The board: one row per answer. The numbers are in the text, so the
+   default list numbers are turned off. */
+.feud-board {
+  list-style: none;
+  margin: 0 0 1.5rem;
+  padding: 0;
+  display: grid;
+  gap: 0.5rem;
+}
+
+@media (min-width: 768px) {
+  .feud-board {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.slot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.25rem 1rem;
+  min-height: 3.25rem;
+  padding: 0.6rem 0.9rem;
+  border-radius: 0.75rem;
+  color: var(--text-color);
+}
+
+/* Hidden: a muted panel with a solid border. */
+.slot-hidden {
+  border: 2px solid var(--border-color);
+  background: var(--bs-secondary-bg);
+  color: var(--muted-color);
+  font-style: italic;
+}
+
+/* Found by the player: a thick accent border and a check mark. */
+.slot-found {
+  border: 3px solid var(--accent-color);
+  background: var(--surface-color);
+}
+
+/* Shown at game over but not found: a dashed border and a cross. */
+.slot-missed {
+  border: 2px dashed var(--border-color);
+  background: var(--surface-color);
+}
+
+.slot-label {
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.guess-card {
+  border-radius: 1rem;
+  border-color: var(--border-color);
+  background: var(--surface-color);
+  color: var(--text-color);
+}
+
+/* Input and button side by side; the button keeps a 44px touch target. */
+.guess-row {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.guess-row input {
+  flex: 1 1 auto;
+  min-height: 2.75rem;
+}
+
+.guess-row .btn {
+  min-height: 2.75rem;
+  min-width: 5rem;
+}

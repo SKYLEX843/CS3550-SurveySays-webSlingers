@@ -1,10 +1,85 @@
 // Daniel Endara Guarderas
 // Prameswara Wardhana
 
+using System.ComponentModel.DataAnnotations;
+
 namespace SurveySays.Models.ViewModels
 {
-    // NEW (A10): view models for Survey Feud. The player view models are
-    // added in step 6.
+    // NEW (A10): view models for Survey Feud.
+
+    // ---------------------------------------------------------------
+    // Player (step 6)
+    // ---------------------------------------------------------------
+
+    public enum FeudPageState
+    {
+        Unavailable, // no active round, or its board is too small
+        Play,        // the player can still guess
+        Finished     // the player's game is over
+    }
+
+    /// <summary>
+    /// One slot on the board. Name and Points are filled in ONLY when the
+    /// slot is revealed, so a hidden answer can never reach the HTML.
+    /// </summary>
+    public class FeudSlotViewModel
+    {
+        public int Rank { get; set; }
+
+        public bool IsRevealed { get; set; }
+
+        public string? Name { get; set; }
+
+        public int? Points { get; set; }
+
+        /// <summary>True if this player found it (false = shown only because the game is over).</summary>
+        public bool FoundByYou { get; set; }
+    }
+
+    /// <summary>One line of the player's own guess history.</summary>
+    public class FeudGuessHistoryViewModel
+    {
+        public string Text { get; set; } = string.Empty;
+
+        public string Result { get; set; } = string.Empty;
+    }
+
+    /// <summary>Everything the player-facing Feud page shows.</summary>
+    public class FeudIndexViewModel
+    {
+        public FeudPageState State { get; set; }
+
+        public int QuestionId { get; set; }
+
+        public string Prompt { get; set; } = string.Empty;
+
+        public List<FeudSlotViewModel> Slots { get; set; } = new();
+
+        public int Strikes { get; set; }
+
+        public int MaxStrikes { get; set; }
+
+        public int Score { get; set; }
+
+        public List<FeudGuessHistoryViewModel> Guesses { get; set; } = new();
+    }
+
+    /// <summary>
+    /// What the guess form posts. The server ignores a QuestionId that is
+    /// not the active round, and FeudService validates the text again.
+    /// </summary>
+    public class FeudGuessInputModel
+    {
+        public int QuestionId { get; set; }
+
+        [Required(ErrorMessage = "Type a guess before submitting.")]
+        [StringLength(100, ErrorMessage = "A guess can be at most 100 characters.")]
+        public string? Guess { get; set; }
+    }
+
+    // ---------------------------------------------------------------
+    // Admin (step 5)
+    // ---------------------------------------------------------------
 
     /// <summary>One board answer as an admin sees it: name and response count.</summary>
     public class FeudAdminAnswerViewModel

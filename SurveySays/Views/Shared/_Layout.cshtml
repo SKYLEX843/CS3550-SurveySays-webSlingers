@@ -88,6 +88,16 @@
                                     Ordering Game
                                 </a>
                             </li>
+
+                            @* NEW (A10) *@
+                            <li class="nav-item">
+                                <a class="nav-link text-dark"
+                                   asp-area=""
+                                   asp-controller="Feud"
+                                   asp-action="Index">
+                                    Survey Feud
+                                </a>
+                            </li>
                         }
 
                         @if (User.IsInRole(RoleNames.User))

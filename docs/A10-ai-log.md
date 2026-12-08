@@ -110,3 +110,17 @@ The existing seeder adds a question it doesn't find by prompt and seeds response
 - `FeudActivatedAtUtc`: now means "most recent activation" (comment change only; no schema change and no new migration).
 - The error message, both confirm texts, and the page description.
 - `dotnet build`: 0 warnings, 0 errors.
+
+## Step 6: Player side (no JavaScript)
+
+**Prompt (summary):** FeudController ([Authorize]) with GET Index and POST Guess (anti-forgery token, Post/Redirect/Get); FeudIndexViewModel, FeudSlotViewModel, FeudGuessInputModel; Views/Feud/Index with CSS isolation; nav link; works with JS off; no game logic in the controller; a hidden answer's name never in the HTML.
+
+**AI output:**
+- `Controllers/FeudController.cs` calls FeudService only, plus a mapping helper from the state object to the view model.
+- `Views/Feud/Index.cshtml` + `Index.cshtml.css`.
+- Player view models added to `FeudViewModels.cs`.
+- A "Survey Feud" nav link for signed-in users.
+- **No-JS focus choice:** after a guess, the guess box gets `autofocus` and `aria-describedby="feud-message"`, so a screen reader reads the result after the redirect. There is no autofocus on a first visit.
+- `dotnet build`: 0 warnings, 0 errors.
+
+**Verified by:** _(Daniel to fill in: the JS-off checklist from the step 6 reply.)_
