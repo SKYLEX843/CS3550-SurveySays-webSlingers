@@ -87,6 +87,8 @@ builder.Services.AddMemoryCache();
 
 // NEW (A8): Ordering Game rules (top-five ranking, validation, scoring).
 builder.Services.AddScoped<OrderingGameService>();
+// NEW (A10): Survey Feud rules (uses OrderingGameService for the ranking).
+builder.Services.AddScoped<FeudService>();
 
 var app = builder.Build();
 

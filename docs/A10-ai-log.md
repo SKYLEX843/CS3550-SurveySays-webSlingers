@@ -66,3 +66,21 @@ The existing seeder adds a question it doesn't find by prompt and seeds response
 - `dotnet build`: 0 warnings, 0 errors (run by the AI). No migration was generated and the database was not touched.
 
 **Verified by:** _(Daniel to fill in: build, then after `dotnet ef migrations add AddFeudGame`, review of Up/Down.)_
+
+## Step 4: FeudService
+
+**Prompt (summary):** FeudService (GetBoardAsync, IsEligible, Normalize, MatchAsync, SubmitGuessAsync, GetPlayerStateAsync), an optional `take` on the A8 GetTopCategoriesAsync, and registration in Program.cs. No controllers or views.
+
+**AI output:**
+- New `Service/FeudService.cs`.
+- `OrderingGameService.GetTopCategoriesAsync(questionId, take = 5)`. All four A8 callers pass only the id, so A8 is unchanged.
+- `Program.cs` registers `FeudService` as scoped.
+- Extras beyond the plan: `GetActiveQuestionAsync()`, and private helpers for the snapshot board and the score.
+- Plan change: `GetPlayerStateAsync(userId)` finds the active question itself instead of taking a `questionId`.
+- `dotnet build`: 0 warnings, 0 errors.
+
+**AI check of Normalize:** the AI copied the method's source into a scratch .NET 10 file-based program and ran it. "  The Sunscreen!! " → "sunscreen"; "Beach TOWELS" → "beach towel"; "Spray-on sunscreen" → "spray on sunscreen"; "   ?!  " → ""; "Glass" → "glass"; "Mom's chips" → "moms chip"; "a" → "a".
+
+**Known matching limits:** matching is exact after normalizing. "spf 50" does not match "SPF 50 sunscreen", "towell" does not match "towel", and only the last word loses its "s".
+
+**Verified by:** _(Daniel to fill in: build; Ordering Game still shows 5 categories; Normalize checked by hand.)_
