@@ -3,6 +3,16 @@
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
 ## Project
+Survey Says is an ASP.NET Core MVC app (.NET 10, C#, Razor) for CS 3550 Web Software Development I at the University of Utah, built by two students (team "Web Slingers"). It grows assignment by assignment (A1–A10); `README.md` is the graded write-up and documents each assignment's features, files, testing, and known limitations. When a feature changes, the README usually needs updating too (add to the assignment's section, "Current Pages", "Project Structure", "Testing Accounts" as relevant).
+
+Every source file starts with the two authors' names as a comment header:
+
+```csharp
+// Daniel Endara Guarderas
+// Prameswara Wardhana
+```
+
+New code is commonly annotated with `// NEW (A<n>): ...` comments explaining what was added and why; follow that style.
 
 ## Conventions (rules, not suggestions)
 
@@ -31,16 +41,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - **Never edit** applied migrations, `RegisterInitialSchema.sql`, or `appsettings.Production.json`.
 - **Log the AI process** in `docs/A10-ai-log.md`: notable prompts, anything I rejected or you got wrong, and how I verified it (what I ran, what I saw).
 - If a request conflicts with these rules, say so instead of silently working around them.
-Survey Says is an ASP.NET Core MVC app (.NET 10, C#, Razor) for CS 3550 Web Software Development I at the University of Utah, built by two students (team "Web Slingers"). It grows assignment by assignment (A1–A9); `README.md` is the graded write-up and documents each assignment's features, files, testing, and known limitations. When a feature changes, the README usually needs updating too (add to the assignment's section, "Current Pages", "Project Structure", "Testing Accounts" as relevant).
 
-Every source file starts with the two authors' names as a comment header:
-
-```csharp
-// Daniel Endara Guarderas
-// Prameswara Wardhana
-```
-
-New code is commonly annotated with `// NEW (A<n>): ...` comments explaining what was added and why; follow that style.
 
 ## Commands
 
