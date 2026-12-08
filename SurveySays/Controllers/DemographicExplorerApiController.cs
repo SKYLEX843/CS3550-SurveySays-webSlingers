@@ -7,6 +7,7 @@ using Microsoft.EntityFrameworkCore;
 using SurveySays.Data;
 using SurveySays.Models.DbModels;
 using SurveySays.Models.ViewModels;
+using SurveySays.Services;
 
 namespace SurveySays.Controllers
 {
@@ -20,7 +21,9 @@ namespace SurveySays.Controllers
     [Route("api/v1/demographic-explorer")]
     public class DemographicExplorerApiController : ControllerBase
     {
-        private const int MinimumGroupSize = 5;
+        // NEW (A10): the threshold now lives in PrivacyRules so the Feud
+        // game uses the same value. This alias keeps the code below unchanged.
+        private const int MinimumGroupSize = PrivacyRules.MinimumGroupSize;
         private readonly ApplicationDbContext db;
 
         /// <summary>

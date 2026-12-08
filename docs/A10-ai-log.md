@@ -1,0 +1,51 @@
+# Assignment 10 AI Log
+
+Tool: Claude Code (Claude Opus 5.5) in VS Code. Each entry records the prompt, what the AI produced, what was changed or rejected, and how it was verified.
+
+## 2026-12-08: Planning
+
+**Prompt (summary):** Read CLAUDE.md and the A7/A8 code; propose a plan for a Family Feud-style game (rules, tables, service reuse, MVC, one API endpoint, JS, accessibility, privacy, build order) with two alternatives. No code.
+
+**AI output:** Two designs (A: guess-by-guess on the server; B: multiple-choice single submit), plus a rejected client-side design. It recommended A. It found that the seed data has only one category with at least 5 responses (Pizza 5), so the privacy rule would leave no playable board without new seed data.
+
+**Decisions and changes by Daniel:**
+- Approved Design A with exactly one API endpoint, `POST /api/v1/feud/guesses`.
+- Removed the admin Review page the AI proposed (admin is Activate/Deactivate only).
+- Moved the leaderboard to an optional last step.
+- Same authorization as A8; one question per game; no Fast Money.
+- Matching uses category names and response texts; the leak goes in the README.
+- No encyclopedia article unless the A10 PDF asks.
+- Daniel generates the `AddFeudGame` migration.
+
+**Verified by:** reading the plan against CLAUDE.md. Saved as `docs/A10-plan.md`.
+
+## Step 1: Shared `MinimumGroupSize`
+
+**Prompt:** "start step 1 only."
+
+**AI output:** New `Service/PrivacyRules.cs` with `public const int MinimumGroupSize = 5`. `DemographicExplorerApiController` now uses it instead of its own private constant. No behavior change.
+
+**Verified by:** `dotnet build` succeeded (0 errors, 0 warnings). Ran the app as admin and opened Demographic Insights for "What is your favorite food?": Pizza (5) still shows and Tacos (4) is still hidden, so the privacy rule behaves as before.
+
+## Step 2: Seed data for the Feud board
+
+**Prompt (summary):** Add sample users following the sample01–13 pattern, plus one new question with realistic answers and at least 3 categories of 5 or more responses. Keep the seeding idempotent and show the per-category counts.
+
+**AI output:** In `SeedData/seed-responses.json` only (no C# changes):
+- Added `sample14`–`sample23@surveysays.org` (role `user`, password `xyzzy123`, no demographics, the same as sample01–13).
+- Added the approved question "Name something people bring to the beach." (author Jess) with 27 responses, one per user:
+
+| Category | Responses | Shown on Feud board? |
+|---|---|---|
+| Sunscreen | 7 | Yes |
+| Towel | 6 | Yes |
+| Snacks | 5 | Yes (exactly at the threshold) |
+| Umbrella | 5 | Yes (exactly at the threshold) |
+| Book | 2 | No, suppressed |
+| (uncategorized) | 2 | No; left for the A7 AI workflow |
+
+Some answer texts deliberately differ from the category name ("SPF 50 sunscreen", "Sunblock", "beach blanket", "Chips") to test response-text matching later.
+
+The existing seeder adds a question it doesn't find by prompt and seeds responses only for a question that has none, so this is idempotent and also reaches existing databases.
+
+**Verified by:** Ran the app twice; the second start added nothing. Queried PostgreSQL for the beach question: Sunscreen 7, Towel 6, Snacks 5, Umbrella 5, Book 2, and 27 responses in total, which matches the table above. Logged in as sample23@surveysays.org to confirm a new seeded account works. (On one restart `dotnet run` failed with "address already in use" because an earlier copy was still running on port 5113; I stopped that process and restarted.)
