@@ -356,6 +356,84 @@ namespace SurveySays.Migrations
                     b.ToTable("Demographics");
                 });
 
+            modelBuilder.Entity("SurveySays.Models.DbModels.FeudAttempt", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.PrimitiveCollection<int[]>("BoardCategoryIds")
+                        .IsRequired()
+                        .HasColumnType("integer[]");
+
+                    b.PrimitiveCollection<int[]>("BoardPoints")
+                        .IsRequired()
+                        .HasColumnType("integer[]");
+
+                    b.Property<DateTime?>("CompletedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("PlayerId")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<int>("QuestionId")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("Score")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime>("StartedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("QuestionId");
+
+                    b.HasIndex("PlayerId", "QuestionId")
+                        .IsUnique();
+
+                    b.ToTable("FeudAttempts");
+                });
+
+            modelBuilder.Entity("SurveySays.Models.DbModels.FeudGuess", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("FeudAttemptId")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("GuessText")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<DateTime>("GuessedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<bool>("IsStrike")
+                        .HasColumnType("boolean");
+
+                    b.Property<int?>("MatchedCategoryId")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("MatchedCategoryId");
+
+                    b.HasIndex("FeudAttemptId", "MatchedCategoryId")
+                        .IsUnique()
+                        .HasFilter("\"MatchedCategoryId\" IS NOT NULL");
+
+                    b.ToTable("FeudGuesses");
+                });
+
             modelBuilder.Entity("SurveySays.Models.DbModels.GameAttempt", b =>
                 {
                     b.Property<int>("Id")
@@ -427,6 +505,12 @@ namespace SurveySays.Migrations
                     b.Property<DateTime>("CreatedAtUtc")
                         .HasColumnType("timestamp with time zone");
 
+                    b.Property<DateTime?>("FeudActivatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<bool>("IsFeudActive")
+                        .HasColumnType("boolean");
+
                     b.Property<bool>("IsOrderingGameActive")
                         .HasColumnType("boolean");
 
@@ -461,6 +545,10 @@ namespace SurveySays.Migrations
                     b.HasKey("Id");
 
                     b.HasIndex("AuthorId");
+
+                    b.HasIndex("IsFeudActive")
+                        .IsUnique()
+                        .HasFilter("\"IsFeudActive\" = TRUE");
 
                     b.HasIndex("IsOrderingGameActive")
                         .IsUnique()
@@ -604,6 +692,43 @@ namespace SurveySays.Migrations
                     b.Navigation("User");
                 });
 
+            modelBuilder.Entity("SurveySays.Models.DbModels.FeudAttempt", b =>
+                {
+                    b.HasOne("SurveySays.Data.ApplicationUser", "Player")
+                        .WithMany()
+                        .HasForeignKey("PlayerId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("SurveySays.Models.DbModels.Question", "Question")
+                        .WithMany()
+                        .HasForeignKey("QuestionId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Player");
+
+                    b.Navigation("Question");
+                });
+
+            modelBuilder.Entity("SurveySays.Models.DbModels.FeudGuess", b =>
+                {
+                    b.HasOne("SurveySays.Models.DbModels.FeudAttempt", "FeudAttempt")
+                        .WithMany("Guesses")
+                        .HasForeignKey("FeudAttemptId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("SurveySays.Models.DbModels.CanonicalCategory", "MatchedCategory")
+                        .WithMany()
+                        .HasForeignKey("MatchedCategoryId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
+                    b.Navigation("FeudAttempt");
+
+                    b.Navigation("MatchedCategory");
+                });
+
             modelBuilder.Entity("SurveySays.Models.DbModels.GameAttempt", b =>
                 {
                     b.HasOne("SurveySays.Data.ApplicationUser", "Player")
@@ -686,6 +811,11 @@ namespace SurveySays.Migrations
             modelBuilder.Entity("SurveySays.Models.DbModels.CanonicalCategory", b =>
                 {
                     b.Navigation("Assignments");
+                });
+
+            modelBuilder.Entity("SurveySays.Models.DbModels.FeudAttempt", b =>
+                {
+                    b.Navigation("Guesses");
                 });
 
             modelBuilder.Entity("SurveySays.Models.DbModels.Response", b =>

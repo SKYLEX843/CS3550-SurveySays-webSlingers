@@ -148,6 +148,7 @@ The script makes no game decisions; everything comes from the server's reply.
 - Response texts are used only on the server for matching and never sent to the browser.
 - **Documented leak:** a guess that exactly matches a response text shows that this wording is in a category of at least 5. It never shows who wrote it.
 - Players see only their own guesses.
+- **Don't spoil the board:** the beach question ("Name something people bring to the beach.") has 5 categories with responses, so A8 also lists it as eligible for the Ordering Game. **It must not be activated in the Ordering Game while it is used for Feud**, because the A8 result page reveals its top-5 order. This is an operating rule for admins and is not enforced in code (decided in step 2).
 
 ## 9. Build order (stop after each step)
 

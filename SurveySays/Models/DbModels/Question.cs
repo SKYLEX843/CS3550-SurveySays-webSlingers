@@ -77,5 +77,20 @@ namespace SurveySays.Models.DbModels
         /// chosen again.
         /// </summary>
         public DateTime? OrderingGameActivatedAtUtc { get; set; }
+
+        /// <summary>
+        /// NEW (A10): true while this question is the current Survey Feud
+        /// round. A filtered unique index (see ApplicationDbContext) allows
+        /// only one active Feud question at a time. This is separate from
+        /// IsOrderingGameActive so each game is controlled on its own.
+        /// </summary>
+        public bool IsFeudActive { get; set; }
+
+        /// <summary>
+        /// NEW (A10): when this question was first made the Feud round. A
+        /// question with a value here has already been used for Feud and
+        /// cannot be chosen again.
+        /// </summary>
+        public DateTime? FeudActivatedAtUtc { get; set; }
     }
 }

@@ -49,3 +49,20 @@ Some answer texts deliberately differ from the category name ("SPF 50 sunscreen"
 The existing seeder adds a question it doesn't find by prompt and seeds responses only for a question that has none, so this is idempotent and also reaches existing databases.
 
 **Verified by:** Ran the app twice; the second start added nothing. Queried PostgreSQL for the beach question: Sunscreen 7, Towel 6, Snacks 5, Umbrella 5, Book 2, and 27 responses in total, which matches the table above. Logged in as sample23@surveysays.org to confirm a new seeded account works. (On one restart `dotnet run` failed with "address already in use" because an earlier copy was still running on port 5113; I stopped that process and restarted.)
+
+## Housekeeping before step 3
+
+- `CLAUDE.md`: sample accounts now say `sample01`–`sample23`. **AI error:** the AI said this appeared in two places; there was only one.
+- `A10-plan.md` §8: added the rule that the beach question must not be activated in the Ordering Game while Feud uses it (not enforced in code).
+
+## Step 3: Entities and DbContext (no migration yet)
+
+**Prompt (summary):** Add FeudAttempt, FeudGuess, and the two Question columns, plus the DbContext configuration only. Do not run any `dotnet ef` command.
+
+**AI output:**
+- New `Models/DbModels/FeudAttempt.cs` and `FeudGuess.cs`.
+- `Question.IsFeudActive` and `Question.FeudActivatedAtUtc`.
+- `ApplicationDbContext`: two DbSets; a filtered unique index on `IsFeudActive`; `FeudGuess` → `CanonicalCategory` set to `SetNull` on delete; a unique `(FeudAttemptId, MatchedCategoryId)` index where the category is not null.
+- `dotnet build`: 0 warnings, 0 errors (run by the AI). No migration was generated and the database was not touched.
+
+**Verified by:** _(Daniel to fill in: build, then after `dotnet ef migrations add AddFeudGame`, review of Up/Down.)_

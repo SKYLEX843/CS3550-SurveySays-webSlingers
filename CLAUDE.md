@@ -54,7 +54,7 @@ dotnet publish SurveySays/SurveySays.csproj -c Release   # from repo root
 dotnet ef migrations add <DescriptiveName>              # new migration with a model change
 ```
 
-There is no test project. Verification is manual using the seeded accounts (all passwords `xyzzy123`): `admin@surveysays.org` (admin), `jim@`/`jess@surveysays.org` (user), `rando@rando.com` (authenticated but **no role**), `sample01`–`sample13@surveysays.org` (user). Swagger UI is at `/swagger/index.html` in Development only.
+There is no test project. Verification is manual using the seeded accounts (all passwords `xyzzy123`): `admin@surveysays.org` (admin), `jim@`/`jess@surveysays.org` (user), `rando@rando.com` (authenticated but **no role**), `sample01`–`sample23@surveysays.org` (user). Swagger UI is at `/swagger/index.html` in Development only.
 
 Required User Secrets (startup throws if the Google values are missing):
 
