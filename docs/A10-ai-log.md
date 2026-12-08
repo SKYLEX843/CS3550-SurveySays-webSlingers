@@ -160,3 +160,35 @@ The existing seeder adds a question it doesn't find by prompt and seeds response
 
 **Verified by:** `node --check` passed. In Chrome DevTools, one `guesses` fetch (200) per guess with no page reload and no app errors in the console (the other console errors came from browser extensions). Played a full game: reveal, duplicate (no strike), reveal by response text ("beach blanket" → Towel), 3 strikes → game over with the final board, and a reload showed the same state. With JavaScript disabled the plain-form flow still worked. Noticed that strike messages show in a green success box; will fix in step 9.
 Also verified: ran a full game with JavaScript on to game over (3 fetch calls, no reload, form replaced by the "Game over" box, focus on its heading, remaining slots shown as "Not found"). A spaces-only guess shows a red alert and the form still works. With the network set to Offline, a guess shows "Could not reach the server", and guessing again after going back online works.
+
+## Step 9: Accessibility audit and fixes
+
+**Prompt (summary):** Audit Views/Feud, Views/FeudAdmin, feud-game.js and their CSS against the CLAUDE.md accessibility rules. List findings first, then apply only the approved ones.
+
+**How the AI audited:**
+- Read the views, script, and CSS.
+- Computed WCAG contrast ratios from the real `site.css` and Bootstrap colors, in light and dark mode. Nothing was rendered in a browser.
+- Passing checks: heading order, labels, focus-ring contrast (6.47 / 6.88), all text contrast except F2, nothing conveyed by color alone, JS focus order, reduced motion, textContent only.
+
+**Findings and what was applied:**
+
+| # | Finding | Fix | Status |
+|---|---|---|---|
+| F1 | After a no-JS redirect, every result (including strikes and game over) showed in a green success alert. | `FeudController` sets `TempData["MessageKind"]` (Revealed → success, Strike → warning, Duplicate → secondary); the view uses it for the alert class, allowing only those three values. Message text unchanged. | Applied |
+| F2 | Feud admin Deactivate button (`btn-outline-danger`, #dc3545) was 3.60:1 on the dark card (light 4.53). | `FeudAdmin/Index.cshtml.css` sets `--bs-btn-color` and `--bs-btn-border-color` to `var(--bs-danger-text-emphasis)`. Now 13.65:1 light, 6.45:1 dark. | Applied |
+| F3 | Touch targets were 2.75rem, only 38.5px on phones (14px root font). | 44px min-height and min-width on the guess input and button and the admin buttons. | Applied |
+| F4 | The board `<ol>` has `list-style: none`, so Safari/VoiceOver can drop the list semantics. | `role="list"` on `#feud-board`. | Applied |
+| F5 | `#feud-error` started `hidden` (outside the accessibility tree), so VoiceOver may not announce it when the script fills it. | Removed `hidden`; the box stays empty, and a `.feud-error:empty` rule removes its padding, margin, and border. `showError`/`hideError` now only set or clear `textContent`. | Applied |
+| F6 | When a no-JS guess ended the game, nothing received focus and the final message was not announced. | When the state is Finished and a message exists, `#gameover-heading` gets `autofocus` and `aria-describedby="feud-message"`. | Applied |
+| I1 | A very long unbroken answer could overflow at 320px. | `.feud-page ::deep .slot-text { overflow-wrap: anywhere; }` | Applied |
+| I2 | Focus was drawn only with box-shadow, which Windows high-contrast mode removes (site-wide; existed before Feud). | `outline: 2px solid transparent;` added to the existing focus rule in `site.css`. | Applied |
+| I3 | Admin status/error alerts after Activate/Deactivate are not announced after the redirect. | — | **Skipped:** the same as the existing A8 admin page; low impact for an admin-only page; kept the change minimal. |
+| — | The A8 Ordering Game admin Deactivate button has the same contrast problem as F2. | — | **Skipped:** out of scope for the A10 Feud pages; A8 is left unchanged. |
+
+**Checks run by the AI after the fixes:**
+- `node --check wwwroot/js/feud-game.js`: OK (Node v26.14.0, now installed at /opt/homebrew/bin/node).
+- `dotnet build`: 0 warnings, 0 errors.
+- Read-through of the spaces-only guess path: `required` allows spaces, the API returns 400 with a message, `showError` sets the text, `:empty` stops matching, and the alert appears.
+- Not tested in a browser by the AI.
+
+**Verified by:** _(Daniel to fill in: VoiceOver, Lighthouse/axe, light and dark mode, reduced motion, 200% zoom, phone width, spaces-only guess with JS on, game over with JS off.)_

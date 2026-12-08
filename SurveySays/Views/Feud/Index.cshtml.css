@@ -133,12 +133,28 @@
   gap: 0.5rem;
 }
 
+/* Step 9 (F3): px, not rem. Phones use a 14px root font, where 2.75rem
+   would be only 38.5px. */
 .guess-row input {
   flex: 1 1 auto;
-  min-height: 2.75rem;
+  min-height: 44px;
 }
 
 .guess-row .btn {
-  min-height: 2.75rem;
-  min-width: 5rem;
+  min-height: 44px;
+  min-width: 44px;
+}
+
+/* Step 9 (F5): the error box is always in the page (so screen readers
+   announce it when the script fills it) but takes no space while empty. */
+.feud-error:empty {
+  padding: 0;
+  margin: 0;
+  border: 0;
+}
+
+/* Step 9 (I1): a very long unbroken answer wraps instead of overflowing on
+   narrow screens. ::deep because the script also creates these spans. */
+.feud-page ::deep .slot-text {
+  overflow-wrap: anywhere;
 }

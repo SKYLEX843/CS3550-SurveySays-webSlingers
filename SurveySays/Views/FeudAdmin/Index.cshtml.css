@@ -48,7 +48,17 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* Comfortable touch targets for the action buttons. */
+/* Comfortable touch targets for the action buttons. Step 9 (F3): px, not
+   rem, because phones use a 14px root font. */
 .feud-admin-page .btn {
-  min-height: 2.75rem;
+  min-height: 44px;
+  min-width: 44px;
+}
+
+/* Step 9 (F2): Bootstrap's outline-danger red (#dc3545) is only 3.6:1 on
+   the dark card. The danger "text emphasis" color from site.css has
+   enough contrast in both light and dark mode. */
+.feud-admin-page .btn-outline-danger {
+  --bs-btn-color: var(--bs-danger-text-emphasis);
+  --bs-btn-border-color: var(--bs-danger-text-emphasis);
 }

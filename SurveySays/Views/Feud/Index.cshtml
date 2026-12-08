@@ -16,6 +16,19 @@
     string? error = TempData["ErrorMessage"] as string;
     bool hasMessage = status is not null || error is not null;
     bool playing = Model.State == FeudPageState.Play;
+
+    // Step 9 (F1): alert style chosen by the controller. Only known values
+    // are used, so TempData can never inject another class.
+    string messageKind = (TempData["MessageKind"] as string) switch
+    {
+        "warning" => "warning",
+        "secondary" => "secondary",
+        _ => "success",
+    };
+
+    // Step 9 (F6): after a no-JavaScript guess that ended the game, focus
+    // the "Game over" heading and have it point to the message.
+    bool focusGameOver = !playing && hasMessage;
 }
 
 @section Scripts {
@@ -60,7 +73,7 @@
                the result. The script removes it once it takes over. *@
             @if (status is not null)
             {
-                <div id="feud-message" class="alert alert-success" role="status">@status</div>
+                <div id="feud-message" class="alert alert-@messageKind" role="status">@status</div>
             }
             else if (error is not null)
             {
@@ -70,7 +83,7 @@
             @* Used only by the script. Both start empty and exist from page
                load, so screen readers announce later changes. *@
             <p id="feud-status" class="feud-status" role="status" aria-live="polite"></p>
-            <div id="feud-error" class="alert alert-danger" role="alert" hidden></div>
+            <div id="feud-error" class="alert alert-danger feud-error" role="alert"></div>
 
             <p class="score-line">
                 <span>Score: <strong id="feud-score">@Model.Score</strong></span>
@@ -84,7 +97,7 @@
                 @(playing ? "Board" : "Final board")
             </h3>
 
-            <ol id="feud-board" class="feud-board" aria-labelledby="board-heading">
+            <ol id="feud-board" class="feud-board" role="list" aria-labelledby="board-heading">
                 @foreach (var slot in Model.Slots)
                 {
                     if (!slot.IsRevealed)
@@ -138,7 +151,9 @@
                a guess ends it. tabindex="-1" lets the script move focus here. *@
             <div id="feud-gameover" class="card guess-card mb-4" hidden="@(playing ? "hidden" : null)">
                 <div class="card-body">
-                    <h3 id="gameover-heading" class="h5" tabindex="-1">Game over</h3>
+                    <h3 id="gameover-heading" class="h5" tabindex="-1"
+                        autofocus="@(focusGameOver ? "autofocus" : null)"
+                        aria-describedby="@(focusGameOver ? "feud-message" : null)">Game over</h3>
                     <p class="mb-0">
                         Your final score is <strong id="gameover-score">@Model.Score</strong>.
                         You found <span id="gameover-found">@Model.Slots.Count(s => s.FoundByYou)</span>

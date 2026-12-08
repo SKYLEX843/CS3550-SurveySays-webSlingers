@@ -62,13 +62,14 @@
     }, 100);
   }
 
+  // The error box is always in the page (role="alert") and simply empty
+  // when there is no error; a CSS :empty rule makes it take no space.
+  // Only its text changes, so screen readers announce the new message.
   function showError(message) {
     errorBox.textContent = message;
-    errorBox.hidden = false;
   }
 
   function hideError() {
-    errorBox.hidden = true;
     errorBox.textContent = '';
   }
 

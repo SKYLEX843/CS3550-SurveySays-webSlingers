@@ -74,6 +74,18 @@ namespace SurveySays.Controllers
 
             TempData[normalPlay ? "StatusMessage" : "ErrorMessage"] = result.Message;
 
+            // NEW (A10, step 9): the alert style for a normal result, so a
+            // strike is not shown in a green "success" box.
+            if (normalPlay)
+            {
+                TempData["MessageKind"] = result.Outcome switch
+                {
+                    FeudGuessOutcome.Revealed => "success",
+                    FeudGuessOutcome.Strike => "warning",
+                    _ => "secondary", // Duplicate
+                };
+            }
+
             return RedirectToAction(nameof(Index));
         }
 
