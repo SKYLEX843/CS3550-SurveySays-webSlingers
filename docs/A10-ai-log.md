@@ -124,3 +124,16 @@ The existing seeder adds a question it doesn't find by prompt and seeds response
 - `dotnet build`: 0 warnings, 0 errors.
 
 **Verified by:** _(Daniel to fill in: the JS-off checklist from the step 6 reply.)_
+
+## Step 7: JSON API `POST /api/v1/feud/guesses`
+
+**Prompt (summary):** FeudApiController ([ApiController], [Authorize], [ValidateAntiForgeryToken] with the RequestVerificationToken header) with exactly one POST endpoint, calling FeudService.SubmitGuessAsync only; its own response class; Invalid→400, NotActive→404, AlreadyFinished→409, others→200; a signed-out request returns 401, not a redirect.
+
+**AI output:**
+- `Controllers/FeudApiController.cs`, and `Models/Api/FeudApiModels.cs` (request, response, and revealed-answer classes).
+- **How 401 works:** Program.cs has no cookie configuration. On .NET 10, cookie sign-in returns 401/403 instead of a login redirect for endpoints marked `[ApiController]`; the A9 API works the same way. Must be confirmed by testing.
+- **Design choice:** the request class has no validation attributes, so FeudService is the only validator and every 400 has the same JSON shape. Only unreadable JSON gets the framework's ProblemDetails 400.
+- `dotnet build`: 0 warnings, 0 errors.
+- The AI's attempt to start the app and test 401 itself was blocked by a permission check, so it was not run by the AI.
+
+**Verified by:** _(Daniel to fill in: the 200/400/401/404/409 steps from the step 7 reply.)_
