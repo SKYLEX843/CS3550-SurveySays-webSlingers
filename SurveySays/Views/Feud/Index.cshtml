@@ -1,9 +1,11 @@
 @* Daniel Endara Guarderas
    Prameswara Wardhana *@
 
-@* NEW (A10): the Survey Feud player page. Works without JavaScript.
-   A hidden slot is written only as "Answer N: hidden"; its name is never
-   in the view model, so it can never appear in the HTML. *@
+@* NEW (A10): the Survey Feud player page. Works without JavaScript; with
+   JavaScript, wwwroot/js/feud-game.js sends guesses with fetch instead of
+   reloading (progressive enhancement). A hidden slot is written only as
+   "Answer N: hidden"; its name is never in the view model, so it can never
+   appear in the HTML. The ids below are the script's hooks. *@
 
 @model SurveySays.Models.ViewModels.FeudIndexViewModel
 @using SurveySays.Models.ViewModels
@@ -13,6 +15,15 @@
     string? status = TempData["StatusMessage"] as string;
     string? error = TempData["ErrorMessage"] as string;
     bool hasMessage = status is not null || error is not null;
+    bool playing = Model.State == FeudPageState.Play;
+}
+
+@section Scripts {
+    @* NEW (A10): only while the player can still guess. *@
+    @if (playing)
+    {
+        <script src="~/js/feud-game.js" asp-append-version="true"></script>
+    }
 }
 
 <div class="feud-page">
@@ -43,10 +54,10 @@
             <p class="eyebrow mb-1">The question</p>
             <h2 id="question-heading" class="h3 mb-3">@Model.Prompt</h2>
 
-            @* The result of the last guess. Without JavaScript the page
-               reloads, so the guess box below is focused and points to this
-               message with aria-describedby: a screen reader reads the label
-               and then the result. *@
+            @* The result of the last guess after a normal (no-JavaScript) POST.
+               The guess box below is focused and points to this message with
+               aria-describedby, so a screen reader reads the label and then
+               the result. The script removes it once it takes over. *@
             @if (status is not null)
             {
                 <div id="feud-message" class="alert alert-success" role="status">@status</div>
@@ -56,38 +67,40 @@
                 <div id="feud-message" class="alert alert-danger" role="alert">@error</div>
             }
 
+            @* Used only by the script. Both start empty and exist from page
+               load, so screen readers announce later changes. *@
+            <p id="feud-status" class="feud-status" role="status" aria-live="polite"></p>
+            <div id="feud-error" class="alert alert-danger" role="alert" hidden></div>
+
             <p class="score-line">
-                <span>Score: <strong>@Model.Score</strong></span>
+                <span>Score: <strong id="feud-score">@Model.Score</strong></span>
                 <span>
-                    Strikes: <strong>@Model.Strikes of @Model.MaxStrikes</strong>
-                    @if (Model.Strikes > 0)
-                    {
-                        <span class="strike-marks" aria-hidden="true">@string.Concat(Enumerable.Repeat("✗", Model.Strikes))</span>
-                    }
+                    Strikes: <strong id="feud-strikes">@Model.Strikes of @Model.MaxStrikes</strong>
+                    <span id="feud-strike-marks" class="strike-marks" aria-hidden="true">@string.Concat(Enumerable.Repeat("✗", Model.Strikes))</span>
                 </span>
             </p>
 
             <h3 id="board-heading" class="h5">
-                @(Model.State == FeudPageState.Finished ? "Final board" : "Board")
+                @(playing ? "Board" : "Final board")
             </h3>
 
-            <ol class="feud-board" aria-labelledby="board-heading">
+            <ol id="feud-board" class="feud-board" aria-labelledby="board-heading">
                 @foreach (var slot in Model.Slots)
                 {
                     if (!slot.IsRevealed)
                     {
-                        <li class="slot slot-hidden">Answer @slot.Rank: hidden</li>
+                        <li class="slot slot-hidden" data-rank="@slot.Rank">Answer @slot.Rank: hidden</li>
                     }
                     else if (slot.FoundByYou)
                     {
-                        <li class="slot slot-found">
+                        <li class="slot slot-found" data-rank="@slot.Rank">
                             <span class="slot-text">Answer @slot.Rank: <strong>@slot.Name</strong>, @slot.Points points</span>
                             <span class="slot-label"><span aria-hidden="true">✓</span> Found</span>
                         </li>
                     }
                     else
                     {
-                        <li class="slot slot-missed">
+                        <li class="slot slot-missed" data-rank="@slot.Rank">
                             <span class="slot-text">Answer @slot.Rank: <strong>@slot.Name</strong>, @slot.Points points</span>
                             <span class="slot-label"><span aria-hidden="true">✗</span> Not found</span>
                         </li>
@@ -95,13 +108,13 @@
                 }
             </ol>
 
-            @if (Model.State == FeudPageState.Play)
+            @if (playing)
             {
-                <div class="card guess-card mb-4">
+                <div id="feud-guess-card" class="card guess-card mb-4">
                     <div class="card-body">
                         <h3 class="h5">Make a guess</h3>
 
-                        <form asp-action="Guess" method="post">
+                        <form id="feud-form" asp-action="Guess" method="post">
                             <input type="hidden" name="QuestionId" value="@Model.QuestionId" />
 
                             <label for="guess-input" class="form-label">Your guess</label>
@@ -120,23 +133,24 @@
                     </div>
                 </div>
             }
-            else
-            {
-                <div class="card guess-card mb-4">
-                    <div class="card-body">
-                        <h3 class="h5">Game over</h3>
-                        <p class="mb-0">
-                            Your final score is <strong>@Model.Score</strong>.
-                            You found @Model.Slots.Count(s => s.FoundByYou) of @Model.Slots.Count answers.
-                            You can play each question once.
-                        </p>
-                    </div>
-                </div>
-            }
 
-            @if (Model.Guesses.Count > 0)
-            {
-                <h3 class="h5">Your guesses</h3>
+            @* Shown by the server when the game is over, or by the script when
+               a guess ends it. tabindex="-1" lets the script move focus here. *@
+            <div id="feud-gameover" class="card guess-card mb-4" hidden="@(playing ? "hidden" : null)">
+                <div class="card-body">
+                    <h3 id="gameover-heading" class="h5" tabindex="-1">Game over</h3>
+                    <p class="mb-0">
+                        Your final score is <strong id="gameover-score">@Model.Score</strong>.
+                        You found <span id="gameover-found">@Model.Slots.Count(s => s.FoundByYou)</span>
+                        of @Model.Slots.Count answers.
+                        You can play each question once.
+                    </p>
+                </div>
+            </div>
+
+            <section id="feud-guesses" aria-labelledby="guesses-heading"
+                     hidden="@(Model.Guesses.Count == 0 ? "hidden" : null)">
+                <h3 id="guesses-heading" class="h5">Your guesses</h3>
                 <div class="table-responsive">
                     <table class="table table-sm align-middle">
                         <caption class="visually-hidden">Your guesses in the order you made them</caption>
@@ -147,7 +161,7 @@
                                 <th scope="col">Result</th>
                             </tr>
                         </thead>
-                        <tbody>
+                        <tbody id="feud-guesses-body">
                             @for (int i = 0; i < Model.Guesses.Count; i++)
                             {
                                 <tr>
@@ -159,7 +173,7 @@
                         </tbody>
                     </table>
                 </div>
-            }
+            </section>
         </section>
     }
 </div>

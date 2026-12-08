@@ -65,7 +65,9 @@ The existing seeder adds a question it doesn't find by prompt and seeds response
 - `ApplicationDbContext`: two DbSets; a filtered unique index on `IsFeudActive`; `FeudGuess` → `CanonicalCategory` set to `SetNull` on delete; a unique `(FeudAttemptId, MatchedCategoryId)` index where the category is not null.
 - `dotnet build`: 0 warnings, 0 errors (run by the AI). No migration was generated and the database was not touched.
 
-**Verified by:** _(Daniel to fill in: build, then after `dotnet ef migrations add AddFeudGame`, review of Up/Down.)_
+**What I did myself:** ran `dotnet ef migrations add AddFeudGame`, read the Up and Down methods, and applied the migration locally.
+
+**Verified by:** In psql, `__EFMigrationsHistory` lists AddFeudGame last. `\d` on FeudAttempts, FeudGuesses and Questions shows the integer[] columns, the unique index on (PlayerId, QuestionId), the filtered unique index on (FeudAttemptId, MatchedCategoryId), the filtered unique index on IsFeudActive, the cascade foreign keys, and the set-null foreign key on MatchedCategoryId.
 
 ## Step 4: FeudService
 
@@ -83,8 +85,7 @@ The existing seeder adds a question it doesn't find by prompt and seeds response
 
 **Known matching limits:** matching is exact after normalizing. "spf 50" does not match "SPF 50 sunscreen", "towell" does not match "towel", and only the last word loses its "s".
 
-**Verified by:** _(Daniel to fill in: build; Ordering Game still shows 5 categories; Normalize checked by hand.)_
-
+**Verified by:** `dotnet build` succeeded. The Ordering Game admin review page still shows 5 categories (Sunscreen 7, Towel 6, Snacks 5, Umbrella 5, Book 2), so the new `take` parameter did not change A8. I worked two Normalize examples by hand and they matched the AI's scratch run.
 ## Step 5: FeudAdminController
 
 **Prompt (summary):** Admin-only Index, POST Activate/{id}, and POST Deactivate, using the A8 transaction pattern; anti-forgery and Post/Redirect/Get; list eligible questions with their boards; show the active round; nav link.
@@ -137,3 +138,25 @@ The existing seeder adds a question it doesn't find by prompt and seeds response
 - The AI's attempt to start the app and test 401 itself was blocked by a permission check, so it was not run by the AI.
 
 **Verified by:** _(Daniel to fill in: the 200/400/401/404/409 steps from the step 7 reply.)_
+
+## Step 8: JavaScript `wwwroot/js/feud-game.js`
+
+**Prompt (summary):** Progressive-enhancement script loaded only in the Play state: intercept submit, fetch POST to the API with the RequestVerificationToken header, update the page from the reply only, aria-live messages, focus handling, game-over view, role="alert" errors, reduced motion, textContent only.
+
+**AI output:**
+- New `wwwroot/js/feud-game.js`.
+- `Views/Feud/Index.cshtml` reworked so the script has stable hooks:
+  - ids on the board, score, strikes, guess card, and guesses table; `data-rank` on each slot
+  - an empty polite status region and a hidden `role="alert"` box, present from page load
+  - the game-over box rendered in the Play state too, but `hidden`
+  - the guesses table always rendered (`hidden` while empty)
+- CSS: `::deep` on `.slot-label`, because spans created by JS lack the isolation attribute; a reveal animation only under `prefers-reduced-motion: no-preference`; styles for the status line.
+- Small additions beyond the prompt:
+  - A 409 reply that carries the finished board shows the game-over view instead of re-enabling a useless form.
+  - If updating the page throws, the script reloads the page so the server's view is shown.
+  - Duplicate guesses also get a history row ("Already on the board"), matching what the server shows after a reload.
+- `dotnet build`: 0 warnings, 0 errors.
+- **Not done by the AI:** `node --check`. Node.js is not installed on this machine, and the AI did not install it without asking.
+
+**Verified by:** `node --check` passed. In Chrome DevTools, one `guesses` fetch (200) per guess with no page reload and no app errors in the console (the other console errors came from browser extensions). Played a full game: reveal, duplicate (no strike), reveal by response text ("beach blanket" → Towel), 3 strikes → game over with the final board, and a reload showed the same state. With JavaScript disabled the plain-form flow still worked. Noticed that strike messages show in a green success box; will fix in step 9.
+Also verified: ran a full game with JavaScript on to game over (3 fetch calls, no reload, form replaced by the "Game over" box, focus on its heading, remaining slots shown as "Not found"). A spaces-only guess shows a red alert and the form still works. With the network set to Offline, a guess shows "Could not reach the server", and guessing again after going back online works.
