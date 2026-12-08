@@ -84,3 +84,29 @@ The existing seeder adds a question it doesn't find by prompt and seeds response
 **Known matching limits:** matching is exact after normalizing. "spf 50" does not match "SPF 50 sunscreen", "towell" does not match "towel", and only the last word loses its "s".
 
 **Verified by:** _(Daniel to fill in: build; Ordering Game still shows 5 categories; Normalize checked by hand.)_
+
+## Step 5: FeudAdminController
+
+**Prompt (summary):** Admin-only Index, POST Activate/{id}, and POST Deactivate, using the A8 transaction pattern; anti-forgery and Post/Redirect/Get; list eligible questions with their boards; show the active round; nav link.
+
+**AI output:**
+- `Controllers/FeudAdminController.cs`, `Models/ViewModels/FeudViewModels.cs` (admin view models).
+- `Views/FeudAdmin/Index.cshtml` + `Index.cshtml.css`, and a partial `_FeudBoardTable.cshtml`, used twice for the board tables.
+- A "Survey Feud Admin" link in the Administrator Tools menu of `_Layout`.
+- Added to FeudService: `GetEligibleQuestionsAsync`, `CanActivateAsync`, `GetRoundStatsAsync`. These keep the controller thin; the transaction stays in the controller, as in A8.
+- The page shows a reminder not to use the same question in the Ordering Game.
+- `dotnet build`: 0 warnings, 0 errors.
+
+**Verified by:** _(Daniel to fill in: admin activates the beach question; non-admin access; a crafted POST for an ineligible id; deactivate; replacing a round.)_
+
+### Step 5 change (requested by Daniel)
+
+**Rejected:** the AI's "never used for Feud before" rule, which it copied from A8.
+
+**New rule:** a question can be activated again after it is deactivated. The one-attempt-per-player-per-question rule is unchanged.
+
+**Changed:**
+- `CanActivateAsync` and `GetEligibleQuestionsAsync`: now require approved, not currently active, and at least 3 board answers.
+- `FeudActivatedAtUtc`: now means "most recent activation" (comment change only; no schema change and no new migration).
+- The error message, both confirm texts, and the page description.
+- `dotnet build`: 0 warnings, 0 errors.

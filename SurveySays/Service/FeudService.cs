@@ -62,6 +62,12 @@ namespace SurveySays.Services
     /// <summary>The result of SubmitGuessAsync: the outcome, a message, and the new state.</summary>
     public record FeudGuessResult(FeudGuessOutcome Outcome, string Message, FeudStateDto? State);
 
+    /// <summary>A question an admin could activate, with the board it would get (admin only).</summary>
+    public record FeudCandidate(int QuestionId, string Prompt, List<RankedCategory> Board);
+
+    /// <summary>How the active round is going: games started, finished, and the average final score.</summary>
+    public record FeudRoundStats(int Started, int Finished, double? AverageScore);
+
     public class FeudService
     {
         /// <summary>The most answers a board can have.</summary>
@@ -115,6 +121,73 @@ namespace SurveySays.Services
             db.Questions
                 .AsNoTracking()
                 .FirstOrDefaultAsync(q => q.IsFeudActive && q.Status == QuestionStatus.Approved);
+
+        // ---------------------------------------------------------------
+        // Admin (step 5)
+        // ---------------------------------------------------------------
+
+        /// <summary>
+        /// Approved questions, other than the one that is active right now,
+        /// whose board has at least three answers, sorted by prompt. A
+        /// question used for Feud before may be listed again. Each comes
+        /// with its board so the admin can see what players would get.
+        /// </summary>
+        public async Task<List<FeudCandidate>> GetEligibleQuestionsAsync()
+        {
+            var candidates = await db.Questions
+                .AsNoTracking()
+                .Where(q => q.Status == QuestionStatus.Approved && !q.IsFeudActive)
+                .OrderBy(q => q.Prompt)
+                .Select(q => new { q.Id, q.Prompt })
+                .ToListAsync();
+
+            var result = new List<FeudCandidate>();
+
+            // One board query per question. Fine for a classroom-sized list.
+            foreach (var q in candidates)
+            {
+                List<RankedCategory> board = await GetBoardAsync(q.Id);
+
+                if (IsEligible(board))
+                {
+                    result.Add(new FeudCandidate(q.Id, q.Prompt, board));
+                }
+            }
+
+            return result;
+        }
+
+        /// <summary>
+        /// The server-side activation rule: the question exists, is
+        /// approved, is not already the active round, and its board has at
+        /// least three answers. Having been a Feud round before is allowed.
+        /// </summary>
+        public async Task<bool> CanActivateAsync(int questionId)
+        {
+            bool basicRulesPass = await db.Questions.AnyAsync(q =>
+                q.Id == questionId &&
+                q.Status == QuestionStatus.Approved &&
+                !q.IsFeudActive);
+
+            return basicRulesPass && IsEligible(await GetBoardAsync(questionId));
+        }
+
+        /// <summary>Counts for the admin page. No player names or guesses.</summary>
+        public async Task<FeudRoundStats> GetRoundStatsAsync(int questionId)
+        {
+            var attempts = await db.FeudAttempts
+                .AsNoTracking()
+                .Where(a => a.QuestionId == questionId)
+                .Select(a => new { a.Score, Finished = a.CompletedAtUtc != null })
+                .ToListAsync();
+
+            var finished = attempts.Where(a => a.Finished).ToList();
+
+            return new FeudRoundStats(
+                attempts.Count,
+                finished.Count,
+                finished.Count == 0 ? null : finished.Average(a => a.Score));
+        }
 
         // ---------------------------------------------------------------
         // Matching

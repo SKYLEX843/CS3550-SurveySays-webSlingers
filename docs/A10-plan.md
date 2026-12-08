@@ -40,6 +40,7 @@ Step by step:
 ## 2. Tables and migration: `AddFeudGame`
 
 - `Question`: `IsFeudActive` (bool), `FeudActivatedAtUtc` (DateTime?).
+  - **Changed in step 5:** a question **can be activated again** after it is turned off. `FeudActivatedAtUtc` records the most recent activation. Players keep their saved attempts, and the one-attempt-per-player-per-question index still applies.
 - `FeudAttempt`:
   - `Id`
   - `PlayerId` (FK to AspNetUsers, cascade)

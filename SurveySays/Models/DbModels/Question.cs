@@ -87,9 +87,10 @@ namespace SurveySays.Models.DbModels
         public bool IsFeudActive { get; set; }
 
         /// <summary>
-        /// NEW (A10): when this question was first made the Feud round. A
-        /// question with a value here has already been used for Feud and
-        /// cannot be chosen again.
+        /// NEW (A10): when this question was most recently made the Feud
+        /// round, or null if it has never been one. A question can be
+        /// activated again after being turned off; players keep their saved
+        /// attempts and still get one attempt per question.
         /// </summary>
         public DateTime? FeudActivatedAtUtc { get; set; }
     }

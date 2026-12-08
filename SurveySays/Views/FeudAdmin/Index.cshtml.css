@@ -1,0 +1,54 @@
+/* Daniel Endara Guarderas
+   Prameswara Wardhana */
+
+/* NEW (A10): Views/FeudAdmin/Index.cshtml.css - isolated styles for the Feud admin page.
+   Colors come only from the light-dark() variables in site.css. */
+
+.page-header {
+  padding: 1.25rem 1.5rem;
+  border-left: 0.4rem solid var(--accent-color);
+  background: color-mix(in srgb, var(--surface-color) 70%, transparent);
+}
+
+.eyebrow {
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--accent-color);
+}
+
+.feud-card {
+  border-radius: 1rem;
+  border-color: var(--border-color);
+  background: var(--surface-color);
+  color: var(--text-color);
+}
+
+/* One card per eligible question; two columns on wide screens. */
+.eligible-list {
+  display: grid;
+  gap: 1rem;
+}
+
+@media (min-width: 992px) {
+  .eligible-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* The table comes from a partial view, so ::deep is needed to reach it. */
+.feud-admin-page ::deep .board-table caption {
+  caption-side: top;
+  color: var(--muted-color);
+}
+
+.feud-admin-page ::deep .board-table td,
+.feud-admin-page ::deep .board-table th {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Comfortable touch targets for the action buttons. */
+.feud-admin-page .btn {
+  min-height: 2.75rem;
+}
