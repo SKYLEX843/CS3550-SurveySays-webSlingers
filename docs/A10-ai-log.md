@@ -99,7 +99,7 @@ The existing seeder adds a question it doesn't find by prompt and seeds response
 - The page shows a reminder not to use the same question in the Ordering Game.
 - `dotnet build`: 0 warnings, 0 errors.
 
-**Verified by:** Partly. Activated the beach question and played it as sample23. Not yet tested: access control (non-admin, signed out), crafted POST for an ineligible id, deactivate and reactivate.
+**Verified by:** Daniel, in Chrome and psql on localhost. Activated the beach question and played it as sample23. Signed out → redirected to login. sample23 and rando@rando.com → Access Denied on /FeudAdmin. Admin opens it, and Administrator Tools lists Survey Feud Admin. A crafted POST to /FeudAdmin/Activate/7 (favorite food, one answer) returned 200, but psql shows only question 8 active. Rando can play (a FeudAttempts row exists). "Questions you can activate" is empty when no other question has 3 or more answers. Deactivate then Activate again: the beach board came back, and psql shows only question 8 active.
 
 ### Step 5 change (requested by Daniel)
 
@@ -125,7 +125,7 @@ The existing seeder adds a question it doesn't find by prompt and seeds response
 - **No-JS focus choice:** after a guess, the guess box gets `autofocus` and `aria-describedby="feud-message"`, so a screen reader reads the result after the redirect. There is no autofocus on a first visit.
 - `dotnet build`: 0 warnings, 0 errors.
 
-**Verified by:** Partly. Played the no-JS flow end to end. Not yet tested: view-source before guessing to confirm hidden answers are absent, and a changed QuestionId.
+**Verified by:** Daniel, in Chrome. Played the no-JS flow end to end. View-source before guessing has no match for "Sunscreen"; hidden slots appear only as "Answer N: hidden". Tampered id: with JavaScript on, the script keeps the id it read at page load (the payload still showed 8), so editing the input has no effect; with JavaScript off, changing QuestionId to 1 showed "That Feud round is not active." and nothing was saved.
 
 ## Step 7: JSON API `POST /api/v1/feud/guesses`
 
@@ -138,7 +138,7 @@ The existing seeder adds a question it doesn't find by prompt and seeds response
 - `dotnet build`: 0 warnings, 0 errors.
 - The AI's attempt to start the app and test 401 itself was blocked by a permission check, so it was not run by the AI.
 
-**Verified by:** Not yet tested directly (only exercised through feud-game.js). Still to test: 401 signed out, 400 missing token and invalid guess, 404 wrong question, 409 after finishing.
+**Verified by:** Daniel, from the Chrome Console as sample23. No token → 400 (problem-details JSON; the README first said "empty body", which was wrong and was corrected). Empty guess → 400 "invalid". Wrong question id → 404 "notActive". Valid guess → 200 with only the found answers (not the hidden ones). After the game ended → 409 "alreadyFinished" with the finished board. Signed out, in Incognito → 401, empty body, no redirect. Found by testing: four guesses sent at once, then one more, recorded 5 strikes in one game. Not fixed; documented in the README under Known Limitations.
 
 ## Step 8: JavaScript `wwwroot/js/feud-game.js`
 
@@ -203,8 +203,10 @@ Also verified: ran a full game with JavaScript on to game over (3 fetch calls, n
 - JS off: correct guess shows a green alert; repeating a found answer shows a gray alert ("already on the board") and costs no strike; wrong guesses show a yellow alert ("Strike 1 of 3", "Strike 2 of 3"); the third strike shows a yellow alert with "Game over", the "Game over" heading has a visible focus ring, and the final board shows all answers. Pass. (Network tab showed no guesses request while JS was off.)
 - Guess button: found wrapping as "Gues / s" after the F3 change; fixed (min-width 5rem + nowrap); re-checked at desktop width, reads "Guess" on one line.
 - Lighthouse Accessibility on /Feud (finished game, JS on, desktop): 100.
-- Not tested: VoiceOver, Lighthouse on /FeudAdmin, Deactivate button contrast in the browser, touch-target size measured at 375px, 200% zoom, reduced motion, light mode.
-- Noted, not changed: navbar toggler icon is low contrast in dark mode (site-wide, A6). 
+- Deactivate button on /FeudAdmin in dark mode: readable (checked on 2026-12-09).
+- Not tested: VoiceOver, Lighthouse on /FeudAdmin, touch-target size measured at 375px, 200% zoom, reduced motion, light mode.
+- Noted, not changed: navbar toggler icon is low contrast in dark mode (site-wide, A6).
+
 ## Step 10 (README)
 
 **Prompt (summary):** README only, no code changes and no commit. Add an "Assignment 10: Survey Feud" section in the style of the earlier sections: rules, admin, database, API, privacy and the documented matching leak, JavaScript, accessibility, known limits. Update Seeded Accounts and Testing Accounts. Only state what is true of the code now, and list as tested only what this log records as verified.
@@ -216,7 +218,7 @@ Also verified: ran a full game with JavaScript on to game over (3 fetch calls, n
 - **How the facts were checked:** the rules, limits, status codes, indexes, and delete behavior were checked against FeudService, the controllers, the DbContext, and the migration file name. The testing table lists only results recorded in this log; everything else is listed under "Not yet tested".
 - **Not updated (left for Daniel to decide):** the intro/Description paragraph, Current Pages, Current Access Rules, Navigation, Project Structure, the Privacy and Accessibility sections near the end, AI Usage, and the Known Problems pointer.
 
-**Verified by:** _(Daniel to fill in: read the diff; check the Markdown renders on GitHub.)_
+**Verified by:** Daniel read the README diff and checked it against his own test results.
 
 ### Step 10 (README, remaining sections)
 
@@ -227,4 +229,33 @@ Also verified: ran a full game with JavaScript on to game over (3 fetch calls, n
 - Corrected the Swagger line in Current Pages: it said all API requests require the admin role, which is no longer true; the Survey Feud API requires only sign-in.
 - **AI process note:** the AI's first attempt to show a this-round-only diff came from a faulty scratch comparison: matching `# Privacy` also matched `### Privacy`. The README itself was not affected; heading counts were checked, and the diff was re-run with exact headings.
 
-**Verified by:** _(Daniel to fill in: read the diff.)_
+**Verified by:** Daniel read the README diff and checked it against his own test results.
+
+### Step 10 (README, verified results)
+
+**Prompt (summary):** README only, no code and no commit. Record the results Daniel verified in the browser and in psql on 2026-12-09, and add nothing he did not list.
+
+**AI output (`README.md` only):**
+- **API status table:**
+  - 400 now separates an invalid guess (Feud response shape, "Type a guess between 1 and 100 characters.") from a missing or wrong token (problem-details JSON: `type`, `title`, `status`, `traceId`). It replaces the earlier claim that the token case gives "an empty body", which was wrong.
+  - 200, 401, 404 and 409 now include the verified body details.
+- **Testing table:** 9 new rows: admin access control, navigation by role, eligibility, crafted Activate POST, Rando can play, hidden answers, tampered question id, API from the Console, Deactivate button in dark mode.
+- **"Not yet tested":** trimmed to VoiceOver, Lighthouse on `/FeudAdmin`, 375px touch targets, 200% zoom, reduced motion, light mode, and Deployment.
+- **Known Limitations:** added "Concurrent guesses" (more than 3 strikes possible under simultaneous requests; not fixed).
+- **General Accessibility section:** "announced through" → "sent to", because VoiceOver has not been tested.
+- **Follow-up edits (same day):** Daniel confirmed Deactivate then Activate again (the beach board came back), so a Testing row was added and the item removed from "Not yet tested". The FeudGuesses sentence in the Database table was changed to point to Concurrent guesses under Known Limitations, after the AI flagged that it read as a stronger promise than the game keeps.
+
+**Verified by:** Daniel read the diff and checked each new Testing row against his own results from 2026-12-09 (browser, Console and psql).
+
+## Other AI use
+
+Also used Claude (chat) as a reviewer and tutor: it reviewed each step's output, wrote the test, verify and commit commands. I ran every command and test myself, and the results in this log are mine.
+
+## AI mistakes and corrections
+
+- **Wrong claim about CLAUDE.md:** the AI said the sample-account note appeared in two places; there was only one.
+- **Copied rule:** the AI carried over the A8 "never used for Feud before" activation rule. I rejected it, so a question can now be activated again after deactivation.
+- **Guess button regression:** the AI's F3 touch-target change made the Guess button too narrow, so its label wrapped ("Gues / s"). I found it in the browser; the fix was `min-width: 5rem` plus `white-space: nowrap`.
+- **Faulty diff:** the AI's first this-round diff of the README matched `# Privacy` inside `### Privacy`. The README was not affected; the diff was re-run with exact headings.
+- **Wrong README claim:** the README said a missing anti-forgery token gives 400 with an empty body. Testing showed it returns problem-details JSON; the README was corrected.
+- **Found by testing, not fixed:** guesses sent at the same moment can record more than 3 strikes. Documented under Known Limitations.

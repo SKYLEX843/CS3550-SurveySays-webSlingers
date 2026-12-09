@@ -1449,7 +1449,7 @@ Under Administrator Tools, **Survey Feud Admin** (`/FeudAdmin`, admin only):
 | `Questions.IsFeudActive` (bool) | Marks the current Feud round, separate from `IsOrderingGameActive`, so each game is switched on and off on its own. |
 | `Questions.FeudActivatedAtUtc` (timestamp, nullable) | When the question was most recently made the Feud round. |
 | `FeudAttempts` table | One player's game for one question: `PlayerId`, `QuestionId`, the board snapshot (`BoardCategoryIds` and `BoardPoints`, PostgreSQL `integer[]`), the final `Score`, `StartedAtUtc`, and `CompletedAtUtc` (empty while the game is in progress). |
-| `FeudGuesses` table | One row per guess: `GuessText` (at most 100 characters), `MatchedCategoryId` (the answer it revealed, or empty), `IsStrike`, and `GuessedAtUtc`. Strikes and the running score are counted from these rows instead of being stored as counters, so two requests at the same moment cannot overwrite each other. |
+| `FeudGuesses` table | One row per guess: `GuessText` (at most 100 characters), `MatchedCategoryId` (the answer it revealed, or empty), `IsStrike`, and `GuessedAtUtc`. Strikes and the running score are counted from these rows instead of being stored as counters (but see Concurrent guesses under Known Limitations). |
 | Unique index on `FeudAttempts (PlayerId, QuestionId)` | One attempt per player per question, even for a hand-crafted or double-submitted request. |
 | Unique index on `FeudGuesses (FeudAttemptId, MatchedCategoryId)`, only where `MatchedCategoryId` is not null | The same answer cannot be revealed twice in one game. Strikes and repeats have no category, so they are not limited. |
 | Unique index on `Questions (IsFeudActive)`, only where it is true | At most one active Feud question. |
@@ -1486,11 +1486,11 @@ Response body (the same shape for 200, 404, 409, and invalid-guess 400 replies):
 
 | Status | Meaning |
 | --- | --- |
-| 200 | The guess was processed: `revealed`, `duplicate`, or `strike`. |
-| 400 | `invalid`: the guess was empty, only symbols, or longer than 100 characters, and nothing was saved. A missing or wrong anti-forgery token also gives 400, with an empty body. |
-| 401 | Not signed in. On .NET 10, cookie authentication answers endpoints marked `[ApiController]` with 401 instead of redirecting to the login page. |
-| 404 | `notActive`: no round is active, or `questionId` is not the active question. Nothing is saved. |
-| 409 | `alreadyFinished`: the player has already finished this round. The body contains the finished board. |
+| 200 | The guess was processed: `revealed`, `duplicate`, or `strike`. For a reveal, `revealed` lists only the answers this player has found. |
+| 400 | `invalid`: the guess was empty, only symbols, or longer than 100 characters, and nothing was saved. The body has the Feud response shape with the message "Type a guess between 1 and 100 characters." A missing or wrong anti-forgery token also gives 400, but with the framework's standard problem-details JSON (`type`, `title`, `status`, `traceId`), not the Feud response shape. |
+| 401 | Not signed in. The body is empty. On .NET 10, cookie authentication answers endpoints marked `[ApiController]` with 401 instead of redirecting to the login page. |
+| 404 | `notActive`: no round is active, or `questionId` is not the active question. Message "That Feud round is not active.", `questionId` null, `slotCount` 0, and `revealed` empty. Nothing is saved. |
+| 409 | `alreadyFinished`: the player has already finished this round. Message "You have already finished this round." The body contains the finished board: every answer, with `foundByYou` true or false. |
 
 - **Anti-forgery:** the request must send the page's anti-forgery token in the `RequestVerificationToken` header (`[ValidateAntiForgeryToken]`).
 - **Who the player is** comes from the sign-in cookie, never from the request body.
@@ -1581,20 +1581,21 @@ Tested locally in Chrome (dark mode) on a database seeded as described above.
 | Without JavaScript | The plain form flow worked end to end. Alerts: green for a reveal, gray for a repeat with no strike, yellow for strikes. The third strike showed "Game over" with a visible focus ring on its heading. No `guesses` request was sent. |
 | Guess button | After the F3 fix the label wrapped ("Gues / s"); fixed with `min-width: 5rem` and `white-space: nowrap`, and re-checked at desktop width. |
 | Lighthouse Accessibility | 100 on `/Feud` (finished game, JavaScript on, desktop). |
+| Admin access control | Signed out: redirected to the login page. `sample23` and `rando@rando.com`: Access Denied on `/FeudAdmin`. Admin: the page opens, and Administrator Tools lists Survey Feud Admin. |
+| Navigation by role | Signed out: only Home, About, Privacy. `sample23`: Survey Feud, no Administrator Tools. Rando: Survey Feud, no My Questions and no Administrator Tools. Admin: both Survey Feud and Administrator Tools. |
+| Eligibility | With the beach question active, "Questions you can activate" is empty (no other question has a board of 3 or more answers). |
+| Crafted Activate POST | For the favorite-food question (id 7, which has only one answer): the request returned 200 after the redirect, but a psql query shows only question 8 is active, so nothing changed. |
+| Rando can play | A `FeudAttempts` row exists for `rando@rando.com`. |
+| Hidden answers | View-source of `/Feud` before guessing has no match for "Sunscreen"; hidden slots are written only as "Answer N: hidden". |
+| Tampered question id | With JavaScript disabled, changing the hidden `QuestionId` to 1 and submitting shows "That Feud round is not active." and saves nothing. (With JavaScript on, the script uses the id it read at page load, so editing the input has no effect.) |
+| API from the browser Console (`sample23`) | 400 (no token), 400 (empty guess), 404 (wrong question id), 200 (valid guess; the response lists only found answers), 409 (after the game ended, with the finished board), 401 (signed out, in Incognito). |
+| Deactivate button in dark mode | Readable (the F2 fix), seen on the admin page. |
+| Deactivate and reactivate | Deactivate then Activate again: the beach board came back. |
 
 **Not yet tested:**
-- **The API:** 401 when signed out; 400 for a missing token or an invalid guess; 404 for the wrong question; 409 after finishing (only 200 has been exercised, through the page).
-- **The admin page:**
-  - access as a regular user, as Rando, and signed out
-  - a crafted Activate POST for an ineligible question
-  - Deactivate and reactivate
-- **Hidden answers and tampering:**
-  - viewing the page source before guessing to confirm hidden answers are absent
-  - a changed `QuestionId` in the form
 - **Accessibility:**
   - VoiceOver
   - Lighthouse on `/FeudAdmin`
-  - the Deactivate button's contrast in the browser
   - touch targets measured at 375px
   - 200% zoom, reduced motion, and light mode
 - **Deployment:** the teammate's database after pulling the migration, and both production deployments.
@@ -1609,6 +1610,7 @@ Tested locally in Chrome (dark mode) on a database seeded as described above.
 - **Admin messages after Activate/Deactivate** are not announced to screen readers after the redirect (audit item I3, skipped: the same as the existing Ordering Game admin page).
 - **Contrast left unchanged:** the Ordering Game admin Deactivate button has the same dark-mode contrast problem fixed on the Feud page (F2); it was not changed because it is outside Assignment 10. The navbar toggler icon is low contrast in dark mode; site-wide, from Assignment 6, not changed.
 - **Points are response counts,** so boards with more responses are worth more; scores are not comparable across questions.
+- **Concurrent guesses:** two guesses sent at the same moment (for example from two tabs, or a script) can each be counted as a strike before the game is marked finished, so a finished game can contain more than 3 strikes. This was found by testing: four guesses sent at once, then one more, recorded 5 strikes. The game still ends, and the score is correct. The page's JavaScript disables the Guess button while a request is in flight, so normal use does not trigger it. Not fixed: it would need a row lock in a transaction.
 - **There is no Survey Feud leaderboard yet** (planned as an optional last step).
 
 ---
@@ -1821,7 +1823,7 @@ Accessibility practices include:
 - `prefers-reduced-motion` support
 - `prefers-color-scheme` support for light and dark mode
 - decorative images hidden from assistive technology
-- Survey Feud (Assignment 10): each guess result announced through an `aria-live` region or `role="alert"`, focus moved back to the guess box or to the "Game over" heading after each action, `role="list"` on the board, and 44px touch targets set in px; see the Assignment 10 Accessibility section
+- Survey Feud (Assignment 10): each guess result sent to an `aria-live` region or `role="alert"`, focus moved back to the guess box or to the "Game over" heading after each action, `role="list"` on the board, and 44px touch targets set in px; see the Assignment 10 Accessibility section
 
 ---
 
