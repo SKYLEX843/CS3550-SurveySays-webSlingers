@@ -229,7 +229,7 @@ Also verified: ran a full game with JavaScript on to game over (3 fetch calls, n
 - Corrected the Swagger line in Current Pages: it said all API requests require the admin role, which is no longer true; the Survey Feud API requires only sign-in.
 - **AI process note:** the AI's first attempt to show a this-round-only diff came from a faulty scratch comparison: matching `# Privacy` also matched `### Privacy`. The README itself was not affected; heading counts were checked, and the diff was re-run with exact headings.
 
-**Verified by:** Daniel read the README diff and checked it against his own test results.
+**Verified by:** Daniel read the README diff, checked it against his own test results, and checked that it renders correctly on GitHub.`
 
 ### Step 10 (README, verified results)
 
