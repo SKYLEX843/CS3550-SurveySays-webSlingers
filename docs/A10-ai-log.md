@@ -205,3 +205,26 @@ Also verified: ran a full game with JavaScript on to game over (3 fetch calls, n
 - Lighthouse Accessibility on /Feud (finished game, JS on, desktop): 100.
 - Not tested: VoiceOver, Lighthouse on /FeudAdmin, Deactivate button contrast in the browser, touch-target size measured at 375px, 200% zoom, reduced motion, light mode.
 - Noted, not changed: navbar toggler icon is low contrast in dark mode (site-wide, A6). 
+## Step 10 (README)
+
+**Prompt (summary):** README only, no code changes and no commit. Add an "Assignment 10: Survey Feud" section in the style of the earlier sections: rules, admin, database, API, privacy and the documented matching leak, JavaScript, accessibility, known limits. Update Seeded Accounts and Testing Accounts. Only state what is true of the code now, and list as tested only what this log records as verified.
+
+**AI output (`README.md` only, 229 lines added, 2 changed):**
+- New "Assignment 10 Features" section between Assignment 9 and the Web Encyclopedia: The Game, Survey Feud Admin, Database (the AddFeudGame migration, both tables, the two columns, three indexes), Versioned JSON API, Privacy (including "Documented leak: matching on response texts"), JavaScript, Accessibility (F1–F6, I1, I2), Assignment 10 Files, Assignment 10 Testing, Assignment 10 Known Limitations.
+- Seeded Accounts table and Testing Accounts list: `sample01`–`sample23`.
+- New "Survey Feud (Assignment 10)" testing subsection, including how to reset a game locally (a psql `DELETE` on FeudAttempts, with guesses removed by cascade, or Reset database).
+- **How the facts were checked:** the rules, limits, status codes, indexes, and delete behavior were checked against FeudService, the controllers, the DbContext, and the migration file name. The testing table lists only results recorded in this log; everything else is listed under "Not yet tested".
+- **Not updated (left for Daniel to decide):** the intro/Description paragraph, Current Pages, Current Access Rules, Navigation, Project Structure, the Privacy and Accessibility sections near the end, AI Usage, and the Known Problems pointer.
+
+**Verified by:** _(Daniel to fill in: read the diff; check the Markdown renders on GitHub.)_
+
+### Step 10 (README, remaining sections)
+
+**Prompt (summary):** Update only the sections that still described the project as of A9: Description (one sentence), Current Pages, Current Access Rules, Navigation, Project Structure, the Known Problems pointer, and short Survey Feud mentions in the general Privacy and Accessibility sections. AI Usage and Division of Work are left for Daniel to write.
+
+**AI output (`README.md` only):**
+- Added the Survey Feud lines and rows to each of those sections.
+- Corrected the Swagger line in Current Pages: it said all API requests require the admin role, which is no longer true; the Survey Feud API requires only sign-in.
+- **AI process note:** the AI's first attempt to show a this-round-only diff came from a faulty scratch comparison: matching `# Privacy` also matched `### Privacy`. The README itself was not affected; heading counts were checked, and the diff was re-run with exact headings.
+
+**Verified by:** _(Daniel to fill in: read the diff.)_
