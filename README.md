@@ -4,7 +4,7 @@
 
 Survey Says is an ASP.NET Core MVC web application created for CS 3550 Web Software Development I at the University of Utah.
 
-The current version demonstrates MVC structure, HTTP request and response flow, form processing, model binding, ViewModels, client-side and server-side validation, accessibility, ASP.NET Core Identity, role-based authorization, Entity Framework Core, PostgreSQL persistence, Google sign-in, user-owned database records, question-management workflows, and production deployment to AWS EC2. Assignment 6 adds site-wide dark mode, a restyled Demographics edit page, a responsive Spin and Spell dashboard, and an encyclopedia article on CSS and responsive layout. Assignment 7 adds survey responses, AI-assisted categorization of those responses with the Groq API, and an in-memory approval workflow for the AI's proposals. Assignment 8 adds an Ordering Game with an admin area, a `GameAttempt` table, JavaScript for sorting and filtering on the admin pages, EF Core migrations, and two new encyclopedia articles (Migrations, and the DOM and JavaScript). Assignment 9 adds an administrator-only Demographic Insights dashboard, read-only versioned JSON endpoints, interactive Chart.js visualizations, combined demographic filters, small-group suppression, development-only Swagger documentation, and two new encyclopedia articles.
+The current version demonstrates MVC structure, HTTP request and response flow, form processing, model binding, ViewModels, client-side and server-side validation, accessibility, ASP.NET Core Identity, role-based authorization, Entity Framework Core, PostgreSQL persistence, Google sign-in, user-owned database records, question-management workflows, and production deployment to AWS EC2. Assignment 6 adds site-wide dark mode, a restyled Demographics edit page, a responsive Spin and Spell dashboard, and an encyclopedia article on CSS and responsive layout. Assignment 7 adds survey responses, AI-assisted categorization of those responses with the Groq API, and an in-memory approval workflow for the AI's proposals. Assignment 8 adds an Ordering Game with an admin area, a `GameAttempt` table, JavaScript for sorting and filtering on the admin pages, EF Core migrations, and two new encyclopedia articles (Migrations, and the DOM and JavaScript). Assignment 9 adds an administrator-only Demographic Insights dashboard, read-only versioned JSON endpoints, interactive Chart.js visualizations, combined demographic filters, small-group suppression, development-only Swagger documentation, and two new encyclopedia articles. Assignment 10 adds Survey Feud, a Family Feud-style game in which signed-in players guess the most popular answer categories of one administrator-chosen question, with an admin page, a versioned JSON guess endpoint, the AddFeudGame migration, JavaScript that enhances a form that already works without it, and an accessibility audit.
 
 ## Team
 
@@ -2270,6 +2270,8 @@ The team worked together across the assignments on:
 - testing and debugging
 - documentation
 
+Assignment 10: Daniel designed and built Survey Feud in small reviewed steps with Claude Code (game rules, admin page, JSON API, JavaScript, accessibility fixes), generated and applied the AddFeudGame migration, ran the verification tests, reviewed and corrected the README and docs/A10-ai-log.md (drafted by Claude Code), and deployed the release to his own production server.
+
 Each student maintains a complete copy of the repository and is responsible for understanding the complete submitted application.
 
 Each student separately configures and maintains their own production infrastructure, including:
@@ -2312,6 +2314,7 @@ AI assistance included:
 - Assignment 9: assistance with API and dashboard implementation, including generated replacement controller, Razor, JavaScript, and CSS code, debugging, and test planning
 - reviewing documentation
 - helping identify mismatches between assignment requirements and application behavior
+- Assignment 10 (an AI-assisted assignment): Claude Code (Claude Opus 5.5) in VS Code generated the Survey Feud implementation (service, controllers, views, JavaScript, accessibility fixes) in small steps that Daniel reviewed, following the rules in CLAUDE.md; Claude in chat reviewed each step's output and gave test and deployment commands. Daniel ran every command, generated the migration himself, and verified the results. The prompts, the AI's mistakes and how they were corrected, and the verification evidence are recorded in docs/A10-ai-log.md.
 
 AI-generated suggestions were reviewed and tested during development. Assignment 9 assistance included generated implementation code, not only conceptual explanations. The team must review this use against the instructor’s Assignment 9 AI restrictions before submission.
 
@@ -2386,4 +2389,5 @@ Before submission, the team verifies that:
 - the Demographic Insights dashboard and aggregate API work on both production deployments
 - production Swagger is unavailable
 - the two Assignment 9 encyclopedia pages load
+- the Assignment 10 migration (AddFeudGame) is applied after a database backup, and the Survey Feud round can be activated by an admin and played once by a user in production
 - the final repository is submitted to Gradescope
