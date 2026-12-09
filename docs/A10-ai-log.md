@@ -85,7 +85,7 @@ The existing seeder adds a question it doesn't find by prompt and seeds response
 
 **Known matching limits:** matching is exact after normalizing. "spf 50" does not match "SPF 50 sunscreen", "towell" does not match "towel", and only the last word loses its "s".
 
-**Verified by:** `dotnet build` succeeded. The Ordering Game admin review page still shows 5 categories (Sunscreen 7, Towel 6, Snacks 5, Umbrella 5, Book 2), so the new `take` parameter did not change A8. Normalize two examples by hand and they matched the AI's scratch run.
+**Verified by:** `dotnet build` succeeded. The Ordering Game admin review page still shows 5 categories (Sunscreen 7, Towel 6, Snacks 5, Umbrella 5, Book 2), so the new `take` parameter did not change A8.
 
 ## Step 5: FeudAdminController
 
@@ -100,6 +100,7 @@ The existing seeder adds a question it doesn't find by prompt and seeds response
 - `dotnet build`: 0 warnings, 0 errors.
 
 **Verified by:** Partly. Activated the beach question and played it as sample23. Not yet tested: access control (non-admin, signed out), crafted POST for an ineligible id, deactivate and reactivate.
+
 ### Step 5 change (requested by Daniel)
 
 **Rejected:** the AI's "never used for Feud before" rule, which it copied from A8.
