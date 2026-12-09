@@ -1564,7 +1564,7 @@ Contrast was computed from the real `site.css` and Bootstrap colors in light and
 
 ### Assignment 10 Testing
 
-Tested locally in Chrome (dark mode) on a database seeded as described above.
+Tested locally in Chrome (dark mode) on a database seeded as described above, except the last row (Production deployment), which was checked on my EC2 server.
 
 | Test | Observed result |
 | --- | --- |
@@ -1591,6 +1591,7 @@ Tested locally in Chrome (dark mode) on a database seeded as described above.
 | API from the browser Console (`sample23`) | 400 (no token), 400 (empty guess), 404 (wrong question id), 200 (valid guess; the response lists only found answers), 409 (after the game ended, with the finished board), 401 (signed out, in Incognito). |
 | Deactivate button in dark mode | Readable (the F2 fix), seen on the admin page. |
 | Deactivate and reactivate | Deactivate then Activate again: the beach board came back. |
+| Production deployment (my server) | On 2026-12-09, on Daniel's EC2 server: a PostgreSQL backup was taken with `pg_dump` before deploying, and `pg_restore --list` could read it. A Release build from `main` (`dotnet publish -c Release`) was copied with `rsync` excluding `appsettings*.json` (a dry run first showed no appsettings files), and the `surveysays` service was restarted. The service came up active (running) with no errors in the journal. `__EFMigrationsHistory` lists `20261208211738_AddFeudGame` as the newest, so the migration applied on startup. In the browser: the admin activated the beach question, a game was played as `sample23`, and signed out, `/FeudAdmin` was unreachable. |
 
 **Not yet tested:**
 - **Accessibility:**
@@ -1598,7 +1599,7 @@ Tested locally in Chrome (dark mode) on a database seeded as described above.
   - Lighthouse on `/FeudAdmin`
   - touch targets measured at 375px
   - 200% zoom, reduced motion, and light mode
-- **Deployment:** the teammate's database after pulling the migration, and both production deployments.
+- **Deployment:** the teammate's database after pulling the migration, and the teammate's production deployment.
 
 ### Assignment 10 Known Limitations
 

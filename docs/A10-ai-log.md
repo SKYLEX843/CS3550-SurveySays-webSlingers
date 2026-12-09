@@ -259,3 +259,21 @@ Also used Claude (chat) as a reviewer and tutor: it reviewed each step's output,
 - **Faulty diff:** the AI's first this-round diff of the README matched `# Privacy` inside `### Privacy`. The README was not affected; the diff was re-run with exact headings.
 - **Wrong README claim:** the README said a missing anti-forgery token gives 400 with an empty body. Testing showed it returns problem-details JSON; the README was corrected.
 - **Found by testing, not fixed:** guesses sent at the same moment can record more than 3 strikes. Documented under Known Limitations.
+
+### Deployment (production)
+
+**What Daniel did himself (2026-12-09, his EC2 server):**
+- Took a PostgreSQL backup on the server with `pg_dump` (`backup-before-a10-20261209-2205.dump`); `pg_restore --list` read it.
+- Published a Release build from `main` (`dotnet publish -c Release`).
+- Copied it with `rsync`, excluding `appsettings*.json`; a dry run first showed no appsettings files.
+- Restarted the `surveysays` service.
+
+**Notes:**
+- The AI wrote the commands; Daniel ran them.
+- The first `pg_dump` attempt failed because of a mistyped password. The fix was to pass the password from the server's appsettings file without printing it. The failed attempt left a 0-byte file, which Daniel deleted.
+
+**Verified by:** Daniel, on the production site:
+- The service came up active (running), and the journal showed no errors.
+- `__EFMigrationsHistory` lists `20261208211738_AddFeudGame` as the newest, so the migration applied on startup.
+- In the browser: activated the beach question as admin; played a game as `sample23`; signed out, `/FeudAdmin` was unreachable.
+- Not done or verified: the teammate's (Prameswara's) database and deployment.
