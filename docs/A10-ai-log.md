@@ -85,7 +85,8 @@ The existing seeder adds a question it doesn't find by prompt and seeds response
 
 **Known matching limits:** matching is exact after normalizing. "spf 50" does not match "SPF 50 sunscreen", "towell" does not match "towel", and only the last word loses its "s".
 
-**Verified by:** `dotnet build` succeeded. The Ordering Game admin review page still shows 5 categories (Sunscreen 7, Towel 6, Snacks 5, Umbrella 5, Book 2), so the new `take` parameter did not change A8. I worked two Normalize examples by hand and they matched the AI's scratch run.
+**Verified by:** `dotnet build` succeeded. The Ordering Game admin review page still shows 5 categories (Sunscreen 7, Towel 6, Snacks 5, Umbrella 5, Book 2), so the new `take` parameter did not change A8. Normalize two examples by hand and they matched the AI's scratch run.
+
 ## Step 5: FeudAdminController
 
 **Prompt (summary):** Admin-only Index, POST Activate/{id}, and POST Deactivate, using the A8 transaction pattern; anti-forgery and Post/Redirect/Get; list eligible questions with their boards; show the active round; nav link.
@@ -98,8 +99,7 @@ The existing seeder adds a question it doesn't find by prompt and seeds response
 - The page shows a reminder not to use the same question in the Ordering Game.
 - `dotnet build`: 0 warnings, 0 errors.
 
-**Verified by:** _(Daniel to fill in: admin activates the beach question; non-admin access; a crafted POST for an ineligible id; deactivate; replacing a round.)_
-
+**Verified by:** Partly. Activated the beach question and played it as sample23. Not yet tested: access control (non-admin, signed out), crafted POST for an ineligible id, deactivate and reactivate.
 ### Step 5 change (requested by Daniel)
 
 **Rejected:** the AI's "never used for Feud before" rule, which it copied from A8.
@@ -124,7 +124,7 @@ The existing seeder adds a question it doesn't find by prompt and seeds response
 - **No-JS focus choice:** after a guess, the guess box gets `autofocus` and `aria-describedby="feud-message"`, so a screen reader reads the result after the redirect. There is no autofocus on a first visit.
 - `dotnet build`: 0 warnings, 0 errors.
 
-**Verified by:** _(Daniel to fill in: the JS-off checklist from the step 6 reply.)_
+**Verified by:** Partly. Played the no-JS flow end to end. Not yet tested: view-source before guessing to confirm hidden answers are absent, and a changed QuestionId.
 
 ## Step 7: JSON API `POST /api/v1/feud/guesses`
 
@@ -137,7 +137,7 @@ The existing seeder adds a question it doesn't find by prompt and seeds response
 - `dotnet build`: 0 warnings, 0 errors.
 - The AI's attempt to start the app and test 401 itself was blocked by a permission check, so it was not run by the AI.
 
-**Verified by:** _(Daniel to fill in: the 200/400/401/404/409 steps from the step 7 reply.)_
+**Verified by:** Not yet tested directly (only exercised through feud-game.js). Still to test: 401 signed out, 400 missing token and invalid guess, 404 wrong question, 409 after finishing.
 
 ## Step 8: JavaScript `wwwroot/js/feud-game.js`
 
