@@ -142,7 +142,8 @@
 
 .guess-row .btn {
   min-height: 44px;
-  min-width: 44px;
+  min-width: 5rem; /* already above 44px; room for the "Guess" label */
+  white-space: nowrap;
 }
 
 /* Step 9 (F5): the error box is always in the page (so screen readers

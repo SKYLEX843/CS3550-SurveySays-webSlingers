@@ -191,4 +191,16 @@ Also verified: ran a full game with JavaScript on to game over (3 fetch calls, n
 - Read-through of the spaces-only guess path: `required` allows spaces, the API returns 400 with a message, `showError` sets the text, `:empty` stops matching, and the alert appears.
 - Not tested in a browser by the AI.
 
-**Verified by:** _(Daniel to fill in: VoiceOver, Lighthouse/axe, light and dark mode, reduced motion, 200% zoom, phone width, spaces-only guess with JS on, game over with JS off.)_
+**Browser check (found by Daniel):**
+- **What the screenshot showed:** the Guess button label wrapped onto two lines ("Gues / s").
+- **Cause:** the AI's F3 change replaced `min-width: 5rem` with `min-width: 44px` on `.guess-row .btn`, so the button became too narrow for its label.
+- **Fix:** in `Views/Feud/Index.cshtml.css`, kept `min-height: 44px`, restored `min-width: 5rem` (70px on phones, 80px on desktop, both above 44px), and added `white-space: nowrap`.
+- `dotnet build` was re-run after the fix.
+
+**Verified by:** Daniel, in Chrome on localhost, dark mode.
+- Spaces-only guess with JS on: red alert "Type a guess between 1 and 100 characters.", input kept focus. Pass.
+- JS off: correct guess shows a green alert; repeating a found answer shows a gray alert ("already on the board") and costs no strike; wrong guesses show a yellow alert ("Strike 1 of 3", "Strike 2 of 3"); the third strike shows a yellow alert with "Game over", the "Game over" heading has a visible focus ring, and the final board shows all answers. Pass. (Network tab showed no guesses request while JS was off.)
+- Guess button: found wrapping as "Gues / s" after the F3 change; fixed (min-width 5rem + nowrap); re-checked at desktop width, reads "Guess" on one line.
+- Lighthouse Accessibility on /Feud (finished game, JS on, desktop): 100.
+- Not tested: VoiceOver, Lighthouse on /FeudAdmin, Deactivate button contrast in the browser, touch-target size measured at 375px, 200% zoom, reduced motion, light mode.
+- Noted, not changed: navbar toggler icon is low contrast in dark mode (site-wide, A6). 
