@@ -46,6 +46,8 @@ Assignment 8 adds the Ordering Game: an administrator activates one approved que
 
 Assignment 9 lets administrators explore aggregate demographic counts and categorized survey responses by country, age range, and education level. The dashboard uses JavaScript and the Fetch API to update charts without reloading the page.
 
+Assignment 10 adds Survey Feud, a game in which signed-in players guess the most popular answer categories of one administrator-chosen question.
+
 ## Current Pages
 
 - Home — public
@@ -66,8 +68,10 @@ Assignment 9 lets administrators explore aggregate demographic counts and catego
 - Ordering Game — any authenticated user (active board, completed result, or unavailable message)
 - Ordering Game Leaderboard — any authenticated user
 - Ordering Game Admin (dashboard, Review, Activate, Inactivate) — admin only
+- Survey Feud — any authenticated user (active board, finished game, or "no round" message)
+- Survey Feud Admin (dashboard, Activate, Deactivate) — admin only
 - Demographic Insights — admin only
-- Swagger UI (`/swagger/index.html`) — development environment only; API requests still require the admin role
+- Swagger UI (`/swagger/index.html`) — development environment only; the Demographic Insights API still requires the admin role, and the Survey Feud API requires sign-in
 - Web Encyclopedia — any authenticated user
   - Form Processing
   - HTTP Cycle
@@ -869,7 +873,7 @@ The database seed process creates the following accounts:
 | `jim@surveysays.org` | user |
 | `jess@surveysays.org` | user |
 | `rando@rando.com` | no role |
-| `sample01@surveysays.org` to `sample13@surveysays.org` | user (added in Assignments 7 and 8 from `SeedData/seed-responses.json`) |
+| `sample01@surveysays.org` to `sample23@surveysays.org` | user (added in Assignments 7, 8, and 10 from `SeedData/seed-responses.json`) |
 
 All seeded accounts use:
 
@@ -927,6 +931,8 @@ Handling both paths is necessary because normal registration and external login 
 | Categorize responses with AI, approve or reject proposals | Admin only |
 | Play the Ordering Game, view the Leaderboard | Any authenticated user |
 | Activate or inactivate the game question, Review, game statistics | Admin only |
+| Play Survey Feud (once per question) and its guess API (`POST /api/v1/feud/guesses`) | Any authenticated user |
+| Activate or deactivate the Survey Feud question, round statistics | Admin only |
 | Demographic Insights dashboard and aggregate API endpoints | Admin only |
 | Swagger UI | Development environment only |
 
@@ -955,6 +961,7 @@ Authenticated users can see:
 - Web Encyclopedia
 - Answer Questions (Assignment 7)
 - Ordering Game (Assignment 8; the page links to the Leaderboard)
+- Survey Feud (Assignment 10)
 
 Users in the `user` role can see:
 
@@ -972,6 +979,7 @@ dropdown containing:
 - Admin Dashboard
 - AI Categorization (Assignment 7)
 - Ordering Game Admin (Assignment 8)
+- Survey Feud Admin (Assignment 10)
 - Demographic Insights (Assignment 9)
 
 The demographics link is available from the authenticated user's Identity Profile page.
@@ -1394,6 +1402,219 @@ Local testing used thirteen synthetic demographic records: seven Indonesian user
 
 ---
 
+# Assignment 10 Features
+
+## Assignment 10: Survey Feud
+
+Assignment 10 adds Survey Feud, a game in the style of a TV survey quiz built on the existing survey data. An administrator chooses one approved question. Each signed-in player types guesses for that question's most popular answer categories and scores the number of people behind every answer they find. Approved plan: `docs/A10-plan.md`. AI-assisted process log: `docs/A10-ai-log.md`.
+
+### The Game
+
+- **Play** (`/Feud`, any signed-in user, the same as the Ordering Game; Rando can play): the page shows one of three things: the board for the active question, the player's finished game, or "No Feud round right now".
+- **Board:** the question's top answer categories that have **at least 5 responses each** (`MinimumGroupSize`), **at most 8**, ranked by response count (ties broken by name, then id, as in the Ordering Game). A question is playable only if its board has at least 3 such answers. Smaller categories never appear on the board.
+- **Points:** each answer is worth its response count. Percentages and totals are never shown.
+- **Guessing:** a guess of 1 to 100 characters is checked on the server and has one of three results:
+  - it reveals a hidden answer
+  - it repeats an answer that is already on the board (no strike, no points)
+  - it is a strike
+- **End of the game:** 3 strikes, every answer found, or 25 guesses (a safety cap, because repeats cost nothing). The finished page shows every answer marked "✓ Found" or "✗ Not found", the final score, and the player's own guesses.
+- **One attempt** per player per question, enforced by a unique index. Refreshing mid-game resumes where the player left off, because the game state is stored on the server.
+- **Board snapshot:** the board is saved when the player makes their first guess, so recategorizing responses later does not change a game in progress.
+- **Matching:** the guess and the answers are normalized the same way:
+  1. lowercase
+  2. apostrophes removed
+  3. other symbols turned into spaces
+  4. spaces collapsed
+  5. a leading "a", "an", or "the" removed
+  6. one trailing "s" removed (not after "ss", and not when the text is 3 characters or shorter)
+
+  A guess matches an answer if it equals the category name or the text of any response assigned to that category. For example, "beach blanket" reveals Towel.
+
+### Survey Feud Admin
+
+Under Administrator Tools, **Survey Feud Admin** (`/FeudAdmin`, admin only):
+
+- **Active round:** the active question, games started, games finished, the average final score, and its current board with response counts. A Deactivate button turns the round off.
+- **Questions you can activate:** each approved question other than the active one whose board has at least 3 answers, with its board. Each has an Activate button.
+- **Activate:** checks the rules again on the server. Then, in one transaction, it switches off any current round and switches the new one on (the same pattern as the Ordering Game). Only one question can be active at a time.
+- **Reactivation is allowed:** a deactivated question can be activated again. Players keep their saved games and still get one attempt per question.
+- **Do not use the same question in both games:** a question that has 5 or more answer categories with responses is eligible for the Ordering Game too. The Ordering Game result page shows the top answers in order, so a question must not be active in the Ordering Game while it is the Feud round. The admin page shows this reminder; it is not enforced in code.
+
+### Database: the `AddFeudGame` Migration
+
+`Migrations/20261208211738_AddFeudGame.cs` adds two columns, two tables, and three indexes:
+
+| Change | Why it exists |
+| --- | --- |
+| `Questions.IsFeudActive` (bool) | Marks the current Feud round, separate from `IsOrderingGameActive`, so each game is switched on and off on its own. |
+| `Questions.FeudActivatedAtUtc` (timestamp, nullable) | When the question was most recently made the Feud round. |
+| `FeudAttempts` table | One player's game for one question: `PlayerId`, `QuestionId`, the board snapshot (`BoardCategoryIds` and `BoardPoints`, PostgreSQL `integer[]`), the final `Score`, `StartedAtUtc`, and `CompletedAtUtc` (empty while the game is in progress). |
+| `FeudGuesses` table | One row per guess: `GuessText` (at most 100 characters), `MatchedCategoryId` (the answer it revealed, or empty), `IsStrike`, and `GuessedAtUtc`. Strikes and the running score are counted from these rows instead of being stored as counters (but see Concurrent guesses under Known Limitations). |
+| Unique index on `FeudAttempts (PlayerId, QuestionId)` | One attempt per player per question, even for a hand-crafted or double-submitted request. |
+| Unique index on `FeudGuesses (FeudAttemptId, MatchedCategoryId)`, only where `MatchedCategoryId` is not null | The same answer cannot be revealed twice in one game. Strikes and repeats have no category, so they are not limited. |
+| Unique index on `Questions (IsFeudActive)`, only where it is true | At most one active Feud question. |
+
+Deleting a player or a question deletes their Feud games (cascade), and deleting a game deletes its guesses. If a category is deleted, its guesses are kept and their link is cleared (set null). Daniel generated the migration; Prameswara gets it by pulling the repository instead of generating another one. It is applied at startup by `MigrateAsync`, like the earlier migrations.
+
+### Versioned JSON API: `POST /api/v1/feud/guesses`
+
+`FeudApiController` (`[ApiController]`, `[Authorize]`) has exactly one endpoint. The page's JavaScript uses it to send a guess without reloading.
+
+Request body:
+
+```json
+{ "questionId": 7, "guess": "sunscreen" }
+```
+
+Response body (the same shape for 200, 404, 409, and invalid-guess 400 replies):
+
+```json
+{
+  "outcome": "revealed",
+  "message": "Sunscreen is on the board for 7 points.",
+  "questionId": 7,
+  "slotCount": 4,
+  "revealed": [ { "rank": 1, "name": "Sunscreen", "points": 7, "foundByYou": true } ],
+  "strikes": 0,
+  "maxStrikes": 3,
+  "score": 7,
+  "isComplete": false
+}
+```
+
+`outcome` is one of `revealed`, `duplicate`, `strike`, `notActive`, `alreadyFinished`, or `invalid`.
+
+| Status | Meaning |
+| --- | --- |
+| 200 | The guess was processed: `revealed`, `duplicate`, or `strike`. For a reveal, `revealed` lists only the answers this player has found. |
+| 400 | `invalid`: the guess was empty, only symbols, or longer than 100 characters, and nothing was saved. The body has the Feud response shape with the message "Type a guess between 1 and 100 characters." A missing or wrong anti-forgery token also gives 400, but with the framework's standard problem-details JSON (`type`, `title`, `status`, `traceId`), not the Feud response shape. |
+| 401 | Not signed in. The body is empty. On .NET 10, cookie authentication answers endpoints marked `[ApiController]` with 401 instead of redirecting to the login page. |
+| 404 | `notActive`: no round is active, or `questionId` is not the active question. Message "That Feud round is not active.", `questionId` null, `slotCount` 0, and `revealed` empty. Nothing is saved. |
+| 409 | `alreadyFinished`: the player has already finished this round. Message "You have already finished this round." The body contains the finished board: every answer, with `foundByYou` true or false. |
+
+- **Anti-forgery:** the request must send the page's anti-forgery token in the `RequestVerificationToken` header (`[ValidateAntiForgeryToken]`).
+- **Who the player is** comes from the sign-in cookie, never from the request body.
+- **All rules live in `FeudService`**; the controller only turns the outcome into a status code.
+- **What is never returned:** user IDs, response texts, other players' guesses, totals, and the names of answers the player has not found yet. `revealed` lists only the answers this player found, and every answer once their game is over.
+
+### Privacy
+
+- The board uses the same `MinimumGroupSize` of 5 as Demographic Insights. The constant now lives in `Service/PrivacyRules.cs`, and both features read it from there.
+- A hidden answer's name is never sent to the browser before the player finds it: it is not in the HTML (a hidden slot is written only as "Answer 3: hidden"), and it is not in the API response. The server builds the page and the JSON from a state object that does not contain hidden names.
+- Players see only their own guesses. The admin page shows only counts and averages, not player names or guess texts.
+
+#### Documented leak: matching on response texts
+
+Guesses are matched on the server against category names **and against the text of the individual survey responses** assigned to each board category. This makes matching friendlier ("SPF 50 sunscreen" finds Sunscreen), but it means **a guess can reveal that a response with exactly that text exists**. If a player types a guess that matches one person's exact wording, the board shows that this wording is part of a category with at least 5 responses. The game never shows the response text itself or who wrote it. We accepted this trade-off; the alternative is to match category names only.
+
+### JavaScript
+
+`wwwroot/js/feud-game.js` is loaded only while the player can still guess. It is progressive enhancement: the page is a normal HTML form that posts to `/Feud/Guess` and redirects back (Post/Redirect/Get), and **the game works fully without JavaScript**. When the script runs, it:
+
+- takes over the form's submit, disables the Guess button while waiting, and sends the guess with `fetch` to `POST /api/v1/feud/guesses` with the token in the `RequestVerificationToken` header
+- updates the page **only from the server's reply**: it reveals a slot, updates the score and "Strikes: N of 3", and adds a row to "Your guesses". It makes no game decisions itself.
+- writes the server's message into a polite `aria-live` status line, clears the input, and puts focus back in it
+- at game over, shows every remaining answer as "Not found", replaces the form with a "Game over" box, and moves focus to its heading
+- shows errors (400, 404, 409, or no network) in a `role="alert"` box and re-enables the form. A 409 reply shows the finished board instead.
+- writes server text only with `textContent` (never `innerHTML`)
+- animates a reveal only when the user has not asked for reduced motion
+
+### Accessibility
+
+Built in from the start:
+- one `<h1>` and headings in order
+- a visible label on the guess box
+- slot states shown in text ("hidden", "✓ Found", "✗ Not found") as well as border style, so nothing relies on color alone
+- the site's `light-dark()` colors
+- after a no-JavaScript guess, the guess box is focused and linked to the result message with `aria-describedby`, so a screen reader reads the result
+
+A step 9 audit against the project's accessibility rules found and fixed:
+
+| Fix | What changed |
+| --- | --- |
+| F1 | After a no-JavaScript guess, the message is green for a reveal, gray for a repeat, and yellow for a strike (previously every result was green). The text is unchanged. |
+| F2 | The Feud admin Deactivate button uses the site's danger text color: 13.65:1 contrast in light mode and 6.45:1 in dark mode (previously 3.60:1 in dark mode). |
+| F3 | The guess box, the Guess button, and the admin buttons are at least 44px tall, set in px because phones use a 14px root font. |
+| F4 | `role="list"` on the board, because Safari and VoiceOver can drop list semantics when the list style is removed. |
+| F5 | The JavaScript error box is always in the page and empty, instead of hidden, so screen readers announce it when it is filled. A CSS `:empty` rule makes it take no space. |
+| F6 | When a no-JavaScript guess ends the game, the "Game over" heading receives focus and points to the final message. |
+| I1 | Very long answer names wrap instead of overflowing on narrow screens. |
+| I2 | `site.css` (site-wide): a transparent focus outline, so focus stays visible in Windows high-contrast mode, which removes box-shadows. |
+
+Contrast was computed from the real `site.css` and Bootstrap colors in light and dark mode. What was checked in the browser is listed under testing below.
+
+### Assignment 10 Files
+
+- `Controllers/FeudController.cs` — player page: Index and Guess.
+- `Controllers/FeudAdminController.cs` — admin page: Index, Activate, and Deactivate.
+- `Controllers/FeudApiController.cs` — `POST /api/v1/feud/guesses`.
+- `Service/FeudService.cs` — board, matching, guesses, game state, and admin queries.
+- `Service/PrivacyRules.cs` — the shared `MinimumGroupSize`.
+- `Service/OrderingGameService.cs` — `GetTopCategoriesAsync` gained an optional `take` parameter (default 5, so the Ordering Game is unchanged).
+- `Models/DbModels/FeudAttempt.cs`, `FeudGuess.cs`, and `Question.cs` (two new columns).
+- `Models/ViewModels/FeudViewModels.cs` and `Models/Api/FeudApiModels.cs`.
+- `Data/ApplicationDbContext.cs` — DbSets, filtered unique indexes, and the set-null foreign key.
+- `Migrations/20261208211738_AddFeudGame.cs`.
+- `Views/Feud/Index.cshtml` and `Views/FeudAdmin/Index.cshtml`, each with a CSS isolation file, plus `Views/FeudAdmin/_FeudBoardTable.cshtml`.
+- `wwwroot/js/feud-game.js`.
+- `SeedData/seed-responses.json` — `sample14` to `sample23` and the beach question.
+- `Views/Shared/_Layout.cshtml` — "Survey Feud" and "Survey Feud Admin" links.
+- `wwwroot/css/site.css` — the high-contrast focus outline (I2).
+- `docs/A10-plan.md` and `docs/A10-ai-log.md`.
+
+### Assignment 10 Testing
+
+Tested locally in Chrome (dark mode) on a database seeded as described above.
+
+| Test | Observed result |
+| --- | --- |
+| .NET build | Succeeded after every step with no warnings or errors. |
+| JavaScript syntax | `feud-game.js` passed `node --check`. |
+| Migration | In psql, `__EFMigrationsHistory` lists `AddFeudGame` last. `\d` shows the `integer[]` columns, the three unique indexes, the cascade foreign keys, and the set-null foreign key. |
+| Seed data | Beach question: Sunscreen 7, Towel 6, Snacks 5, Umbrella 5, Book 2, 27 responses in total. A second start added nothing. `sample23` can sign in. |
+| Demographic Insights still works | "What is your favorite food?" still shows Pizza (5) and hides Tacos (4). |
+| Ordering Game still works | The Ordering Game review still shows 5 categories. |
+| Activate | The admin activated the beach question, and it was played as `sample23`. |
+| Full game with JavaScript | One `guesses` fetch per guess (200) with no page reload. A reveal; a repeat with no strike; a reveal by response text ("beach blanket" → Towel); 3 strikes → "Game over" box with focus on its heading and the remaining answers shown as "Not found". Reloading showed the same state. |
+| Spaces-only guess (JavaScript on) | Red alert "Type a guess between 1 and 100 characters."; the input kept focus and the form still worked. |
+| Network offline (JavaScript on) | "Could not reach the server"; guessing worked again once back online. |
+| Without JavaScript | The plain form flow worked end to end. Alerts: green for a reveal, gray for a repeat with no strike, yellow for strikes. The third strike showed "Game over" with a visible focus ring on its heading. No `guesses` request was sent. |
+| Guess button | After the F3 fix the label wrapped ("Gues / s"); fixed with `min-width: 5rem` and `white-space: nowrap`, and re-checked at desktop width. |
+| Lighthouse Accessibility | 100 on `/Feud` (finished game, JavaScript on, desktop). |
+| Admin access control | Signed out: redirected to the login page. `sample23` and `rando@rando.com`: Access Denied on `/FeudAdmin`. Admin: the page opens, and Administrator Tools lists Survey Feud Admin. |
+| Navigation by role | Signed out: only Home, About, Privacy. `sample23`: Survey Feud, no Administrator Tools. Rando: Survey Feud, no My Questions and no Administrator Tools. Admin: both Survey Feud and Administrator Tools. |
+| Eligibility | With the beach question active, "Questions you can activate" is empty (no other question has a board of 3 or more answers). |
+| Crafted Activate POST | For the favorite-food question (id 7, which has only one answer): the request returned 200 after the redirect, but a psql query shows only question 8 is active, so nothing changed. |
+| Rando can play | A `FeudAttempts` row exists for `rando@rando.com`. |
+| Hidden answers | View-source of `/Feud` before guessing has no match for "Sunscreen"; hidden slots are written only as "Answer N: hidden". |
+| Tampered question id | With JavaScript disabled, changing the hidden `QuestionId` to 1 and submitting shows "That Feud round is not active." and saves nothing. (With JavaScript on, the script uses the id it read at page load, so editing the input has no effect.) |
+| API from the browser Console (`sample23`) | 400 (no token), 400 (empty guess), 404 (wrong question id), 200 (valid guess; the response lists only found answers), 409 (after the game ended, with the finished board), 401 (signed out, in Incognito). |
+| Deactivate button in dark mode | Readable (the F2 fix), seen on the admin page. |
+| Deactivate and reactivate | Deactivate then Activate again: the beach board came back. |
+
+**Not yet tested:**
+- **Accessibility:**
+  - VoiceOver
+  - Lighthouse on `/FeudAdmin`
+  - touch targets measured at 375px
+  - 200% zoom, reduced motion, and light mode
+- **Deployment:** the teammate's database after pulling the migration, and both production deployments.
+
+### Assignment 10 Known Limitations
+
+- **No typo tolerance:** matching is exact after normalizing.
+  - "towell" does not match Towel.
+  - "spf 50" does not match "SPF 50 sunscreen".
+  - Only the last word loses a trailing "s".
+- **The Ordering Game overlap** (see Survey Feud Admin above) is a rule for administrators, not enforced in code.
+- **Admin messages after Activate/Deactivate** are not announced to screen readers after the redirect (audit item I3, skipped: the same as the existing Ordering Game admin page).
+- **Contrast left unchanged:** the Ordering Game admin Deactivate button has the same dark-mode contrast problem fixed on the Feud page (F2); it was not changed because it is outside Assignment 10. The navbar toggler icon is low contrast in dark mode; site-wide, from Assignment 6, not changed.
+- **Points are response counts,** so boards with more responses are worth more; scores are not comparable across questions.
+- **Concurrent guesses:** two guesses sent at the same moment (for example from two tabs, or a script) can each be counted as a strike before the game is marked finished, so a finished game can contain more than 3 strikes. This was found by testing: four guesses sent at once, then one more, recorded 5 strikes. The game still ends, and the score is correct. The page's JavaScript disables the Guess button while a request is in flight, so normal use does not trigger it. Not fixed: it would need a row lock in a transaction.
+- **There is no Survey Feud leaderboard yet** (planned as an optional last step).
+
+---
+
 # Web Encyclopedia
 
 The encyclopedia pages explain important course concepts demonstrated by Survey Says.
@@ -1570,6 +1791,8 @@ The application still distinguishes required demographic information from option
 
 Assignment 9 adds a separate aggregate-only demographic API with a minimum group size of five. The dashboard does not expose individual records. Existing authorized administrator functionality for viewing individual demographic records remains separate.
 
+Assignment 10's Survey Feud uses the same minimum group size of five: only answer categories with at least five responses appear on its board, and a hidden answer's name is never sent to the browser before the player finds it. Guesses are also matched against response texts on the server, so a guess can reveal that a response with that exact text exists; see the Assignment 10 Privacy section.
+
 ---
 
 # Accessibility
@@ -1600,6 +1823,7 @@ Accessibility practices include:
 - `prefers-reduced-motion` support
 - `prefers-color-scheme` support for light and dark mode
 - decorative images hidden from assistive technology
+- Survey Feud (Assignment 10): each guess result sent to an `aria-live` region or `role="alert"`, focus moved back to the guess box or to the "Game over" heading after each action, `role="list"` on the board, and 44px touch targets set in px; see the Assignment 10 Accessibility section
 
 ---
 
@@ -1626,7 +1850,7 @@ Responsibilities include:
 
 ## `Controllers/`
 
-The Controllers directory contains MVC controllers and the Assignment 9 JSON API controller.
+The Controllers directory contains MVC controllers and the JSON API controllers (Assignments 9 and 10).
 
 Controllers:
 
@@ -1652,6 +1876,9 @@ Important controllers include:
 - `OrderingGameAdminController` (Assignment 8)
 - `DemographicInsightsController` (Assignment 9)
 - `DemographicExplorerApiController` (Assignment 9)
+- `FeudController` (Assignment 10)
+- `FeudAdminController` (Assignment 10)
+- `FeudApiController` (Assignment 10)
 
 ## `Views/`
 
@@ -1702,6 +1929,7 @@ Contains entities persisted through Entity Framework Core, including:
 - `CanonicalCategory`
 - `ResponseCategoryAssignment`
 - `GameAttempt` (Assignment 8)
+- `FeudAttempt` and `FeudGuess` (Assignment 10)
 
 ### `Models/Categorization/`
 
@@ -1716,15 +1944,22 @@ Contains data structures specifically designed for Views and forms, including:
 - `QuestionReviewViewModel`
 - `ResponseIndexViewModel`, `ResponseCreateViewModel`, and the categorization view models
 - `OrderingGameViewModels.cs` (game, leaderboard, admin, and admin user-table view models)
+- `FeudViewModels.cs` (Survey Feud player and admin view models, Assignment 10)
 - demographic enums and related presentation data
 
 This separation prevents the application's web forms from directly exposing or trusting every property of a database entity.
 
+### `Models/Api/`
+
+Contains `FeudApiModels.cs` (Assignment 10): the request and response classes for `POST /api/v1/feud/guesses`.
+
 ## `Service/`
 
-Contains the AI integration (Assignment 7) and the game logic (Assignment 8):
+Contains the AI integration (Assignment 7), the Ordering Game logic (Assignment 8), and the Survey Feud logic (Assignment 10):
 
-- `OrderingGameService` - top five categories of a question, submission validation, scoring, and board shuffling
+- `OrderingGameService` - top categories of a question (five by default), submission validation, scoring, and board shuffling
+- `FeudService` - Survey Feud board, guess matching, guesses, game state, and admin queries (Assignment 10)
+- `PrivacyRules` - the shared `MinimumGroupSize` of five, used by Demographic Insights and Survey Feud (Assignment 10)
 
 - `GroqOptions` - settings bound from the `Groq` configuration section
 - `IAiCategorizationService` - the interface and request/result records
@@ -1733,7 +1968,7 @@ Contains the AI integration (Assignment 7) and the game logic (Assignment 8):
 
 ## `Migrations/`
 
-Contains the EF Core migrations (`InitialSchema`, `AddOrderingGame`), their designer files, `ApplicationDbContextModelSnapshot.cs`, and `OneTimeSetup/RegisterInitialSchema.sql`.
+Contains the EF Core migrations (`InitialSchema`, `AddOrderingGame`, `AddFeudGame`), their designer files, `ApplicationDbContextModelSnapshot.cs`, and `OneTimeSetup/RegisterInitialSchema.sql`.
 
 ## `SeedData/`
 
@@ -1788,7 +2023,7 @@ Assignment-specific changes are kept focused on required application behavior, s
 Contains static files served directly to the browser, including:
 
 - CSS
-- JavaScript (`js/ordering-game.js`, `js/ordering-admin.js`, `js/user-table-sort.js`, `js/demographic-insights.js`)
+- JavaScript (`js/ordering-game.js`, `js/ordering-admin.js`, `js/user-table-sort.js`, `js/demographic-insights.js`, `js/feud-game.js`)
 - Bootstrap resources
 - site images
 - encyclopedia diagrams
@@ -1807,6 +2042,7 @@ Examples:
 - `Views/Encyclopedia/SpinOrSpell.cshtml.css`
 - `Views/Shared/_Layout.cshtml.css`
 - `Views/DemographicInsights/Index.cshtml.css`
+- `Views/Feud/Index.cshtml.css` and `Views/FeudAdmin/Index.cshtml.css`
 
 ## `wwwroot/images/SpinOrSpell/`
 
@@ -1927,7 +2163,7 @@ admin@surveysays.org
 jim@surveysays.org
 jess@surveysays.org
 rando@rando.com
-sample01@surveysays.org ... sample13@surveysays.org
+sample01@surveysays.org ... sample23@surveysays.org
 ```
 
 Password:
@@ -1979,6 +2215,22 @@ The following describes the original seed data, before additional local testing 
 - In Development, use Swagger to inspect valid and invalid API responses.
 - Log out or use a regular user account to confirm the administrator-only dashboard and API are protected.
 - Use browser Developer Tools to check the mobile layout. See the Assignment 9 testing table for observed results and pending checks.
+
+### Survey Feud (Assignment 10)
+
+- Log in as admin, open Administrator Tools, then Survey Feud Admin, and Activate "Name something people bring to the beach." Its board is Sunscreen (7), Towel (6), Snacks (5), and Umbrella (5); Book (2) is below the threshold and not on the board.
+- Log in as a player who has not played it, for example `sample14` to `sample23`, and open Survey Feud. Try "sunscreen" (a reveal), "beach blanket" (reveals Towel through a response's text), the same answer again (no strike), and wrong guesses until "Game over".
+- Do not activate the beach question in the Ordering Game while it is the Feud round.
+- Rando can play (authenticated) but cannot open Survey Feud Admin.
+
+To play the same question again locally, delete that player's game in psql. Their guesses are deleted with it (cascade):
+
+```sql
+DELETE FROM "FeudAttempts"
+WHERE "PlayerId" = (SELECT "Id" FROM "AspNetUsers" WHERE "Email" = 'sample23@surveysays.org');
+```
+
+Alternatively, "Reset database" on the Admin Dashboard deletes and reseeds everything; activate the beach question again afterwards.
 
 ### Rando
 
@@ -2068,7 +2320,7 @@ Both students are responsible for understanding the submitted code and being abl
 
 # Known Problems / Incomplete Requirements
 
-No known major Assignment 8 requirements were intentionally left incomplete. For Assignment 9, see the testing and known limitations sections above; production verification remains pending.
+No known major Assignment 8 requirements were intentionally left incomplete. For Assignment 9, see the testing and known limitations sections above; production verification remains pending. For Assignment 10, see the Assignment 10 Testing and Known Limitations sections above; several checks are still listed there as not yet tested.
 
 The application has been tested with:
 

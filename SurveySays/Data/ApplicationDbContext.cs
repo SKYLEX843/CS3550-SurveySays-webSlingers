@@ -23,6 +23,10 @@ public class ApplicationDbContext : IdentityDbContext<ApplicationUser>
         => Set<ResponseCategoryAssignment>();
     public DbSet<GameAttempt> GameAttempts => Set<GameAttempt>();
 
+    // NEW (A10): Survey Feud
+    public DbSet<FeudAttempt> FeudAttempts => Set<FeudAttempt>();
+    public DbSet<FeudGuess> FeudGuesses => Set<FeudGuess>();
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);
@@ -47,5 +51,29 @@ public class ApplicationDbContext : IdentityDbContext<ApplicationUser>
             .HasIndex(q => q.IsOrderingGameActive)
             .IsUnique()
             .HasFilter("\"IsOrderingGameActive\" = TRUE");
+
+        // NEW (A10): at most one question can be the active Feud round,
+        // using the same partial unique index pattern as the Ordering Game.
+        modelBuilder.Entity<Question>()
+            .HasIndex(q => q.IsFeudActive)
+            .IsUnique()
+            .HasFilter("\"IsFeudActive\" = TRUE");
+
+        // NEW (A10): a guess remembers which category it revealed. If that
+        // category is ever deleted, keep the guess and clear the link
+        // instead of blocking the delete or deleting game history.
+        modelBuilder.Entity<FeudGuess>()
+            .HasOne(g => g.MatchedCategory)
+            .WithMany()
+            .HasForeignKey(g => g.MatchedCategoryId)
+            .OnDelete(DeleteBehavior.SetNull);
+
+        // NEW (A10): the same answer cannot be revealed twice in one game.
+        // Only rows that revealed something take part (strikes and repeats
+        // have a null MatchedCategoryId and are not limited).
+        modelBuilder.Entity<FeudGuess>()
+            .HasIndex(g => new { g.FeudAttemptId, g.MatchedCategoryId })
+            .IsUnique()
+            .HasFilter("\"MatchedCategoryId\" IS NOT NULL");
     }
 }

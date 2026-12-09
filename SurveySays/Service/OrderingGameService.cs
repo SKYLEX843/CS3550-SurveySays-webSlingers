@@ -32,9 +32,14 @@ namespace SurveySays.Services
         /// counting only approved assignments. Ties are broken by name and
         /// then by ID so the ranking is always the same. Fewer than five
         /// results means the question is not eligible for the game.
+        ///
+        /// NEW (A10): <paramref name="take"/> says how many categories to
+        /// return. It defaults to five, so the Ordering Game is unchanged;
+        /// Survey Feud asks for up to eight.
         /// </summary>
         public async Task<List<RankedCategory>> GetTopCategoriesAsync(
             int questionId,
+            int take = CategoriesPerGame,
             CancellationToken cancellationToken = default)
         {
             var rows = await db.ResponseCategoryAssignments
@@ -53,7 +58,7 @@ namespace SurveySays.Services
                 .OrderByDescending(r => r.Count)
                 .ThenBy(r => r.Name, StringComparer.OrdinalIgnoreCase)
                 .ThenBy(r => r.CanonicalCategoryId)
-                .Take(CategoriesPerGame)
+                .Take(take)
                 .Select(r => new RankedCategory(r.CanonicalCategoryId, r.Name, r.Count))
                 .ToList();
         }

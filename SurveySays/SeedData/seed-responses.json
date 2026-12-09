@@ -51,6 +51,46 @@
     {
       "email": "sample13@surveysays.org",
       "role": "user"
+    },
+    {
+      "email": "sample14@surveysays.org",
+      "role": "user"
+    },
+    {
+      "email": "sample15@surveysays.org",
+      "role": "user"
+    },
+    {
+      "email": "sample16@surveysays.org",
+      "role": "user"
+    },
+    {
+      "email": "sample17@surveysays.org",
+      "role": "user"
+    },
+    {
+      "email": "sample18@surveysays.org",
+      "role": "user"
+    },
+    {
+      "email": "sample19@surveysays.org",
+      "role": "user"
+    },
+    {
+      "email": "sample20@surveysays.org",
+      "role": "user"
+    },
+    {
+      "email": "sample21@surveysays.org",
+      "role": "user"
+    },
+    {
+      "email": "sample22@surveysays.org",
+      "role": "user"
+    },
+    {
+      "email": "sample23@surveysays.org",
+      "role": "user"
     }
   ],
   "questions": [
@@ -330,6 +370,154 @@
           "userEmail": "sample13@surveysays.org",
           "answerText": "Grilled cheese",
           "category": "Sandwiches"
+        }
+      ]
+    },
+    {
+      "prompt": "Name something people bring to the beach.",
+      "authorEmail": "jess@surveysays.org",
+      "categories": [
+        "Sunscreen",
+        "Towel",
+        "Snacks",
+        "Umbrella",
+        "Book"
+      ],
+      "responses": [
+        {
+          "userEmail": "admin@surveysays.org",
+          "answerText": "Sunscreen",
+          "category": "Sunscreen"
+        },
+        {
+          "userEmail": "jim@surveysays.org",
+          "answerText": "SPF 50 sunscreen",
+          "category": "Sunscreen"
+        },
+        {
+          "userEmail": "jess@surveysays.org",
+          "answerText": "Sunblock",
+          "category": "Sunscreen"
+        },
+        {
+          "userEmail": "rando@rando.com",
+          "answerText": "sun screen",
+          "category": "Sunscreen"
+        },
+        {
+          "userEmail": "sample01@surveysays.org",
+          "answerText": "Suntan lotion",
+          "category": "Sunscreen"
+        },
+        {
+          "userEmail": "sample02@surveysays.org",
+          "answerText": "sunscreen!!",
+          "category": "Sunscreen"
+        },
+        {
+          "userEmail": "sample03@surveysays.org",
+          "answerText": "Spray-on sunscreen",
+          "category": "Sunscreen"
+        },
+        {
+          "userEmail": "sample04@surveysays.org",
+          "answerText": "A towel",
+          "category": "Towel"
+        },
+        {
+          "userEmail": "sample05@surveysays.org",
+          "answerText": "Beach towel",
+          "category": "Towel"
+        },
+        {
+          "userEmail": "sample06@surveysays.org",
+          "answerText": "towels",
+          "category": "Towel"
+        },
+        {
+          "userEmail": "sample07@surveysays.org",
+          "answerText": "Big towel to lie on",
+          "category": "Towel"
+        },
+        {
+          "userEmail": "sample08@surveysays.org",
+          "answerText": "Towel",
+          "category": "Towel"
+        },
+        {
+          "userEmail": "sample09@surveysays.org",
+          "answerText": "beach blanket",
+          "category": "Towel"
+        },
+        {
+          "userEmail": "sample10@surveysays.org",
+          "answerText": "Snacks",
+          "category": "Snacks"
+        },
+        {
+          "userEmail": "sample11@surveysays.org",
+          "answerText": "Chips",
+          "category": "Snacks"
+        },
+        {
+          "userEmail": "sample12@surveysays.org",
+          "answerText": "Sandwiches and fruit",
+          "category": "Snacks"
+        },
+        {
+          "userEmail": "sample13@surveysays.org",
+          "answerText": "a cooler full of snacks",
+          "category": "Snacks"
+        },
+        {
+          "userEmail": "sample14@surveysays.org",
+          "answerText": "Picnic food",
+          "category": "Snacks"
+        },
+        {
+          "userEmail": "sample15@surveysays.org",
+          "answerText": "Beach umbrella",
+          "category": "Umbrella"
+        },
+        {
+          "userEmail": "sample16@surveysays.org",
+          "answerText": "umbrella",
+          "category": "Umbrella"
+        },
+        {
+          "userEmail": "sample17@surveysays.org",
+          "answerText": "An umbrella for shade",
+          "category": "Umbrella"
+        },
+        {
+          "userEmail": "sample18@surveysays.org",
+          "answerText": "Sun umbrella",
+          "category": "Umbrella"
+        },
+        {
+          "userEmail": "sample19@surveysays.org",
+          "answerText": "Shade umbrella",
+          "category": "Umbrella"
+        },
+        {
+          "userEmail": "sample20@surveysays.org",
+          "answerText": "A good book",
+          "category": "Book"
+        },
+        {
+          "userEmail": "sample21@surveysays.org",
+          "answerText": "Paperback novel",
+          "category": "Book"
+        },
+        {
+          "userEmail": "sample22@surveysays.org",
+          "answerText": "Sunglasses",
+          "category": null
+        },
+        {
+          "userEmail": "sample23@surveysays.org",
+          "answerText": "Bluetooth speaker",
+          "category": null
         }
       ]
     }

@@ -113,6 +113,9 @@ footer.footer {
 .btn:focus, .btn:active:focus, .btn-link.nav-link:focus,
 .form-control:focus, .form-select:focus, .form-check-input:focus {
   box-shadow: 0 0 0 0.1rem var(--bg-color), 0 0 0 0.25rem var(--accent-color);
+  /* NEW (A10): invisible normally; Windows high-contrast mode removes
+     box-shadow but draws this outline, so focus stays visible there. */
+  outline: 2px solid transparent;
 }
 
 .form-floating > .form-control-plaintext::placeholder,

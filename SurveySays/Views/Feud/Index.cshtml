@@ -1,0 +1,194 @@
+@* Daniel Endara Guarderas
+   Prameswara Wardhana *@
+
+@* NEW (A10): the Survey Feud player page. Works without JavaScript; with
+   JavaScript, wwwroot/js/feud-game.js sends guesses with fetch instead of
+   reloading (progressive enhancement). A hidden slot is written only as
+   "Answer N: hidden"; its name is never in the view model, so it can never
+   appear in the HTML. The ids below are the script's hooks. *@
+
+@model SurveySays.Models.ViewModels.FeudIndexViewModel
+@using SurveySays.Models.ViewModels
+
+@{
+    ViewData["Title"] = "Survey Feud";
+    string? status = TempData["StatusMessage"] as string;
+    string? error = TempData["ErrorMessage"] as string;
+    bool hasMessage = status is not null || error is not null;
+    bool playing = Model.State == FeudPageState.Play;
+
+    // Step 9 (F1): alert style chosen by the controller. Only known values
+    // are used, so TempData can never inject another class.
+    string messageKind = (TempData["MessageKind"] as string) switch
+    {
+        "warning" => "warning",
+        "secondary" => "secondary",
+        _ => "success",
+    };
+
+    // Step 9 (F6): after a no-JavaScript guess that ended the game, focus
+    // the "Game over" heading and have it point to the message.
+    bool focusGameOver = !playing && hasMessage;
+}
+
+@section Scripts {
+    @* NEW (A10): only while the player can still guess. *@
+    @if (playing)
+    {
+        <script src="~/js/feud-game.js" asp-append-version="true"></script>
+    }
+}
+
+<div class="feud-page">
+    <header class="page-header rounded-3 mb-4">
+        <h1 class="h2">Survey Feud</h1>
+        <p class="mb-0 text-body-secondary">
+            Guess the most popular answers to a survey question. Each answer
+            is worth the number of people who gave it. Three wrong guesses and
+            the round is over.
+        </p>
+    </header>
+
+    @if (Model.State == FeudPageState.Unavailable)
+    {
+        @if (error is not null)
+        {
+            <div class="alert alert-danger" role="alert">@error</div>
+        }
+
+        <div class="alert alert-info">
+            <p class="fw-bold mb-1">No Feud round right now.</p>
+            <p class="mb-0">An administrator has not started a round yet. Check back soon.</p>
+        </div>
+    }
+    else
+    {
+        <section aria-labelledby="question-heading">
+            <p class="eyebrow mb-1">The question</p>
+            <h2 id="question-heading" class="h3 mb-3">@Model.Prompt</h2>
+
+            @* The result of the last guess after a normal (no-JavaScript) POST.
+               The guess box below is focused and points to this message with
+               aria-describedby, so a screen reader reads the label and then
+               the result. The script removes it once it takes over. *@
+            @if (status is not null)
+            {
+                <div id="feud-message" class="alert alert-@messageKind" role="status">@status</div>
+            }
+            else if (error is not null)
+            {
+                <div id="feud-message" class="alert alert-danger" role="alert">@error</div>
+            }
+
+            @* Used only by the script. Both start empty and exist from page
+               load, so screen readers announce later changes. *@
+            <p id="feud-status" class="feud-status" role="status" aria-live="polite"></p>
+            <div id="feud-error" class="alert alert-danger feud-error" role="alert"></div>
+
+            <p class="score-line">
+                <span>Score: <strong id="feud-score">@Model.Score</strong></span>
+                <span>
+                    Strikes: <strong id="feud-strikes">@Model.Strikes of @Model.MaxStrikes</strong>
+                    <span id="feud-strike-marks" class="strike-marks" aria-hidden="true">@string.Concat(Enumerable.Repeat("✗", Model.Strikes))</span>
+                </span>
+            </p>
+
+            <h3 id="board-heading" class="h5">
+                @(playing ? "Board" : "Final board")
+            </h3>
+
+            <ol id="feud-board" class="feud-board" role="list" aria-labelledby="board-heading">
+                @foreach (var slot in Model.Slots)
+                {
+                    if (!slot.IsRevealed)
+                    {
+                        <li class="slot slot-hidden" data-rank="@slot.Rank">Answer @slot.Rank: hidden</li>
+                    }
+                    else if (slot.FoundByYou)
+                    {
+                        <li class="slot slot-found" data-rank="@slot.Rank">
+                            <span class="slot-text">Answer @slot.Rank: <strong>@slot.Name</strong>, @slot.Points points</span>
+                            <span class="slot-label"><span aria-hidden="true">✓</span> Found</span>
+                        </li>
+                    }
+                    else
+                    {
+                        <li class="slot slot-missed" data-rank="@slot.Rank">
+                            <span class="slot-text">Answer @slot.Rank: <strong>@slot.Name</strong>, @slot.Points points</span>
+                            <span class="slot-label"><span aria-hidden="true">✗</span> Not found</span>
+                        </li>
+                    }
+                }
+            </ol>
+
+            @if (playing)
+            {
+                <div id="feud-guess-card" class="card guess-card mb-4">
+                    <div class="card-body">
+                        <h3 class="h5">Make a guess</h3>
+
+                        <form id="feud-form" asp-action="Guess" method="post">
+                            <input type="hidden" name="QuestionId" value="@Model.QuestionId" />
+
+                            <label for="guess-input" class="form-label">Your guess</label>
+                            <div class="guess-row">
+                                <input id="guess-input" name="Guess" type="text"
+                                       class="form-control" maxlength="100" required
+                                       autocomplete="off"
+                                       aria-describedby="@(hasMessage ? "feud-message guess-help" : "guess-help")"
+                                       autofocus="@(hasMessage ? "autofocus" : null)" />
+                                <button type="submit" class="btn btn-primary">Guess</button>
+                            </div>
+                            <p id="guess-help" class="form-text mb-0">
+                                Up to 100 characters. Repeating an answer that is already on the board does not cost a strike.
+                            </p>
+                        </form>
+                    </div>
+                </div>
+            }
+
+            @* Shown by the server when the game is over, or by the script when
+               a guess ends it. tabindex="-1" lets the script move focus here. *@
+            <div id="feud-gameover" class="card guess-card mb-4" hidden="@(playing ? "hidden" : null)">
+                <div class="card-body">
+                    <h3 id="gameover-heading" class="h5" tabindex="-1"
+                        autofocus="@(focusGameOver ? "autofocus" : null)"
+                        aria-describedby="@(focusGameOver ? "feud-message" : null)">Game over</h3>
+                    <p class="mb-0">
+                        Your final score is <strong id="gameover-score">@Model.Score</strong>.
+                        You found <span id="gameover-found">@Model.Slots.Count(s => s.FoundByYou)</span>
+                        of @Model.Slots.Count answers.
+                        You can play each question once.
+                    </p>
+                </div>
+            </div>
+
+            <section id="feud-guesses" aria-labelledby="guesses-heading"
+                     hidden="@(Model.Guesses.Count == 0 ? "hidden" : null)">
+                <h3 id="guesses-heading" class="h5">Your guesses</h3>
+                <div class="table-responsive">
+                    <table class="table table-sm align-middle">
+                        <caption class="visually-hidden">Your guesses in the order you made them</caption>
+                        <thead>
+                            <tr>
+                                <th scope="col">#</th>
+                                <th scope="col">Your guess</th>
+                                <th scope="col">Result</th>
+                            </tr>
+                        </thead>
+                        <tbody id="feud-guesses-body">
+                            @for (int i = 0; i < Model.Guesses.Count; i++)
+                            {
+                                <tr>
+                                    <td>@(i + 1)</td>
+                                    <th scope="row" class="fw-normal">@Model.Guesses[i].Text</th>
+                                    <td>@Model.Guesses[i].Result</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+        </section>
+    }
+</div>

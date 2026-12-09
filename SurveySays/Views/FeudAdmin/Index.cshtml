@@ -1,0 +1,133 @@
+@* Daniel Endara Guarderas
+   Prameswara Wardhana *@
+
+@* NEW (A10): Survey Feud administration. *@
+
+@model SurveySays.Models.ViewModels.FeudAdminIndexViewModel
+@using SurveySays.Services
+
+@{
+    ViewData["Title"] = "Survey Feud Administration";
+    string replaceWarning = Model.ActiveQuestionId is null
+        ? "Activate this question as the Feud round?"
+        : "Replace the current Feud round with this question? The current round will be turned off; you can activate it again later.";
+}
+
+<div class="feud-admin-page">
+    <header class="page-header rounded-3 mb-4">
+        <h1 class="h2">Survey Feud Administration</h1>
+        <p class="mb-0 text-body-secondary">
+            Choose which question is the current Feud round, see how many
+            players have played, and turn the round off.
+        </p>
+    </header>
+
+    @if (TempData["StatusMessage"] is string status)
+    {
+        <div class="alert alert-success" role="status">@status</div>
+    }
+
+    @if (TempData["ErrorMessage"] is string error)
+    {
+        <div class="alert alert-danger" role="alert">@error</div>
+    }
+
+    <section aria-labelledby="active-heading" class="mb-5">
+        <h2 id="active-heading" class="h4">Active round</h2>
+
+        @if (Model.ActiveQuestionId is null)
+        {
+            <div class="alert alert-secondary">
+                No Feud round is active. Players see "no round right now" until
+                you activate a question below.
+            </div>
+        }
+        else
+        {
+            <div class="card feud-card">
+                <div class="card-body">
+                    <p class="eyebrow mb-1">Active question</p>
+                    <p class="h5">@Model.ActivePrompt</p>
+
+                    <dl class="row mb-3">
+                        <dt class="col-6 col-md-3">Games started</dt>
+                        <dd class="col-6 col-md-3">@Model.GamesStarted</dd>
+                        <dt class="col-6 col-md-3">Games finished</dt>
+                        <dd class="col-6 col-md-3">@Model.GamesFinished</dd>
+                        <dt class="col-6 col-md-3">Average final score</dt>
+                        <dd class="col-6 col-md-3">@(Model.AverageScore?.ToString("0.0") ?? "No finished games yet")</dd>
+                    </dl>
+
+                    @if (Model.ActiveBoard.Count < FeudService.MinimumAnswers)
+                    {
+                        <div class="alert alert-warning">
+                            <strong>Warning:</strong> this question's board now has fewer
+                            than @FeudService.MinimumAnswers answers, so new players see
+                            that no round is available. Players who already started keep
+                            their board.
+                        </div>
+                    }
+
+                    <partial name="_FeudBoardTable" model="Model.ActiveBoard"
+                             view-data='new ViewDataDictionary(ViewData) { ["Caption"] = "Current board for the active question" }' />
+
+                    <form asp-action="Deactivate" method="post"
+                          onsubmit="return confirm('Turn off this Feud round? You can activate it again later.');">
+                        <button type="submit" class="btn btn-outline-danger">Deactivate this round</button>
+                    </form>
+                </div>
+            </div>
+        }
+    </section>
+
+    <section aria-labelledby="eligible-heading">
+        <h2 id="eligible-heading" class="h4">Questions you can activate</h2>
+        <p class="text-body-secondary">
+            Listed: approved questions (other than the active round) whose
+            board has at least @FeudService.MinimumAnswers answers. A question
+            used for Feud before can be activated again; players who already
+            played it keep their result and cannot play it twice. An answer is a category
+            with @PrivacyRules.MinimumGroupSize or more responses; smaller
+            categories are left off the board for privacy.
+        </p>
+        <p class="text-body-secondary">
+            <strong>Reminder:</strong> do not activate the same question in the
+            Ordering Game while it is the Feud round. The Ordering Game result
+            page shows its top answers in order.
+        </p>
+
+        @if (Model.EligibleQuestions.Count == 0)
+        {
+            <div class="alert alert-info">
+                No questions are ready. Categorize more responses on the
+                <a asp-controller="Categorization" asp-action="Index">AI Categorization</a>
+                page.
+            </div>
+        }
+        else
+        {
+            <div class="eligible-list">
+                @foreach (var question in Model.EligibleQuestions)
+                {
+                    string headingId = $"question-{question.Id}";
+
+                    <article class="card feud-card" aria-labelledby="@headingId">
+                        <div class="card-body">
+                            <h3 id="@headingId" class="h5">@question.Prompt</h3>
+
+                            <partial name="_FeudBoardTable" model="question.Answers"
+                                     view-data='new ViewDataDictionary(ViewData) { ["Caption"] = $"Board answers for: {question.Prompt}" }' />
+
+                            <form asp-action="Activate" asp-route-id="@question.Id" method="post"
+                                  onsubmit="return confirm('@replaceWarning');">
+                                <button type="submit" class="btn btn-primary">
+                                    Activate<span class="visually-hidden">: @question.Prompt</span>
+                                </button>
+                            </form>
+                        </div>
+                    </article>
+                }
+            </div>
+        }
+    </section>
+</div>

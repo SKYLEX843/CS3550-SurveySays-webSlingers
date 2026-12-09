@@ -1,0 +1,30 @@
+@* Daniel Endara Guarderas
+   Prameswara Wardhana *@
+
+@* NEW (A10): a board's answers as a table (admin only). Used twice on the
+   Feud admin page; the caller passes a caption through ViewData. *@
+
+@model List<SurveySays.Models.ViewModels.FeudAdminAnswerViewModel>
+
+<div class="table-responsive">
+    <table class="table table-sm align-middle board-table">
+        <caption>@ViewData["Caption"]</caption>
+        <thead>
+            <tr>
+                <th scope="col">Rank</th>
+                <th scope="col">Answer</th>
+                <th scope="col" class="text-end">Responses (points)</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var answer in Model)
+            {
+                <tr>
+                    <td>@answer.Rank</td>
+                    <th scope="row" class="fw-normal">@answer.Name</th>
+                    <td class="text-end">@answer.ResponseCount</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

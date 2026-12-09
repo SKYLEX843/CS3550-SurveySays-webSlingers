@@ -88,6 +88,16 @@
                                     Ordering Game
                                 </a>
                             </li>
+
+                            @* NEW (A10) *@
+                            <li class="nav-item">
+                                <a class="nav-link text-dark"
+                                   asp-area=""
+                                   asp-controller="Feud"
+                                   asp-action="Index">
+                                    Survey Feud
+                                </a>
+                            </li>
                         }
 
                         @if (User.IsInRole(RoleNames.User))
@@ -137,6 +147,16 @@
                                            asp-controller="OrderingGameAdmin"
                                            asp-action="Index">
                                             Ordering Game Admin
+                                        </a>
+                                    </li>
+
+                                    @* NEW (A10) *@
+                                    <li>
+                                        <a class="dropdown-item"
+                                           asp-area=""
+                                           asp-controller="FeudAdmin"
+                                           asp-action="Index">
+                                            Survey Feud Admin
                                         </a>
                                     </li>
 
