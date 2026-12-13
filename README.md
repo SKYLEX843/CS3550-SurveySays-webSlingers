@@ -1396,7 +1396,7 @@ Local testing used thirteen synthetic demographic records: seven Indonesian user
 
 - Demographic statistics include only users who have demographic records; age is approximate because only birth year is stored.
 - The five-user threshold reduces disclosure risk but does not prevent every inference from overlapping aggregates.
-- Chart.js is loaded from a CDN, so chart rendering depends on that resource being available.
+- Assignment 9 originally loaded Chart.js from a CDN. The Assignment 10 publish output includes a local Chart.js library under `wwwroot/lib/chartjs/`; the earlier CDN dependency note describes the original A9 implementation.
 - Remaining verification is assigned to the teammate: population and category boundaries (one to four versus five), invalid age and education parameters, nonexistent or unapproved question IDs, anonymous and non-admin access to the remaining API endpoints, missing demographic records and empty databases, rapid filter and question changes, native light mode, and production deployment. Regression checks of the earlier question, categorization, and Ordering Game workflows are also pending for this release.
 - Browser console messages from apparent extension scripts were observed; their source was not conclusively isolated. The tested dashboard and charts rendered successfully.
 
@@ -1564,7 +1564,7 @@ Contrast was computed from the real `site.css` and Bootstrap colors in light and
 
 ### Assignment 10 Testing
 
-Tested locally in Chrome (dark mode) on a database seeded as described above, except the last row (Production deployment), which was checked on my EC2 server.
+Daniel tested locally in Chrome (dark mode) on a database seeded as described above, except the production deployment row, which was checked on his EC2 server.
 
 | Test | Observed result |
 | --- | --- |
@@ -1591,15 +1591,53 @@ Tested locally in Chrome (dark mode) on a database seeded as described above, ex
 | API from the browser Console (`sample23`) | 400 (no token), 400 (empty guess), 404 (wrong question id), 200 (valid guess; the response lists only found answers), 409 (after the game ended, with the finished board), 401 (signed out, in Incognito). |
 | Deactivate button in dark mode | Readable (the F2 fix), seen on the admin page. |
 | Deactivate and reactivate | Deactivate then Activate again: the beach board came back. |
-| Production deployment (my server) | On 2026-12-09, on Daniel's EC2 server: a PostgreSQL backup was taken with `pg_dump` before deploying, and `pg_restore --list` could read it. A Release build from `main` (`dotnet publish -c Release`) was copied with `rsync` excluding `appsettings*.json` (a dry run first showed no appsettings files), and the `surveysays` service was restarted. The service came up active (running) with no errors in the journal. `__EFMigrationsHistory` lists `20261208211738_AddFeudGame` as the newest, so the migration applied on startup. In the browser: the admin activated the beach question, a game was played as `sample23`, and signed out, `/FeudAdmin` was unreachable. |
+| Production deployment (Daniel) | On 2026-12-09, on Daniel's EC2 server: a PostgreSQL backup was taken with `pg_dump` before deploying, and `pg_restore --list` could read it. A Release build from `main` (`dotnet publish -c Release`) was copied with `rsync` excluding `appsettings*.json` (a dry run first showed no appsettings files), and the `surveysays` service was restarted. The service came up active (running) with no errors in the journal. `__EFMigrationsHistory` lists `20261208211738_AddFeudGame` as the newest, so the migration applied on startup. In the browser: the admin activated the beach question, a game was played as `sample23`, and signed out, `/FeudAdmin` was unreachable. |
 
-**Not yet tested:**
-- **Accessibility:**
-  - VoiceOver
-  - Lighthouse on `/FeudAdmin`
-  - touch targets measured at 375px
-  - 200% zoom, reduced motion, and light mode
-- **Deployment:** the teammate's database after pulling the migration, and the teammate's production deployment.
+#### Independent verification (Prameswara)
+
+On 2026-12-12 (Utah time), Prameswara reviewed the merged A10 code at commit `8d2ae1a` in Codespaces on a separate `a10-review` branch tracking `origin/main`. The following tests were performed against his existing development database, using the beach question (local question ID 9). No new migration was generated and no database reset was performed.
+
+| Test | Observed result |
+| --- | --- |
+| 1. Administrator activation | Before activation, the player page showed no active round. The admin board listed Sunscreen (7), Towel (6), Snacks (5), and Umbrella (5); Book was absent. Activation succeeded and the initial statistics were zero. |
+| 2. Gameplay and scoring | `sample14` guessed Sunscreen, repeated it without extra points or strikes, matched Towel with "beach blanket", and received one strike for "laptop". Score: 13. |
+| 3. Game over and persistence | Two additional wrong guesses ended the game at three strikes and 13 points. Remaining answers were revealed as not found, the form disappeared, and refreshing preserved the result and all six guesses. |
+| 4. Administrator statistics | One game started, one finished, and average final score 13.0. |
+| 5. Winning the game | `sample15` found all four answers for 23 points. Two misspelled guesses caused strikes; correctly spelled lowercase sunscreen was accepted. The game ended automatically. |
+| 6. MVC access control | A regular user visiting `/FeudAdmin` received Access Denied; a signed-out visitor to `/Feud` was redirected to login. |
+| 7. Mobile layout | At an emulated iPhone 16 viewport (393 × 852), the board stacked into one column, the form and history fit, and a game completed with 23 points and zero strikes. Fetch requests and visible game-over focus were observed. |
+| 8. Progressive enhancement | With JavaScript disabled, the form submission returned HTTP 302 followed by HTTP 200 for the player page. The game completed with 23 points and zero strikes. |
+| 9. Light mode | The completed mobile board, result message, and guess history were readable in the emulated light color scheme. Dark appearance was also checked; the existing low-contrast navbar toggler remains a limitation. |
+| 10. API authentication and anti-forgery | A signed-out POST returned 401. An authenticated POST without a verification token returned 400, consistent with anti-forgery rejection. |
+| 11. API input validation | With a verification token, an empty guess returned 400, an invalid question ID returned 404, and a correct guess for local question ID 9 returned 200 with a Sunscreen reveal worth 7 points. |
+| 12. Server-side replay prevention | Direct API calls completed the remaining answers with HTTP 200. A further guess returned HTTP 409 with `alreadyFinished`, confirming the completed round cannot be replayed through sequential API requests. |
+
+All twelve test stages passed within the tested scope. During testing, an initial hardcoded question ID of 8 returned 404; inspecting the actual Feud form established that the local ID was 9. One logout request returned HTTP 400, but subsequent logout succeeded after returning to the homepage and refreshing. Its cause was not established. No application code was changed during this verification.
+
+#### Production deployment (Prameswara)
+
+On 2026-12-12 (Utah time; 2026-12-13 UTC), Prameswara deployed commit `8d2ae1a` to his existing EC2 instance at https://surveysayspram.com.
+
+| Deployment check | Observed result |
+| --- | --- |
+| PostgreSQL backup | Created `~/SurveySays-before-a10.backup` using `pg_dump -Fc`. The archive was 78 KB and `pg_restore --list` reported 101 entries. Permissions were restricted to 600. A full restore was not tested. |
+| Release publish | `dotnet publish SurveySays/SurveySays.csproj -c Release -o publish` succeeded in Codespaces. |
+| File transfer | An `rsync` dry run and subsequent transfer to `/var/www/SurveySays/` completed without reported errors, excluding `appsettings*.json` to preserve production configuration. |
+| Service restart | `surveysays` was active (running), with ASP.NET Core hosting in Production and Kestrel listening on `127.0.0.1:5000`. The internal HTTP check returned 200 OK. |
+| Migration | PostgreSQL `__EFMigrationsHistory` listed `InitialSchema`, `AddOrderingGame`, and `20261208211738_AddFeudGame`. The new migration applied on startup. |
+| Live administrator page | The beach question was available with the expected four answer categories and point values; activation succeeded. |
+| Live gameplay | The administrator account completed the round with 23 points, zero strikes, and all four answers found, including the singular guess "snack" matching Snacks. |
+| Live persistence | Refreshing the completed game preserved the result. |
+
+Both production deployments are now documented. Daniel's production test used a regular player account; Prameswara's production smoke test used the administrator account. No new migration or database reset was needed. The existing ASP.NET Core Data Protection warning about unencrypted key storage did not prevent startup.
+
+**Remaining verification:**
+- VoiceOver and full screen-reader behavior.
+- Lighthouse on `/FeudAdmin`.
+- Touch target measurements at 375px, 200% zoom, and reduced motion.
+- Full light-mode and accessibility coverage beyond the observed mobile finished-game page.
+- Direct schema inspection of Prameswara's development database was not repeated; the local gameplay tests and production migration history were verified.
+- Regular-user gameplay and the full API/security suite were not repeated on Prameswara's production server. The documented concurrency and privacy limitations remain.
 
 ### Assignment 10 Known Limitations
 
@@ -2272,6 +2310,8 @@ The team worked together across the assignments on:
 
 Assignment 10: Daniel designed and built Survey Feud in small reviewed steps with Claude Code (game rules, admin page, JSON API, JavaScript, accessibility fixes), generated and applied the AddFeudGame migration, ran the verification tests, reviewed and corrected the README and docs/A10-ai-log.md (drafted by Claude Code), and deployed the release to his own production server.
 
+Assignment 10: Prameswara reviewed the merged implementation, independently performed the twelve local test stages in Codespaces, verified gameplay and API access restrictions, checked mobile and light-mode appearance, backed up his production database, deployed the Release build to his own EC2 server, verified the AddFeudGame migration and live gameplay, and updated the README with these results. He did not generate a second migration or modify Daniel's game implementation during this verification.
+
 Each student maintains a complete copy of the repository and is responsible for understanding the complete submitted application.
 
 Each student separately configures and maintains their own production infrastructure, including:
@@ -2316,6 +2356,8 @@ AI assistance included:
 - helping identify mismatches between assignment requirements and application behavior
 - Assignment 10 (an AI-assisted assignment): Claude Code (Claude Opus 5.5) in VS Code generated the Survey Feud implementation (service, controllers, views, JavaScript, accessibility fixes) in small steps that Daniel reviewed, following the rules in CLAUDE.md; Claude in chat reviewed each step's output and gave test and deployment commands. Daniel ran every command, generated the migration himself, and verified the results. The prompts, the AI's mistakes and how they were corrected, and the verification evidence are recorded in docs/A10-ai-log.md.
 
+For Assignment 10, Prameswara used ChatGPT to review the merged source, organize independent tests, interpret browser and API results, troubleshoot deployment commands, and draft this README update. Prameswara executed the commands and verified the results himself. ChatGPT initially assumed the wrong local question ID (8 instead of 9) and provided a placeholder SSH key path that had to be replaced with the existing key path. The distinction between the Codespaces build terminal and the AWS SSH terminal also required clarification. These errors were corrected before the successful deployment.
+
 AI-generated suggestions were reviewed and tested during development. Assignment 9 assistance included generated implementation code, not only conceptual explanations. The team must review this use against the instructor’s Assignment 9 AI restrictions before submission.
 
 Both students are responsible for understanding the submitted code and being able to explain how it works during the course code review.
@@ -2324,7 +2366,7 @@ Both students are responsible for understanding the submitted code and being abl
 
 # Known Problems / Incomplete Requirements
 
-No known major Assignment 8 requirements were intentionally left incomplete. For Assignment 9, see the testing and known limitations sections above; production verification remains pending. For Assignment 10, see the Assignment 10 Testing and Known Limitations sections above; several checks are still listed there as not yet tested.
+No known major Assignment 8 requirements were intentionally left incomplete. For Assignment 9, see the testing and known limitations sections above; production verification remains pending. For Assignment 10, both production deployments and the independent local test stages are documented above. Remaining accessibility checks and known limitations are listed in the Assignment 10 Testing and Known Limitations sections.
 
 The application has been tested with:
 

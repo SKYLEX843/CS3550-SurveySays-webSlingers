@@ -276,4 +276,113 @@ Also used Claude (chat) as a reviewer and tutor: it reviewed each step's output,
 - The service came up active (running), and the journal showed no errors.
 - `__EFMigrationsHistory` lists `20261208211738_AddFeudGame` as the newest, so the migration applied on startup.
 - In the browser: activated the beach question as admin; played a game as `sample23`; signed out, `/FeudAdmin` was unreachable.
-- Not done or verified: the teammate's (Prameswara's) database and deployment.
+
+- Prameswara's independent verification and production deployment were subsequently completed on 2026-12-12, as documented below.
+
+---
+
+## 2026-12-12: Independent verification by Prameswara
+
+**AI tool:** ChatGPT.
+
+**Prompt (summary):** Review the merged Assignment 10 implementation, explain its architecture, verify the existing implementation against the assignment requirements, guide independent testing, and deploy the application to Prameswara's production server without modifying Daniel's implementation.
+
+**AI assistance:**
+- Reviewed the merged source code and explained the relationships between controllers, services, models, views, JavaScript, and the database.
+- Organized manual verification into twelve test stages.
+- Provided browser Developer Tools and API testing instructions.
+- Interpreted screenshots, HTTP responses, and terminal output.
+- Provided database backup, publishing, file transfer, and deployment commands.
+- Drafted documentation updates for README.md and CLAUDE.md.
+
+**What Prameswara did himself:**
+- Retrieved the merged implementation at commit `8d2ae1a`.
+- Created the `a10-review` branch from `origin/main` because the existing local main branch had diverged.
+- Built and ran the application in Codespaces.
+- Performed the browser and API tests independently.
+- Reviewed the observed results.
+- Backed up the production database and deployed the application to his own EC2 instance.
+
+No application implementation code was modified, no additional migration was generated, and no database reset was performed.
+
+### Independent local testing
+
+| Test | Observed result |
+|---|---|
+| Build | Succeeded without warnings or errors. |
+| Administrator activation | Beach question activated successfully; four eligible categories displayed. |
+| Correct guess | Sunscreen revealed for 7 points. |
+| Duplicate guess | No additional points or strikes. |
+| Alternative matching | "beach blanket" revealed Towel. |
+| Incorrect guess | Strike recorded correctly. |
+| Game completion | Three strikes ended the game with 13 points. |
+| Persistence | Refreshing preserved the completed game and guess history. |
+| Administrator statistics | One started game, one finished game, average score 13. |
+| Winning the game | All four categories revealed for 23 points. |
+| Authorization | Regular user denied access to FeudAdmin; anonymous player redirected to login. |
+| Mobile layout | Board and controls fit the iPhone 16 emulated viewport (393 × 852). |
+| Without JavaScript | Standard form submission returned HTTP 302 followed by HTTP 200; gameplay remained functional. |
+| Light mode | Completed mobile game was readable. |
+| API authentication | Anonymous POST returned HTTP 401. |
+| Anti-forgery | Authenticated POST without a token returned HTTP 400. |
+| Invalid guess | Empty guess returned HTTP 400. |
+| Invalid question | Incorrect question ID returned HTTP 404. |
+| Valid API request | HTTP 200 with the revealed answer and score. |
+| Replay prevention | Guess submitted after completion returned HTTP 409 with `alreadyFinished`. |
+
+These checks were organized into twelve test stages, all of which passed within their tested scope.
+
+### ChatGPT mistakes and corrections
+
+- **Incorrect question ID:** ChatGPT initially assumed the beach question had ID 8, based on Daniel's environment. The local API returned HTTP 404. Inspecting the actual form established that Prameswara's local question ID was 9. The test was corrected and returned HTTP 200.
+- **SSH key path:** An initial SSH instruction did not use the existing private key path. The command was corrected to use the configured key without exposing its contents.
+- **Terminal context:** Publishing was initially attempted from the AWS SSH terminal, where the .NET SDK was not installed. Prameswara exited SSH and successfully published from Codespaces.
+- **Premature startup verification:** The first service status was captured only 45 milliseconds after restarting. Additional verification confirmed successful application startup, database migration, and an HTTP 200 response.
+- **Logout error:** One logout request returned HTTP 400. Subsequent logout succeeded after refreshing. The underlying cause was not established.
+
+### Production deployment (Prameswara)
+
+**Date:** 2026-12-12 Utah time (2026-12-13 UTC).
+
+**Production website:** https://surveysayspram.com
+
+**What Prameswara did himself:**
+- Created a PostgreSQL backup named `SurveySays-before-a10.backup`.
+- Verified that `pg_restore --list` could read the archive, which contained 101 entries.
+- Restricted backup permissions to 600.
+- Published the application in Release configuration from Codespaces.
+- Performed an rsync dry run before transferring files.
+- Transferred the published application while excluding `appsettings*.json`.
+- Restarted the `surveysays` systemd service.
+
+**Verified by:**
+- Production service was active and running.
+- Kestrel was listening on `127.0.0.1:5000`.
+- The internal HTTP request returned 200 OK.
+- PostgreSQL migration history included `20261208211738_AddFeudGame`.
+- The production administrator page displayed the expected beach question and answer categories.
+- The administrator successfully activated the round.
+- A complete game was played on the live website with 23 points, zero strikes, and all four answers found.
+- The singular guess "snack" correctly matched Snacks.
+- Refreshing the page preserved the completed game.
+
+The production smoke test used the administrator account. Regular-user authorization and the complete API test sequence were verified locally.
+
+Both students have now independently deployed Assignment 10 to their production servers.
+
+### Documentation updates
+
+ChatGPT drafted updates to README.md and CLAUDE.md to reflect Prameswara's independent verification, deployment, division of work, AI usage, and the completed A10 architecture.
+
+Daniel's original implementation, approved plan, and development history were preserved.
+
+### Remaining limitations
+
+- Concurrent guesses can exceed three strikes.
+- Matching individual response texts can reveal that matching wording exists.
+- Ordering Game and Survey Feud question overlap is not prevented by the server.
+- The dark-mode navigation toggler has low contrast.
+- Full screen-reader testing, administrator Lighthouse testing, measured touch targets, 200% zoom, reduced-motion testing, and broader light-mode testing remain incomplete.
+- A full database backup restoration was not tested.
+
+See README.md for the complete verification results and known limitations.
